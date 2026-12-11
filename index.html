@@ -536,6 +536,7 @@ body.s-calendario .nv-fab{display:block}
 /* animaciones */
 @keyframes nvUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes nvFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(10deg)}}
+html body:not(.theme-dark) #view-midia .md4-head-r{background:#F5F8FC!important;border:1px solid #E3ECF6!important;box-shadow:none!important}
 @keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg) scale(1.1)}75%{transform:rotate(14deg) scale(1.1)}}
 @keyframes pop{0%{transform:scale(.5)}60%{transform:scale(1.28)}100%{transform:scale(1)}}
 @keyframes ringIn{from{stroke-dasharray:0 999}}
@@ -10007,7 +10008,7 @@ function rMiDia(){
   var notas=[];try{notas=notasLoad().filter(function(x){return x.fecha===hoy;});}catch(e){}
   var h='<div class="md">'+
     '<header class="md-top"><div class="md-fecha"><span class="md-dow">'+MD_DIAS[n.getDay()]+'</span><span class="md-dia">'+n.getDate()+'</span><span class="md-mes">'+CAL_MESES[n.getMonth()]+'</span></div>'+
-    '<div class="md-hola">'+sal+', Euge 🫀</div></header>'+
+    '<div class="md-hola">'+sal+', Euge</div></header>'+
     '<section class="md-uno" style="display:none">'+(uno?
       '<div class="md-uno-c"><span class="md-lbl">Lo único de hoy</span><div class="md-uno-t">'+calEsc(uno.t)+'</div></div><button class="md-hecho" onclick="mdHecho(\''+uno.id+'\')">Listo</button>':
       '<span class="md-lbl">Lo único de hoy</span><div class="md-uno-in"><input id="md-unico-in" placeholder="¿Qué es lo que sí o sí tiene que salir hoy?" onkeydown="if(event.key===\'Enter\')mdUnicoNuevo()"><button class="md-hecho" onclick="mdUnicoNuevo()">Fijar</button></div>')+
@@ -11706,6 +11707,71 @@ body.theme-dark #view-parque#view-parque .pf-tabs.pfx-tabs button.on{background:
 #view-parque#view-parque .pfx-h1{font-size:26px!important}
 #view-parque#view-parque .pf-tabs.pfx-tabs{overflow-x:auto!important}
 #view-parque#view-parque .pfx-big{font-size:28px!important}}
+
+/* ═══════════ HUB v2 · aspecto general (delicado, blanco, Outfit) ═══════════ */
+body{--sx:#A3446C;--sxm:#D77FA1;--sxl:#FBEAF1;--sxb:#F3D6E2}
+body.s-calendario{--sx:#3F6FA8;--sxm:#6F9BD1;--sxl:#EEF4FB;--sxb:#D6E4F3}
+body.s-fin,body.s-casa{--sx:#3F6FA8;--sxm:#6F9BD1;--sxl:#EEF4FB;--sxb:#D6E4F3}
+body.s-parque{--sx:#4F7F5E;--sxm:#79A889;--sxl:#F1F7F3;--sxb:#DCEAE0}
+body.s-notas,body.s-objetivo,body.s-gym,body.s-habits,body.s-nutricion{--sx:#6C56A8;--sxm:#9C86CF;--sxl:#F4F1FB;--sxb:#E2DAF3}
+body.s-metas,body.s-tareas,body.s-dashboard,body.s-midia{--sx:#A3446C;--sxm:#D77FA1;--sxl:#FBF1F5;--sxb:#F3D6E2}
+#sidebar,#sidebar *,#content-area,#content-area *,.nv-modal,.nv-modal *,#nv-tabbar,#nv-tabbar *,#mas-modal,#mas-modal *{font-family:Outfit,-apple-system,system-ui,sans-serif!important}
+#content-area svg text{font-family:Outfit,-apple-system,system-ui,sans-serif!important}
+/* menú: sin Toggl */
+#main-nav [data-section="horas"],#mas-horas{display:none!important}
+.hero-emo{display:none!important}
+/* fondo blanco */
+html body:not(.theme-dark),html body:not(.theme-dark) .main,html body:not(.theme-dark) #content-area{background:#FFFFFF!important}
+html body:not(.theme-dark) #sidebar{background:#FFFFFF!important;border-right:1px solid #F1EDEC!important}
+html body:not(.theme-dark) #sidebar nav a{color:#5E504A!important;border-radius:8px!important;font-weight:400!important}
+html body:not(.theme-dark) #sidebar nav a.active{background:var(--sxl)!important;color:var(--sx)!important;border:none!important}
+html body:not(.theme-dark) #sidebar nav a.active svg{stroke:var(--sx)!important;color:var(--sx)!important}
+html body:not(.theme-dark) #sidebar nav a:not(.active):hover{background:#FAF8F8!important}
+/* encabezados de sección con su color */
+html body:not(.theme-dark) .nv-head{background:var(--sxl)!important;border:1px solid var(--sxb)!important;border-radius:14px!important;padding:22px 24px!important;margin:4px 0 22px!important}
+html body:not(.theme-dark) .nv-title{font-size:30px!important;font-weight:500!important;letter-spacing:-.02em!important;color:#22201E!important}
+html body:not(.theme-dark) .nv-sub{color:var(--sx)!important;font-size:13px!important}
+html body:not(.theme-dark) #cal-titulo,html body:not(.theme-dark) .pf-ml{color:#22201E!important}
+/* tarjetas */
+html body:not(.theme-dark) .nv-card,html body:not(.theme-dark) .card,html body:not(.theme-dark) .met,html body:not(.theme-dark) .empty-card,html body:not(.theme-dark) .dash-mod-card,html body:not(.theme-dark) .md-card,html body:not(.theme-dark) .md4-c,html body:not(.theme-dark) .md-cie{background:#FFFFFF!important;border:1px solid #EEEBEA!important;border-radius:12px!important;box-shadow:none!important}
+html body:not(.theme-dark) .empty-card{border-style:dashed!important}
+/* botones */
+html body:not(.theme-dark) .nv-btn:not(.ghost),html body:not(.theme-dark) .btn-p{background:#5A3E33!important;border:1px solid #5A3E33!important;color:#FFFFFF!important;border-radius:8px!important;box-shadow:none!important;font-weight:400!important}
+html body:not(.theme-dark) .nv-btn:not(.ghost):hover,html body:not(.theme-dark) .btn-p:hover{background:#4A3229!important}
+html body:not(.theme-dark) .nv-btn.ghost,html body:not(.theme-dark) .btn-gh,html body:not(.theme-dark) .stab{background:#FFFFFF!important;border:1px solid #E9E4E2!important;color:#4A3D37!important;border-radius:8px!important;box-shadow:none!important}
+html body:not(.theme-dark) .nv-btn.ghost:hover,html body:not(.theme-dark) .btn-gh:hover,html body:not(.theme-dark) .stab:hover{border-color:var(--sxm)!important;color:#22201E!important}
+html body:not(.theme-dark) .stab.on{background:var(--sxl)!important;border-color:var(--sxb)!important;color:var(--sx)!important;box-shadow:none!important}
+html body:not(.theme-dark) .nt-ib{background:#F7F4F3!important;border:1px solid transparent!important;color:#4A3D37!important;border-radius:8px!important;box-shadow:none!important}
+html body:not(.theme-dark) .nt-ib:hover{background:var(--sxl)!important;color:var(--sx)!important}
+html body:not(.theme-dark) .md-hab,html body:not(.theme-dark) .md-ti,html body:not(.theme-dark) .md-okb,html body:not(.theme-dark) .md-in-b,html body:not(.theme-dark) .md2-d,html body:not(.theme-dark) .habit-check{box-shadow:none!important}
+html body:not(.theme-dark) .nv-seg{background:#F6F3F2!important;border-radius:9px!important}
+html body:not(.theme-dark) .nv-seg button.on,html body:not(.theme-dark) .nv-seg button.active{background:#FFFFFF!important;color:var(--sx)!important;box-shadow:0 1px 3px rgba(40,30,30,.08)!important}
+html body:not(.theme-dark) .nv-chip{border-radius:8px!important}
+/* campos */
+html body:not(.theme-dark) .nv-in,html body:not(.theme-dark) .fi,html body:not(.theme-dark) .fsel,html body:not(.theme-dark) textarea,html body:not(.theme-dark) select:not([style*="background"]),html body:not(.theme-dark) input:not([type=checkbox]):not([type=radio]):not([type=color]):not([style*="border:none"]){border-color:#EAE5E3!important;border-radius:8px!important;box-shadow:none!important}
+html body:not(.theme-dark) .nv-in:focus,html body:not(.theme-dark) .fi:focus,html body:not(.theme-dark) .fsel:focus,html body:not(.theme-dark) textarea:focus,html body:not(.theme-dark) input:focus{border-color:var(--sxm)!important;box-shadow:0 0 0 3px var(--sxl)!important;outline:0!important}
+/* etiquetas */
+html body:not(.theme-dark) .tg{border-radius:6px!important}
+/* títulos con letra serif → Outfit */
+[style*="Playfair"],.hero-h,.hero-h *,#dash-greeting *{font-family:Outfit,-apple-system,system-ui,sans-serif!important}
+/* ═══ movimientos suaves ═══ */
+@keyframes wig{0%,100%{transform:none}}
+@keyframes pop{0%,100%{transform:none}}
+@keyframes neoPop{0%,100%{transform:none}}
+@keyframes neoFloat{0%,100%{transform:none}}
+@keyframes nvFloat{0%,100%{transform:none}}
+@keyframes cardIn{from{opacity:0}to{opacity:1}}
+@keyframes nvUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes neoUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes vt-in{from{opacity:0}}
+@keyframes vt-out{to{opacity:0}}
+::view-transition-old(root){animation:vt-out .22s ease both!important}
+::view-transition-new(root){animation:vt-in .32s ease both!important}
+.view.on{animation:cardIn .35s ease both!important}
+.nt-card:hover,.hero-chip:hover,.nv-fab:hover,.kpi:hover,.pf-u:hover,.pf-card:hover,.gym-day-card:hover,.dash-mod-card:hover,.heatmap-cell:hover,.cie-moods button:hover,#grp-tabs button:hover,.md-hecho:hover,.md-num:hover,.md-card:hover,.md4-c:hover,.md-cie:hover,nav a:hover,#sidebar nav a:hover,.dp-card:hover,.ch-rbar button:hover,.btn-p:hover,.nv-btn:hover,.btn-gh:hover,.stab:hover,.md-hab:hover,.md-ti:hover,.md-okb:hover,.md-in-b:hover,.fv-mic:hover,.md2-d:hover{transform:none!important}
+.btn-p:active,.nv-btn:active,.btn-gh:active,.stab:active,.md-hab:active,.md-ti:active,.md-okb:active,.md-in-b:active,.md2-d:active,.habit-check:active,.tr-chk:active,.ob-ch:active{transform:scale(.985)!important}
+#content-area button,#content-area a,#sidebar nav a,.nv-card,.card,.tr-row,.ev-card,.tg,.nt-ib,.nv-btn,.btn-p,.btn-gh,.stab{transition:background-color .28s cubic-bezier(.22,.61,.36,1),color .28s cubic-bezier(.22,.61,.36,1),border-color .28s cubic-bezier(.22,.61,.36,1),box-shadow .28s cubic-bezier(.22,.61,.36,1),opacity .28s ease,transform .28s cubic-bezier(.22,.61,.36,1)!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script>
 // ══ GASTOS CASA (Euge & Gon) — tipo Splitwise, compartido ══
