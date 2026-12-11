@@ -171,7 +171,7 @@ document.addEventListener('visibilitychange',()=>{
 </script>
 <style>
 /* Fuentes con fallback seguro para uso offline */
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Nunito:wght@500;600;700;800&family=Jost:wght@200;300;400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=Nunito:wght@500;600;700;800&family=Jost:wght@200;300;400;500&family=Outfit:wght@300;400;500;600&display=swap');
 
 /* ═══ SIDEBAR LAYOUT ═══ */
 #app-shell{display:flex;flex:1;overflow:hidden;}
@@ -9294,7 +9294,9 @@ function pfOcupar(uid){
   var a=prompt('Alquiler de ese mes ($)',i?i.alq:'');if(a===null)return;
   pfMod(function(d){var l=d.meses[k].lin[uid]||{};d.meses[k].lin[uid]={n:n.trim(),inq:i?i.id:'',alq:pfNum(a),pGas:l.pGas!=null?l.pGas:u.pGas,pEpec:l.pEpec!=null?l.pEpec:u.pEpec,pAgua:l.pAgua!=null?l.pAgua:u.pAgua,pagos:[]};});
 }
-function pfEstTag(e){var c={'Abonado':'background:#E4F0E3;color:#355B33','A favor':'background:#E3EEF7;color:#2F5573','Parcial':'background:#F8EDCC;color:#6B5310','Pendiente':'background:#F7E4E1;color:#7A3B33'}[e]||'background:#F3EFEA;color:#7D6F65';return '<span class="tg" style="'+c+'">'+e+'</span>';}
+var PFX_I={doc:'<path d="M6 3.5h9l3.5 3.5V20.5H6z"/><path d="M14.5 3.5V7.5h4"/>',alert:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.3v.2"/>',puerta:'<path d="M6 20.5V4h12v16.5M3.5 20.5h17"/><circle cx="14.5" cy="12.5" r=".6"/>',ajuste:'<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>',img:'<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-8 8"/>',wa:'<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5"/>'};
+function pfxIc(k,s){return '<svg width="'+(s||15)+'" height="'+(s||15)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+PFX_I[k]+'</svg>';}
+function pfEstTag(e){var c={'Abonado':'background:#E6F1E9;color:#3F7351','A favor':'background:#E7F0FA;color:#3F6FA8','Parcial':'background:#FBEAF1;color:#A3446C','Pendiente':'background:#F0EBFA;color:#6C56A8'}[e]||'background:#F5F2F2;color:#7D6F68';return '<span class="tg" style="'+c+'">'+e+'</span>';}
 
 // ── vista principal ──
 function rParque(){
@@ -9303,12 +9305,13 @@ function rParque(){
   if(!d){el.innerHTML='<div class="cs" style="max-width:640px"><h4>🏡 Parque Futura</h4><p style="font-size:14px;color:#6E625A;line-height:1.6;margin:0 0 16px">Acá vas a tener tus inquilinos, los cobros de cada mes con el reparto automático de las boletas, los PDF para mandar a cada uno y el resumen del año.</p><label class="nv-btn" style="display:inline-block;cursor:pointer">📂 Importar mis datos (parque_futura_datos.json)<input type="file" accept=".json,application/json" style="display:none" onchange="pfImportar(this.files[0])"></label> <button class="nv-btn ghost" onclick="pfStore({unidades:PF_UNIDADES,inquilinos:[],meses:{},v:1});rParque()">Empezar vacío</button><p style="font-size:12px;color:#9A8E84;margin:14px 0 0">El archivo trae los inquilinos actuales, los garantes y los cobros de enero a octubre 2026 de tu Excel. Va aparte del Hub para que los nombres y DNI no queden publicados en GitHub.</p></div>';return;}
   if(!pf_mes){pf_mes=pfMesKey();if(!d.meses[pf_mes]){var ks=Object.keys(d.meses).sort();if(ks.length)pf_mes=ks[ks.length-1];}}
   var tabs=[['resumen','Resumen'],['mes','Cobros del mes'],['inquilinos','Inquilinos'],['anio','Año']];
-  var h='<div class="pf-tabs">'+tabs.map(function(t){return '<button class="'+(pf_tab===t[0]?'on':'')+'" onclick="pf_tab=\''+t[0]+'\';rParque()">'+t[1]+'</button>';}).join('')+'</div>';
+  var h='<div class="pfx-band"><div class="pfx-top"><div><div class="pfx-eye">Mi vida · Alquileres</div><h2 class="pfx-h1">Parque Futura</h2></div><div class="pfx-acts"><button class="pfx-b" onclick="pfExportar()">Descargar copia</button><label class="pfx-b">Reemplazar con archivo<input type="file" accept=".json,application/json" style="display:none" onchange="pfReemplazar(this.files[0]);this.value=\'\'"></label></div></div>'+
+    '<div class="pf-tabs pfx-tabs">'+tabs.map(function(t){return '<button class="'+(pf_tab===t[0]?'on':'')+'" onclick="pf_tab=\''+t[0]+'\';rParque()">'+t[1]+'</button>';}).join('')+'</div></div><div class="pfx-body">';
   if(pf_tab==='resumen')h+=pfResumenHTML(d);
   else if(pf_tab==='mes')h+=pfMesHTML(d);
   else if(pf_tab==='inquilinos')h+=pfInqHTML(d);
   else h+=pfAnioHTML(d);
-  el.innerHTML=h;
+  el.innerHTML=h+'</div>';
 }
 
 // ── RESUMEN ──
@@ -9327,17 +9330,29 @@ function pfAlertas(d){
 }
 function pfAgendar(t,f){var a=tarLoad();a.push({id:String(Date.now()),t:t,fecha:f||calISO(new Date()),area:'parque',done:false,prio:false,nota:'',rep:''});tarStore(a);showToast('✓ Agregada a Tareas (Parque Futura)');}
 function pfResumenHTML(d){
-  var k=pfMesKey(),r=pfMesTot(d,k),ano=k.slice(0,4);var cobAno=0;
-  Object.keys(d.meses).forEach(function(mk){if(mk.slice(0,4)===ano)cobAno+=pfMesTot(d,mk).pag;});
-  var h='<div class="kpis"><div class="kpi k1" onclick="pf_tab=\'mes\';pf_mes=\''+k+'\';rParque()"><b>'+$m(r.tot)+'</b><span>a cobrar en '+CAL_MESES[new Date().getMonth()]+'</span></div>'+
-    '<div class="kpi k4"><b>'+$m(r.pag)+'</b><span>cobrado</span></div><div class="kpi k3"><b>'+$m(r.saldo)+'</b><span>pendiente</span></div><div class="kpi k2" onclick="pf_tab=\'anio\';rParque()"><b>'+$m(cobAno)+'</b><span>cobrado en '+ano+'</span></div></div>';
-  if(!d.meses[k])h+='<div class="empty-card" style="margin-bottom:16px">Todavía no armaste los cobros de '+pfMesLbl(k)+'. <a onclick="pfMesCrear(\''+k+'\');pf_tab=\'mes\';pf_mes=\''+k+'\';rParque()">Crear el mes</a></div>';
+  var k=pfMesKey(),r=pfMesTot(d,k),ano=k.slice(0,4);var cobAno=0,serie=[];
+  Object.keys(d.meses).sort().forEach(function(mk){if(mk.slice(0,4)===ano){var t=pfMesTot(d,mk);cobAno+=t.pag;serie.push(t.pag);}});
+  var pc=r.tot?Math.round(r.pag/r.tot*100):0,C=2*Math.PI*28;
+  var ring='<svg width="88" height="88" viewBox="0 0 70 70" aria-hidden="true"><circle cx="35" cy="35" r="28" fill="none" stroke="#E6F0E9" stroke-width="6"/><circle cx="35" cy="35" r="28" fill="none" stroke="#4F7F5E" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(C*Math.min(pc,100)/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 35 35)"/><text x="35" y="39.5" text-anchor="middle" font-size="13" fill="#22362A" font-family="Outfit,-apple-system,sans-serif">'+pc+'%</text></svg>';
+  var sp='';if(serie.length>1){var mx=Math.max.apply(null,serie)||1,w=220,hh=40;var pts=serie.map(function(v,i){return (i*w/(serie.length-1)).toFixed(1)+','+(hh-4-v/mx*(hh-8)).toFixed(1);});sp='<svg class="pfx-sp" viewBox="0 0 '+w+' '+hh+'" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+pts.join(' ')+'" fill="none" stroke="#4F7F5E" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';}
   var al=pfAlertas(d);PF_AVISOS=[];
-  h+='<div class="sec-h">Avisos <span class="cnt">'+al.length+'</span></div><div class="ev-list">'+(al.length?al.map(function(x){
-    return '<div class="ev-card" style="border-left-color:'+x.c+'"'+(x.go?' onclick="pf_tab=\'mes\';pf_mes=\''+x.go+'\';rParque()"':'')+'><div style="flex:1;min-width:0"><div class="ev-t">'+calEsc(x.t)+'</div><div class="ev-m">'+calEsc(x.s)+'</div></div>'+(x.tar?(pfYaAgendada(x.tar)?'<span class="pf-agok">✓ Agendada</span>':'<button class="nt-ib" onclick="event.stopPropagation();pfAgendarAviso('+(PF_AVISOS.push(x)-1)+',this)">+ Agendar</button>'):'')+'</div>';}).join(''):'<div class="empty-card">Todo en orden 🎉</div>')+'</div>';
-  if(d.meses[k]){h+='<div class="sec-h">'+pfMesLbl(k)+' por unidad</div><div class="pf-grid">'+r.lineas.map(function(x){
-    return '<div class="pf-u" onclick="pf_tab=\'mes\';pf_mes=\''+k+'\';rParque();setTimeout(function(){pfLineaAbrir(\''+x.uid+'\')},50)"><div class="pf-un">'+x.u.n+'</div><div class="pf-nm">'+calEsc(x.n||'')+'</div><b>'+$m(x.tot)+'</b>'+pfEstTag(x.est)+'</div>';}).join('')+'</div>';}
-  return h;
+  var tipo=function(x){return /^Deuda/.test(x.t)?'deuda':/contrato/i.test(x.t)?'contrato':/^Actualizar/.test(x.t)?'ajuste':'vacia';};
+  var cn={deuda:0,contrato:0,ajuste:0,vacia:0};al.forEach(function(x){cn[tipo(x)]++;});
+  var pill=function(t,c,b){return '<span class="pfx-pill" style="background:'+b+';color:'+c+'">'+t+'</span>';};
+  var mesN=CAL_MESES[new Date().getMonth()];mesN=mesN.charAt(0).toUpperCase()+mesN.slice(1);
+  var h='<div class="pfx-hero"><div class="pfx-card pfx-main" onclick="pf_tab=\'mes\';pf_mes=\''+k+'\';rParque()">'+ring+'<div style="min-width:0"><div class="pfx-lbl g">'+mesN+' · a cobrar</div><div class="pfx-big">'+$m(r.tot)+'</div><div class="pfx-sub g">Cobrado '+$m(r.pag)+' · faltan '+$m(r.saldo)+'</div></div></div>'+
+    '<div class="pfx-card" onclick="pf_tab=\'anio\';rParque()"><div class="pfx-lbl">Cobrado en '+ano+'</div><div class="pfx-big s">'+$m(cobAno)+'</div>'+sp+'</div>'+
+    '<div class="pfx-card"><div class="pfx-lbl">Avisos</div><div class="pfx-big s r">'+al.length+'</div><div class="pfx-pills">'+(cn.contrato?pill(cn.contrato+' contrato'+(cn.contrato>1?'s':''),'#6C56A8','#F0EBFA'):'')+(cn.deuda?pill(cn.deuda+' deuda'+(cn.deuda>1?'s':''),'#A3446C','#FBEAF1'):'')+(cn.ajuste?pill(cn.ajuste+' ajuste'+(cn.ajuste>1?'s':''),'#3F6FA8','#E7F0FA'):'')+(cn.vacia?pill(cn.vacia+' vacía'+(cn.vacia>1?'s':''),'#7D6F68','#F5F2F2'):'')+(al.length?'':'<span class="pfx-sub">Todo en orden</span>')+'</div></div></div>';
+  if(!d.meses[k])h+='<div class="empty-card" style="margin-bottom:16px">Todavía no armaste los cobros de '+pfMesLbl(k)+'. <a onclick="pfMesCrear(\''+k+'\');pf_tab=\'mes\';pf_mes=\''+k+'\';rParque()">Crear el mes</a></div>';
+  var un='';
+  if(d.meses[k]){var ocup=0;d.unidades.forEach(function(u){var x=pfLinea(d,k,u.id);
+    if(!x){un+='<div class="pfx-u vac"><div class="pfx-uh"><span class="pfx-badge">'+u.n+'</span>'+pfEstTag('Vacía')+'</div><div class="pfx-un">Sin inquilino</div><div class="pfx-us">Sin inquilino activo</div></div>';return;}
+    ocup++;un+='<div class="pfx-u" onclick="pf_tab=\'mes\';pf_mes=\''+k+'\';rParque();setTimeout(function(){pfLineaAbrir(\''+x.uid+'\')},50)"><div class="pfx-uh"><span class="pfx-badge">'+x.u.n+'</span>'+pfEstTag(x.est)+'</div><div class="pfx-un">'+calEsc(x.n||'')+'</div><div class="pfx-us">'+mesN+' · '+$m(x.tot)+'</div></div>';});
+    un='<div class="pfx-sh"><h3>Unidades</h3><span>'+d.unidades.length+' unidades · '+ocup+' ocupadas</span></div><div class="pfx-ug">'+un+'</div>';}
+  var av='<div class="pfx-card pfx-av"><div class="pfx-sh in"><h3>Avisos</h3><span>'+al.length+'</span></div>'+(al.length?al.map(function(x){var t=tipo(x);
+    var ic={deuda:['alert','#A3446C','#FBEAF1'],contrato:['doc','#6C56A8','#F0EBFA'],ajuste:['ajuste','#3F6FA8','#E7F0FA'],vacia:['puerta','#7D6F68','#F5F2F2']}[t];
+    return '<div class="pfx-ar"'+(x.go?' style="cursor:pointer" onclick="pf_tab=\'mes\';pf_mes=\''+x.go+'\';rParque()"':'')+'><span class="pfx-ai" style="color:'+ic[1]+';background:'+ic[2]+'">'+pfxIc(ic[0])+'</span><div style="flex:1;min-width:0"><div class="pfx-at">'+calEsc(x.t)+'</div><div class="pfx-as">'+calEsc(x.s)+'</div></div>'+(x.tar?(pfYaAgendada(x.tar)?'<span class="pfx-pill" style="background:#E6F1E9;color:#3F7351">✓ Agendada</span>':'<button class="pfx-b dark sm" onclick="event.stopPropagation();pfAgendarAviso('+(PF_AVISOS.push(x)-1)+',this)">Agendar</button>'):'')+'</div>';}).join(''):'<div class="pfx-as" style="padding:14px 16px">Todo en orden</div>')+'</div>';
+  return h+'<div class="pfx-cols"><div>'+un+'</div>'+av+'</div>';
 }
 
 // ── COBROS DEL MES ──
@@ -9349,20 +9364,20 @@ function pfMesHTML(d){
   var m=d.meses[k];
   if(!m)return h+'<div class="empty-card">Este mes todavía no está armado. <a onclick="pfMesCrear(\''+k+'\')">Crear '+pfMesLbl(k)+'</a> con los inquilinos y alquileres actuales.</div>';
   var b=m.bol||{};var r=pfMesTot(d,k);var cer=!!m.cerrado;
-  h+=cer?'<div class="pf-lock">🔒 <b>'+pfMesLbl(k)+' está cerrado.</b> Los montos quedan congelados aunque cambien inquilinos o porcentajes. Podés seguir anotando pagos. <a onclick="pfMesReabrir(\''+k+'\')">Reabrir para corregir</a></div>'
-       :'<div class="pf-open">Cuando termines de cargar las boletas y revisar los montos, cerralo así queda congelado. <button class="nv-btn" onclick="pfMesCerrar(\''+k+'\')">🔒 Cerrar '+pfMesLbl(k)+'</button></div>';
+  h+=cer?'<div class="pf-lock"><b>'+pfMesLbl(k)+' está cerrado.</b> Los montos quedan congelados aunque cambien inquilinos o porcentajes. Podés seguir anotando pagos. <a onclick="pfMesReabrir(\''+k+'\')">Reabrir para corregir</a></div>'
+       :'<div class="pf-open">Cuando termines de cargar las boletas y revisar los montos, cerralo así queda congelado. <button class="nv-btn" onclick="pfMesCerrar(\''+k+'\')">Cerrar '+pfMesLbl(k)+'</button></div>';
   h+='<div class="sec-h">Boletas del mes <span style="text-transform:none;letter-spacing:0;font-weight:400;color:#9A8E84">— cargá el total de cada una y se reparte solo</span></div>'+
-    '<div class="pf-bol">'+[['gasPA','🔥 Gas PA'],['gasPB','🔥 Gas PB'],['epec','💡 EPEC (luz)'],['agua','💧 Agua']].map(function(x){
+    '<div class="pf-bol">'+[['gasPA','Gas PA'],['gasPB','Gas PB'],['epec','EPEC (luz)'],['agua','Agua']].map(function(x){
       return '<label><span>'+x[1]+'</span><input inputmode="decimal" value="'+(b[x[0]]?Number(b[x[0]]).toLocaleString('es-AR',{maximumFractionDigits:2}):'')+'" placeholder="$0" onchange="pfBol(\''+x[0]+'\',this.value)"'+(cer?' disabled':'')+'></label>';}).join('')+
-    '<label><span>🧾 Otros gastos edificio</span><input inputmode="decimal" value="'+(m.gastos?Number(m.gastos).toLocaleString('es-AR',{maximumFractionDigits:2}):'')+'" placeholder="$0" onchange="pfGastos(this.value)"'+(cer?' disabled':'')+'></label></div>';
+    '<label><span>Otros gastos edificio</span><input inputmode="decimal" value="'+(m.gastos?Number(m.gastos).toLocaleString('es-AR',{maximumFractionDigits:2}):'')+'" placeholder="$0" onchange="pfGastos(this.value)"'+(cer?' disabled':'')+'></label></div>';
   h+='<div class="kpis" style="margin-top:18px"><div class="kpi k1"><b>'+$m(r.tot)+'</b><span>total a cobrar</span></div><div class="kpi k4"><b>'+$m(r.pag)+'</b><span>cobrado</span></div><div class="kpi k3"><b>'+$m(r.saldo)+'</b><span>pendiente</span></div><div class="kpi k2"><b>'+$m(r.serv)+'</b><span>servicios / gastos'+(r.vac?' · '+$m(r.vac)+' de unidades vacías':'')+'</span></div></div>';
-  h+='<div class="sec-h">Por inquilino <button class="nt-ib" style="margin-left:auto;text-transform:none;letter-spacing:0" onclick="pfPDFTodos(\''+k+'\')">📄 PDF de todos</button></div>';
+  h+='<div class="sec-h">Por inquilino <button class="nt-ib" style="margin-left:auto;text-transform:none;letter-spacing:0" onclick="pfPDFTodos(\''+k+'\')">PDF de todos</button></div>';
   h+='<div class="pf-tbl"><div class="pf-tr pf-th"><span>Unidad</span><span>Gas</span><span>Luz</span><span>Agua</span><span>Alquiler</span><span>Total</span><span>Pagado</span><span>Estado</span><span></span></div>';
   d.unidades.forEach(function(u){
     var x=pfLinea(d,k,u.id);
     if(!x){var vs=pfVacio(d,k,u.id);h+='<div class="pf-tr vacio"><span><b>'+u.n+'</b><small>Vacía este mes</small></span><span style="grid-column:2/-2;color:#9A8E84">Servicios a tu cargo: <b style="color:#7D6F65">'+$m(vs)+'</b></span>'+(cer?'<span></span>':'<span class="pf-acc"><button class="nt-ib" onclick="pfOcupar(\''+u.id+'\')">+ Ocupar</button></span>')+'</div>';return;}
     h+='<div class="pf-tr" onclick="pfLineaAbrir(\''+u.id+'\')"><span><b>'+u.n+'</b><small>'+calEsc(x.n||'')+'</small></span><span data-l="Gas">'+(u.gasMed?$m(x.gas):'—')+'</span><span data-l="Luz">'+$m(x.epec)+'</span><span data-l="Agua">'+$m(x.agua)+'</span><span data-l="Alquiler">'+$m(x.alq)+'</span><span data-l="Total"><b>'+$m(x.tot)+'</b></span><span data-l="Pagado">'+$m(x.pag)+'</span><span style="display:flex;flex-direction:column;align-items:flex-start;gap:4px">'+pfEstTag(x.est)+pfEnvBtn(k,u.id,x)+'</span>'+
-      '<span class="pf-acc"><button class="nt-ib" title="PDF" onclick="event.stopPropagation();pfPDF(\''+k+'\',\''+u.id+'\')">📄</button><button class="nt-ib" title="Imagen" onclick="event.stopPropagation();pfImagen(\''+k+'\',\''+u.id+'\')">🖼</button><button class="nt-ib" title="WhatsApp" onclick="event.stopPropagation();pfWhats(\''+k+'\',\''+u.id+'\')">💬</button></span></div>';
+      '<span class="pf-acc"><button class="nt-ib" title="PDF" onclick="event.stopPropagation();pfPDF(\''+k+'\',\''+u.id+'\')">'+pfxIc('doc')+'</button><button class="nt-ib" title="Imagen" onclick="event.stopPropagation();pfImagen(\''+k+'\',\''+u.id+'\')">'+pfxIc('img')+'</button><button class="nt-ib" title="WhatsApp" onclick="event.stopPropagation();pfWhats(\''+k+'\',\''+u.id+'\')">'+pfxIc('wa')+'</button></span></div>';
   });
   h+='<div class="pf-tr pf-tf"><span><b>Total</b></span><span></span><span></span><span></span><span>'+$m(r.alq)+'</span><span><b>'+$m(r.tot)+'</b></span><span>'+$m(r.pag)+'</span><span>'+(r.saldo?'Falta '+$m(r.saldo):'✓')+'</span><span></span></div></div>';
   h+='<div class="tr-tip" style="margin-top:12px">Tocá un renglón para registrar pagos, corregir un monto o agregar un cargo extra.'+(r.saldo>0?' <a style="color:#A35E70;text-decoration:underline;cursor:pointer" onclick="pfMarcarCobrado(\''+k+'\')">Marcar todo el mes como cobrado</a>':'')+'</div>';
@@ -9469,16 +9484,16 @@ function pfInqHTML(d){
     if(!i){h+='<div class="pf-card vacia"><div class="pf-un">'+u.n+'</div><div class="pf-nm" style="color:#9A8E84">Unidad vacía</div><button class="nv-btn" style="margin-top:12px" onclick="pfInqNuevo(\''+u.id+'\')">+ Registrar ingreso</button></div>';return;}
     var tot=i.ini&&i.fin?(calParse(i.fin)-calParse(i.ini)):0,trans=i.ini?(new Date()-calParse(i.ini)):0;var pct=tot?Math.max(0,Math.min(100,Math.round(trans/tot*100))):0;
     var dv=pfDias(i.fin),pa=pfProxAjuste(i),dp=pfDias(pa);
-    h+='<div class="pf-card" onclick="pfInqAbrir(\''+i.id+'\')"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div class="pf-un">'+u.n+'</div>'+(dv<0?'<span class="tg dark">Contrato vencido</span>':dv<=90?'<span class="tg prio">Vence en '+dv+' días</span>':'')+'</div>'+
+    h+='<div class="pf-card" onclick="pfInqAbrir(\''+i.id+'\')"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div style="display:flex;gap:10px;align-items:center"><span class="pfx-av0">'+calEsc(((i.n||'').split(/\s+/)[0]||'').charAt(0)+((i.n||'').split(/\s+/).slice(-1)[0]||'').charAt(0))+'</span><div class="pf-un">'+u.n+'</div></div>'+(dv<0?'<span class="tg dark">Contrato vencido</span>':dv<=90?'<span class="tg prio">Vence en '+dv+' días</span>':'')+'</div>'+
       '<div class="pf-nm">'+calEsc(i.n)+'</div><div class="pf-alq">'+$m(i.alq)+'<small> / mes</small></div>'+
-      '<div class="pf-ct"><span>'+pfFecha(i.ini)+'</span><div class="trk-bar"><i style="width:'+pct+'%;background:'+(dv<0?'#B0675C':'#C27C8E')+'"></i></div><span>'+pfFecha(i.fin)+'</span></div>'+
-      '<div class="tr-tags">'+(i.frec?'<span class="tg soft">↻ '+i.frec+'</span>':'')+(pa?'<span class="tg '+(dp<=30?'rep':'soft')+'">Próx. ajuste '+pfFecha(pa)+'</span>':'')+'<span class="tg soft">👥 '+(i.gar||[]).length+' garante'+((i.gar||[]).length!==1?'s':'')+'</span></div>'+
-      '<div class="pf-btns"><button class="nt-ib" onclick="event.stopPropagation();pfFichaPDF(\''+i.id+'\')">📄 Ficha PDF</button><button class="nt-ib" onclick="event.stopPropagation();pfInqAbrir(\''+i.id+'\',\'salida\')">🚪 Registrar salida</button></div></div>';
+      '<div class="pf-ct"><span>'+pfFecha(i.ini)+'</span><div class="trk-bar"><i style="width:'+pct+'%;background:'+(dv<0?'#A3446C':'#4F7F5E')+'"></i></div><span>'+pfFecha(i.fin)+'</span></div>'+
+      '<div class="tr-tags">'+(i.frec?'<span class="tg soft">Ajuste '+i.frec.toLowerCase()+'</span>':'')+(pa?'<span class="tg '+(dp<=30?'rep':'soft')+'">Próx. ajuste '+pfFecha(pa)+'</span>':'')+'<span class="tg soft">'+(i.gar||[]).length+' garante'+((i.gar||[]).length!==1?'s':'')+'</span></div>'+
+      '<div class="pf-btns"><button class="nt-ib" onclick="event.stopPropagation();pfFichaPDF(\''+i.id+'\')">Ficha PDF</button><button class="nt-ib" onclick="event.stopPropagation();pfInqAbrir(\''+i.id+'\',\'salida\')">Registrar salida</button></div></div>';
   });
   h+='</div>';
   var ant=d.inquilinos.filter(function(i){return!i.activo;});
   if(ant.length)h+='<div class="sec-h">Inquilinos anteriores <span class="cnt">'+ant.length+'</span></div><div class="ev-list">'+ant.map(function(i){var u=pfUni(d,i.u);
-    return '<div class="ev-card" style="border-left-color:#C9BFB5" onclick="pfInqAbrir(\''+i.id+'\')"><div class="ev-h">'+u.n+'</div><div style="flex:1;min-width:0"><div class="ev-t">'+calEsc(i.n)+'</div><div class="ev-m">'+(i.salida&&i.salida.f?'Salió el '+pfFecha(i.salida.f):'')+'</div></div><button class="nt-ib" onclick="event.stopPropagation();pfFichaPDF(\''+i.id+'\')">📄</button></div>';}).join('')+'</div>';
+    return '<div class="ev-card" style="border-left-color:#C9BFB5" onclick="pfInqAbrir(\''+i.id+'\')"><div class="ev-h">'+u.n+'</div><div style="flex:1;min-width:0"><div class="ev-t">'+calEsc(i.n)+'</div><div class="ev-m">'+(i.salida&&i.salida.f?'Salió el '+pfFecha(i.salida.f):'')+'</div></div><button class="nt-ib" onclick="event.stopPropagation();pfFichaPDF(\''+i.id+'\')">'+pfxIc('doc')+'</button></div>';}).join('')+'</div>';
   return h;
 }
 function pfInqNuevo(uid){
@@ -9537,10 +9552,10 @@ function pfAnioHTML(d){
   var W=720,H=200,bw=W/12;
   var svg='<svg viewBox="0 0 '+W+' '+(H+26)+'" class="ob-svg">'+rs.map(function(x,i){if(!x.r)return '<text x="'+(i*bw+bw/2)+'" y="'+(H+18)+'" text-anchor="middle" class="ob-ax">'+CAL_MESES[i].slice(0,3)+'</text>';
     var hp=x.r.pag/max*H,hs=x.r.saldo/max*H;
-    return '<g style="cursor:pointer" onclick="pf_tab=\'mes\';pf_mes=\''+x.k+'\';rParque()"><title>'+pfMesLbl(x.k)+': cobrado '+$m(x.r.pag)+(x.r.saldo?' · pendiente '+$m(x.r.saldo):'')+'</title><rect x="'+(i*bw+8)+'" y="'+(H-hp)+'" width="'+(bw-16)+'" height="'+hp+'" rx="5" fill="#8DB88A"/>'+(hs?'<rect x="'+(i*bw+8)+'" y="'+(H-hp-hs)+'" width="'+(bw-16)+'" height="'+hs+'" rx="5" fill="#E7B9A6"/>':'')+'<text x="'+(i*bw+bw/2)+'" y="'+(H+18)+'" text-anchor="middle" class="ob-ax">'+CAL_MESES[i].slice(0,3)+'</text></g>';}).join('')+'</svg>';
+    return '<g style="cursor:pointer" onclick="pf_tab=\'mes\';pf_mes=\''+x.k+'\';rParque()"><title>'+pfMesLbl(x.k)+': cobrado '+$m(x.r.pag)+(x.r.saldo?' · pendiente '+$m(x.r.saldo):'')+'</title><rect x="'+(i*bw+8)+'" y="'+(H-hp)+'" width="'+(bw-16)+'" height="'+hp+'" rx="5" fill="#4F7F5E"/>'+(hs?'<rect x="'+(i*bw+8)+'" y="'+(H-hp-hs)+'" width="'+(bw-16)+'" height="'+hs+'" rx="5" fill="#C9B8EA"/>':'')+'<text x="'+(i*bw+bw/2)+'" y="'+(H+18)+'" text-anchor="middle" class="ob-ax">'+CAL_MESES[i].slice(0,3)+'</text></g>';}).join('')+'</svg>';
   var h='<div class="pf-mh"><button class="nv-ib" onclick="pf_mes=(+\''+y+'\'-1)+\'-01\';rParque()">‹</button><div class="pf-ml">'+y+'</div><button class="nv-ib" onclick="pf_mes=(+\''+y+'\'+1)+\'-01\';rParque()">›</button></div>'+
     '<div class="kpis"><div class="kpi k4"><b>'+$m(T.pag)+'</b><span>cobrado</span></div><div class="kpi k3"><b>'+$m(T.saldo)+'</b><span>pendiente</span></div><div class="kpi k1"><b>'+$m(T.alq)+'</b><span>alquileres</span></div><div class="kpi k2"><b>'+$m(T.serv)+'</b><span>servicios / gastos</span></div></div>'+
-    '<div class="nv-card" style="padding:18px 18px 10px"><div style="display:flex;gap:14px;font-size:12px;color:#7D6F65;margin-bottom:8px"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#8DB88A;margin-right:5px"></i>Cobrado</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#E7B9A6;margin-right:5px"></i>Pendiente</span></div>'+svg+'</div>'+
+    '<div class="nv-card" style="padding:18px 18px 10px"><div style="display:flex;gap:14px;font-size:12px;color:#7D6F65;margin-bottom:8px"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#4F7F5E;margin-right:5px"></i>Cobrado</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#C9B8EA;margin-right:5px"></i>Pendiente</span></div>'+svg+'</div>'+
     '<div class="sec-h">Mes a mes</div><div class="pf-tbl pf-anio"><div class="pf-tr pf-th"><span>Mes</span><span>A cobrar</span><span>Servicios</span><span>Alquileres</span><span>Cobrado</span><span>Pendiente</span><span>%</span></div>'+
     rs.filter(function(x){return x.r;}).map(function(x){var p=x.r.tot?Math.round(x.r.pag/x.r.tot*100):0;
       return '<div class="pf-tr" onclick="pf_tab=\'mes\';pf_mes=\''+x.k+'\';rParque()"><span><b>'+CAL_MESES[+x.k.slice(5)-1].charAt(0).toUpperCase()+CAL_MESES[+x.k.slice(5)-1].slice(1)+'</b></span><span data-l="A cobrar">'+$m(x.r.tot)+'</span><span data-l="Servicios">'+$m(x.r.serv)+'</span><span data-l="Alquileres">'+$m(x.r.alq)+'</span><span data-l="Cobrado">'+$m(x.r.pag)+'</span><span data-l="Pendiente" style="'+(x.r.saldo?'color:#B0675C;font-weight:600':'')+'">'+$m(x.r.saldo)+'</span><span>'+pfEstTag(p>=100?'Abonado':p>0?'Parcial':'Pendiente').replace(/>[^<]+</,'>'+p+'%<')+'</span></div>';}).join('')+
@@ -11192,7 +11207,7 @@ function pfImagen(k,uid){
 // ── PARQUE FUTURA: marcar el detalle como "Enviado" ──
 var ENV_CSS=document.createElement('style');ENV_CSS.textContent='.pf-env{border:0;border-radius:99px;font:inherit;font-size:11.5px;padding:4px 9px;cursor:pointer;background:#F3EFEA;color:#7D6F65;white-space:nowrap}.pf-env.on{background:#E4F0E3;color:#355B33;font-weight:500}';document.head.appendChild(ENV_CSS);ENV_CSS.textContent+='@media(min-width:901px){.pf-tr{grid-template-columns:minmax(140px,1.5fr) repeat(6,minmax(0,1fr)) 116px 112px!important}}';
 function pfEnvTxt(f){if(!f)return '';var p=f.split('-');return +p[2]+'/'+(+p[1]);}
-function pfEnvBtn(k,uid,x){var l=x&&x.l||{};return '<button class="pf-env'+(l.env?' on':'')+'" title="'+(l.env?'Enviado el '+pfFecha(l.env)+' · tocá para desmarcar':'Marcar que ya le mandaste el resumen')+'" onclick="event.stopPropagation();pfEnv(\''+k+'\',\''+uid+'\')">'+(l.env?'✓ Enviado '+pfEnvTxt(l.env):'✉️ Enviar')+'</button>';}
+function pfEnvBtn(k,uid,x){var l=x&&x.l||{};return '<button class="pf-env'+(l.env?' on':'')+'" title="'+(l.env?'Enviado el '+pfFecha(l.env)+' · tocá para desmarcar':'Marcar que ya le mandaste el resumen')+'" onclick="event.stopPropagation();pfEnv(\''+k+'\',\''+uid+'\')">'+(l.env?'✓ Enviado '+pfEnvTxt(l.env):'Enviar')+'</button>';}
 function pfEnv(k,uid){pfMod(function(d){var l=d.meses[k]&&d.meses[k].lin[uid];if(!l)return;if(l.env)delete l.env;else l.env=calISO(new Date());});}
 var _pfLineaAbrirENV=pfLineaAbrir;pfLineaAbrir=function(uid){var r=_pfLineaAbrirENV.apply(this,arguments);try{var b=document.getElementById('pfl-envb');var l=pfLoad().meses[pf_mes].lin[uid];if(b)b.textContent=l.env?'✓ Enviado':'✉️ Marcar enviado';}catch(e){}return r;};
 
@@ -11575,6 +11590,122 @@ body:not(.theme-dark) .stab.on{background:#FCEEF2!important;border-color:#F6D5DF
 body:not(.theme-dark) #nv-tabbar{background:#FFFFFF!important;border:1px solid #F0EBE6!important;box-shadow:0 10px 30px rgba(46,33,26,.10)!important}
 /* textos secundarios un poco más cálidos */
 body:not(.theme-dark) .k,body:not(.theme-dark) .stl{color:#8C7B6E}
+
+/* ═══ PARQUE FUTURA · v2 ═══ */
+#view-parque#view-parque,#view-parque#view-parque button,#view-parque#view-parque input,#view-parque#view-parque select,#view-parque#view-parque textarea,#view-parque#view-parque label{font-family:Outfit,-apple-system,system-ui,sans-serif!important}
+#view-parque#view-parque>.nv-wrap>.nv-head{display:none!important}
+#view-parque#view-parque *{transition:background-color .28s cubic-bezier(.22,.61,.36,1),border-color .28s cubic-bezier(.22,.61,.36,1),box-shadow .28s cubic-bezier(.22,.61,.36,1),color .28s cubic-bezier(.22,.61,.36,1)!important}
+#view-parque#view-parque .pfx-band{background:#F1F7F3!important;border:1px solid #DCEAE0!important;border-radius:14px!important;padding:22px 24px 0!important;margin:4px 0 22px!important}
+#view-parque#view-parque .pfx-top{display:flex!important;justify-content:space-between!important;align-items:flex-end!important;gap:12px!important;flex-wrap:wrap!important}
+#view-parque#view-parque .pfx-eye{font-size:10.5px!important;letter-spacing:.16em!important;text-transform:uppercase!important;color:#4F7F5E!important}
+#view-parque#view-parque .pfx-h1{margin:4px 0 0!important;font-size:30px!important;font-weight:500!important;letter-spacing:-.02em!important;color:#22362A!important}
+#view-parque#view-parque .pfx-acts{display:flex!important;gap:8px!important;flex-wrap:wrap!important}
+#view-parque#view-parque .pfx-b{display:inline-flex!important;align-items:center!important;gap:6px!important;background:#fff!important;border:1px solid #DCE6DF!important;color:#3E4A42!important;border-radius:8px!important;padding:7px 13px!important;font-size:12.5px!important;cursor:pointer!important;white-space:nowrap!important}
+#view-parque#view-parque .pfx-b:hover{border-color:#4F7F5E!important;color:#22362A!important}
+#view-parque#view-parque .pfx-b.dark{background:#5A3E33!important;border-color:#5A3E33!important;color:#fff!important}
+#view-parque#view-parque .pfx-b.sm{padding:4px 10px!important;font-size:11.5px!important}
+#view-parque#view-parque .pf-tabs.pfx-tabs{background:transparent!important;padding:0!important;border-radius:0!important;gap:2px!important;margin:18px 0 -1px!important;width:auto!important}
+#view-parque#view-parque .pf-tabs.pfx-tabs button{padding:9px 16px!important;border-radius:9px 9px 0 0!important;font-size:13px!important;font-weight:400!important;color:#6C8A75!important;border:1px solid transparent!important;border-bottom:none!important;box-shadow:none!important}
+#view-parque#view-parque .pf-tabs.pfx-tabs button.on{background:#fff!important;color:#4F7F5E!important;border-color:#DCEAE0!important;box-shadow:none!important}
+#view-parque#view-parque .pfx-body{animation:pfxIn .4s cubic-bezier(.22,.61,.36,1) both!important}
+#view-parque#view-parque .pfx-hero{display:grid!important;grid-template-columns:1.45fr 1fr 1fr!important;gap:14px!important}
+#view-parque#view-parque .pfx-card{background:#fff!important;border:1px solid #EEEBEA!important;border-radius:12px!important;padding:18px 20px!important;min-width:0!important;cursor:pointer!important}
+#view-parque#view-parque .pfx-card:hover{box-shadow:0 6px 18px rgba(40,60,45,.06)!important}
+#view-parque#view-parque .pfx-main{display:flex!important;gap:18px!important;align-items:center!important;border-color:#DCEAE0!important}
+#view-parque#view-parque .pfx-lbl{font-size:10.5px!important;letter-spacing:.15em!important;text-transform:uppercase!important;color:#A89A92!important}
+#view-parque#view-parque .pfx-lbl.g,#view-parque#view-parque .pfx-sub.g{color:#4F7F5E!important}
+#view-parque#view-parque .pfx-big{font-size:32px!important;font-weight:400!important;letter-spacing:-.025em!important;color:#22201E!important;margin:4px 0 2px!important;white-space:nowrap!important}
+#view-parque#view-parque .pfx-big.s{font-size:25px!important;margin-top:6px!important}
+#view-parque#view-parque .pfx-sub{font-size:12px!important;color:#9C8F88!important}
+#view-parque#view-parque .pfx-sp{width:100%!important;height:40px!important;display:block!important;margin-top:6px!important}
+#view-parque#view-parque .pfx-pills{display:flex!important;gap:6px!important;flex-wrap:wrap!important;margin-top:10px!important}
+#view-parque#view-parque .pfx-pill{font-size:11px!important;padding:3px 9px!important;border-radius:6px!important;white-space:nowrap!important}
+#view-parque#view-parque .pfx-cols{display:grid!important;grid-template-columns:1.55fr 1fr!important;gap:16px!important;margin-top:18px!important;align-items:start!important}
+#view-parque#view-parque .pfx-sh{display:flex!important;justify-content:space-between!important;align-items:center!important;margin:2px 2px 10px!important}
+#view-parque#view-parque .pfx-sh h3{margin:0!important;font-size:14.5px!important;font-weight:500!important;color:#22201E!important}
+#view-parque#view-parque .pfx-sh span{font-size:12px!important;color:#9C8F88!important}
+#view-parque#view-parque .pfx-sh.in{padding:14px 16px 8px!important;margin:0!important}
+#view-parque#view-parque .pfx-ug{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important;gap:10px!important}
+#view-parque#view-parque .pfx-u{background:#fff!important;border:1px solid #EEEBEA!important;border-radius:12px!important;padding:13px 14px!important;cursor:pointer!important;min-width:0!important}
+#view-parque#view-parque .pfx-u:hover{border-color:#DCEAE0!important;box-shadow:0 6px 16px rgba(40,60,45,.06)!important}
+#view-parque#view-parque .pfx-u.vac{cursor:default!important;background:#FCFCFC!important}
+#view-parque#view-parque .pfx-uh{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:6px!important;margin-bottom:9px!important}
+#view-parque#view-parque .pfx-badge,#view-parque#view-parque .pf-un{display:inline-block!important;font-size:11.5px!important;font-weight:500!important;color:#4F7F5E!important;background:#F1F7F3!important;padding:4px 8px!important;border-radius:6px!important;white-space:nowrap!important}
+#view-parque#view-parque .pfx-un{font-size:13.5px!important;color:#22201E!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#view-parque#view-parque .pfx-u.vac .pfx-un{color:#9C8F88!important}
+#view-parque#view-parque .pfx-us{font-size:11px!important;color:#9C8F88!important;margin-top:2px!important}
+#view-parque#view-parque .pfx-av{padding:0!important;overflow:hidden!important;cursor:default!important}
+#view-parque#view-parque .pfx-av:hover{box-shadow:none!important}
+#view-parque#view-parque .pfx-ar{display:flex!important;align-items:center!important;gap:12px!important;padding:11px 16px!important;border-top:1px solid #F4F0F0!important}
+#view-parque#view-parque .pfx-ar:hover{background:#FCFDFC!important}
+#view-parque#view-parque .pfx-ai{width:30px!important;height:30px!important;border-radius:8px!important;display:flex!important;align-items:center!important;justify-content:center!important;flex:none!important}
+#view-parque#view-parque .pfx-at{font-size:13px!important;color:#22201E!important}
+#view-parque#view-parque .pfx-as{font-size:11.5px!important;color:#9C8F88!important;margin-top:1px!important}
+#view-parque#view-parque .pfx-av0{width:38px!important;height:38px!important;border-radius:10px!important;background:#F1F7F3!important;color:#4F7F5E!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:13.5px!important;font-weight:500!important;flex:none!important}
+#view-parque#view-parque .tg{font-weight:400!important;border-radius:6px!important;font-size:11px!important}
+#view-parque#view-parque .tg.soft{background:#F5F2F2!important;color:#7D6F68!important}
+#view-parque#view-parque .tg.prio{background:#F0EBFA!important;color:#6C56A8!important}
+#view-parque#view-parque .tg.dark{background:#FBEAF1!important;color:#A3446C!important}
+#view-parque#view-parque .tg.rep{background:#E7F0FA!important;color:#3F6FA8!important}
+#view-parque#view-parque .kpis{margin:14px 0 22px!important}
+#view-parque#view-parque .kpi{background:#fff!important;text-align:left!important;border-radius:12px!important;border-color:#EEEBEA!important;padding:16px 18px!important}
+#view-parque#view-parque .kpi:hover{transform:none!important;box-shadow:0 6px 18px rgba(40,60,45,.06)!important}
+#view-parque#view-parque .kpi b{font-size:24px!important;font-weight:400!important;letter-spacing:-.02em!important}
+#view-parque#view-parque .kpi span{font-size:11px!important;letter-spacing:.08em!important;text-transform:uppercase!important;color:#A89A92!important}
+#view-parque#view-parque .kpi.k4 b{color:#4F7F5E!important}
+#view-parque#view-parque .kpi.k3 b{color:#6C56A8!important}
+#view-parque#view-parque .sec-h{font-weight:500!important;color:#8E817B!important}
+#view-parque#view-parque .pf-ml{font-size:26px!important;font-weight:400!important}
+#view-parque#view-parque .pf-mh .nv-ib{background:#F1F7F3!important;color:#4F7F5E!important}
+#view-parque#view-parque .pf-bol label{background:#fff!important;border:1px solid #EEEBEA!important;border-radius:12px!important;color:#8E817B!important}
+#view-parque#view-parque .pf-bol input{font-weight:400!important;font-size:20px!important}
+#view-parque#view-parque .pf-open{background:#F1F7F3!important;border:1px dashed #CFE0D5!important;color:#3F6A4D!important;border-radius:12px!important}
+#view-parque#view-parque .pf-lock{background:#F5F8FC!important;border-color:#E1E9F3!important;color:#3F5A78!important;border-radius:12px!important}
+#view-parque#view-parque .pf-tbl,#view-parque#view-parque .pf-pcts{border-color:#EEEBEA!important;border-radius:12px!important}
+#view-parque#view-parque .pf-tr{border-bottom-color:#F4F0F0!important;font-size:13.5px!important}
+#view-parque#view-parque .pf-tr b{font-weight:500!important}
+#view-parque#view-parque .pf-tr:hover{background:#FAFCFA!important}
+#view-parque#view-parque .pf-th{background:#F7FAF8!important;color:#6C8A75!important;font-weight:400!important;letter-spacing:.12em!important}
+#view-parque#view-parque .pf-th:hover{background:#F7FAF8!important}
+#view-parque#view-parque .pf-tf{background:#F1F7F3!important}
+#view-parque#view-parque .pf-acc .nt-ib{color:#4F7F5E!important;display:inline-flex!important}
+#view-parque#view-parque .nv-btn{background:#5A3E33!important;border-radius:8px!important;font-weight:400!important}
+#view-parque#view-parque .nv-btn.ghost{background:#fff!important;color:#3E4A42!important;border:1px solid #DCE6DF!important}
+#view-parque#view-parque .pf-card{border-color:#EEEBEA!important;border-radius:12px!important}
+#view-parque#view-parque .pf-card:hover,#view-parque#view-parque .pf-u:hover{transform:none!important;box-shadow:0 6px 18px rgba(40,60,45,.06)!important}
+#view-parque#view-parque .pf-nm{font-weight:400!important;font-size:15px!important}
+#view-parque#view-parque .pf-alq{font-weight:400!important;font-size:24px!important;letter-spacing:-.02em!important}
+#view-parque#view-parque .ev-card{border-left-width:1px!important;border-radius:10px!important;border-color:#EEEBEA!important}
+#view-parque#view-parque .ev-t{font-weight:400!important}
+#view-parque#view-parque .pf-env{font-family:inherit!important}
+body.theme-dark #view-parque#view-parque .pfx-band{background:#2f3a31!important;border-color:#46574a!important}
+body.theme-dark #view-parque#view-parque .pfx-h1{color:#e1e8e2!important}
+body.theme-dark #view-parque#view-parque .pfx-card,body.theme-dark #view-parque#view-parque .pfx-u,body.theme-dark #view-parque#view-parque .pfx-b{background:#3f312a!important;border-color:#664f43!important;color:#e1d8d2!important}
+body.theme-dark #view-parque#view-parque .pfx-big,body.theme-dark #view-parque#view-parque .pfx-un,body.theme-dark #view-parque#view-parque .pfx-at,body.theme-dark #view-parque#view-parque .pfx-sh h3{color:#e1d8d2!important}
+body.theme-dark #view-parque#view-parque .pf-tabs.pfx-tabs button.on{background:#3f312a!important;border-color:#46574a!important}
+#view-parque#view-parque .pf-bol input{border:none!important;background:transparent!important;padding:0!important;box-shadow:none!important;min-height:0!important;height:auto!important;font-size:20px!important}
+#view-parque#view-parque .nt-ib{background:#fff!important;border:1px solid #DCE6DF!important;color:#3E4A42!important;border-radius:8px!important;box-shadow:none!important}
+#view-parque#view-parque .pf-acc .nt-ib{background:#F1F7F3!important;border-color:#F1F7F3!important;color:#4F7F5E!important;border-radius:8px!important;padding:6px 7px!important}
+#view-parque#view-parque .nv-btn:not(.ghost){background:#5A3E33!important;border-color:#5A3E33!important;color:#fff!important;border-radius:8px!important;box-shadow:none!important}
+#view-parque#view-parque .nv-btn.ghost{background:#fff!important;color:#3E4A42!important;border:1px solid #DCE6DF!important;border-radius:8px!important;box-shadow:none!important}
+#view-parque#view-parque .kpis{background:transparent!important;padding:0!important;gap:12px!important}
+#view-parque#view-parque .kpi+.kpi{border-left:1px solid #EEEBEA!important}
+#view-parque#view-parque .kpi b{font-size:24px!important;font-weight:400!important}
+#view-parque#view-parque .kpis .kpi{border:1px solid #EEEBEA!important}
+#view-parque#view-parque .kpis .kpi.k4 b{color:#4F7F5E!important}
+#view-parque#view-parque .kpis .kpi.k3 b{color:#6C56A8!important}
+#view-parque#view-parque .kpis .kpi.k1 b,#view-parque#view-parque .kpis .kpi.k2 b{color:#22201E!important}
+#view-parque#view-parque .pfx-big.r{color:#A3446C!important}
+#view-parque#view-parque .pf-tabs.pfx-tabs{background:transparent!important}
+#view-parque#view-parque .ev-card{background:#fff!important;border:1px solid #EEEBEA!important;border-radius:10px!important;margin-bottom:6px!important}
+#view-parque#view-parque .sec-h{color:#8E817B!important}
+@keyframes pfxIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-width:900px){
+#view-parque#view-parque .pfx-hero,#view-parque#view-parque .pfx-cols{grid-template-columns:1fr!important}
+#view-parque#view-parque .pfx-band{padding:18px 16px 0!important}
+#view-parque#view-parque .pfx-h1{font-size:26px!important}
+#view-parque#view-parque .pf-tabs.pfx-tabs{overflow-x:auto!important}
+#view-parque#view-parque .pfx-big{font-size:28px!important}}
 </style>
 <script>
 // ══ GASTOS CASA (Euge & Gon) — tipo Splitwise, compartido ══
