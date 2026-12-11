@@ -10971,7 +10971,7 @@ function hrCopiarViejo(t){var ta=document.createElement('textarea');ta.value=t;t
 function hrMarcar(){var d=hrLoad();if(d.cargado[hr_dia])delete d.cargado[hr_dia];else d.cargado[hr_dia]=Date.now();hrStore(d);rHoras();}
 // Aviso de las 21 hs (si el Hub está abierto) + puntito en el menú
 function hrPendienteHoy(){var d=hrLoad(),h=hrHoy();return !d.cargado[h];}
-function hrAvisoChequear(){
+function hrAvisoChequear(){return;
   try{var nb=document.getElementById('nb-hr');if(nb){var pend=hrPendienteHoy()&&new Date().getHours()>=21;nb.textContent=pend?'!':'';nb.style.display=pend?'':'none';}}catch(e){}
   var n=new Date();if(n.getHours()!==21||n.getMinutes()>1)return;var k='hub_horas_aviso_'+hrHoy();if(localStorage.getItem(k)||!hrPendienteHoy())return;
   try{localStorage.setItem(k,'1');}catch(e){}
@@ -11772,6 +11772,38 @@ html body:not(.theme-dark) .tg{border-radius:6px!important}
 .btn-p:active,.nv-btn:active,.btn-gh:active,.stab:active,.md-hab:active,.md-ti:active,.md-okb:active,.md-in-b:active,.md2-d:active,.habit-check:active,.tr-chk:active,.ob-ch:active{transform:scale(.985)!important}
 #content-area button,#content-area a,#sidebar nav a,.nv-card,.card,.tr-row,.ev-card,.tg,.nt-ib,.nv-btn,.btn-p,.btn-gh,.stab{transition:background-color .28s cubic-bezier(.22,.61,.36,1),color .28s cubic-bezier(.22,.61,.36,1),border-color .28s cubic-bezier(.22,.61,.36,1),box-shadow .28s cubic-bezier(.22,.61,.36,1),opacity .28s ease,transform .28s cubic-bezier(.22,.61,.36,1)!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* sin Horas/Toggl en ningún lado */
+#mas-modal .mas-item[onclick*="horas"],.hr-aviso,#nb-hr{display:none!important}
+/* números nítidos (sin filtro gris) */
+#content-area .kpi b{filter:none!important}
+/* ═══ celular ═══ */
+@media(max-width:700px){
+  html body:not(.theme-dark) .nv-head{padding:18px!important;margin:0 0 16px!important}
+  html body:not(.theme-dark) .nv-title{font-size:26px!important}
+  #content-area .kpi b{font-size:19px!important;overflow-wrap:anywhere;line-height:1.2!important}
+  #content-area .kpi span{font-size:10px!important}
+  .tr-add{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+  .tr-add .nv-in{flex:1 1 100%!important;min-width:0!important}
+  .tr-add .nv-btn{flex:1 1 0!important}
+  #view-parque#view-parque .pf-tabs.pfx-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:2px!important;overflow:visible!important}
+  #view-parque#view-parque .pf-tabs.pfx-tabs button{padding:9px 2px!important;font-size:12px!important;text-align:center!important;white-space:normal!important;line-height:1.2!important}
+  #view-parque#view-parque .pfx-acts{width:100%!important}
+  #view-parque#view-parque .pfx-b{flex:1 1 auto!important;justify-content:center!important;font-size:12px!important}
+  #view-parque#view-parque .pf-mh{display:flex!important;justify-content:space-between!important;gap:8px!important}
+  #view-parque#view-parque .pf-ml{min-width:0!important;flex:1!important;text-align:center!important;font-size:22px!important}
+  #view-parque#view-parque .pf-anio .pf-tr{grid-template-columns:1fr 1fr!important}
+  #view-parque#view-parque .pf-anio .pf-tr span:first-child{grid-column:1/-1!important}
+  #view-parque#view-parque .pfx-big{font-size:26px!important;white-space:normal!important;overflow-wrap:anywhere}
+  #view-parque#view-parque .pfx-big.s{font-size:22px!important}
+  #view-parque#view-parque .pfx-main{gap:14px!important;padding:16px!important}
+  #view-parque#view-parque .pfx-main svg{width:72px!important;height:72px!important;flex:none}
+  #view-parque#view-parque .pfx-ug{grid-template-columns:1fr 1fr!important}
+  #view-parque#view-parque .pfx-ar{padding:10px 12px!important}
+  #view-parque table{display:block;overflow-x:auto;max-width:100%}
+  #view-parque#view-parque .kpis .kpi b{font-size:19px!important;overflow-wrap:anywhere}
+  #view-parque#view-parque .kpis .kpi{padding:12px 14px!important}
+}
 </style>
 <script>
 // ══ GASTOS CASA (Euge & Gon) — tipo Splitwise, compartido ══
