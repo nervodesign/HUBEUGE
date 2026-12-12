@@ -11972,6 +11972,19 @@ html body:not(.theme-dark):not(.s-zz) #nv-tabbar button.on,html body:not(.theme-
  .nx-back{display:inline-flex}
  #view-notas #view-notas .nx-tit{font-size:26px!important}
 }
+
+/* notas · color */
+.nx-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 7px 1px 0;vertical-align:middle}
+.nx-it[style*="--nxt"]{background:var(--nxt)}
+.nx-it[style*="--nxt"].on{background:var(--nxt);box-shadow:0 1px 4px rgba(40,30,30,.08)}
+.nx-ed[style*="--nxt"]{background:var(--nxt);border-radius:0 16px 16px 0;transition:background .3s ease}
+.nx-ed[style*="--nxt"] .nx-txt,.nx-ed[style*="--nxt"] .nx-li input{background:transparent!important}
+.nx-tonos{display:flex;flex-basis:100%;gap:10px;align-items:center;padding:2px 0 4px;order:-1}
+.nx-tn{display:flex;align-items:center;justify-content:center;color:#fff;width:26px;height:26px;flex:0 0 26px;border-radius:50%;border:0;padding:0;cursor:pointer;background:#fff;box-shadow:inset 0 0 0 1px #DDD4D0;transition:transform .2s ease}
+.nx-tn:first-child{background:linear-gradient(135deg,#fff 45%,#D9CFCB 45%,#D9CFCB 55%,#fff 55%)}
+.nx-tn.on{box-shadow:0 0 0 2.5px #fff,0 0 0 4px currentColor}.nx-tn svg{display:none}.nx-tn.on svg{display:block}.nx-tn:first-child.on{color:#2B2220}.nx-tn:active{transform:scale(.9)}
+@media(max-width:700px){.nx-ed[style*="--nxt"]{border-radius:14px;padding:14px 12px 120px}}
+body.theme-dark .nx-ed[style*="--nxt"],body.theme-dark .nx-it[style*="--nxt"]{background:color-mix(in srgb,var(--nxc,#888) 14%,transparent)}
 </style>
 <script>
 // ══ GASTOS CASA (Euge & Gon) — tipo Splitwise, compartido ══
@@ -12809,7 +12822,7 @@ function nxSideHTML(arr){
   return h+'<div class="nx-list" id="nx-list"></div>';}
 function nxPintarLista(){var el=document.getElementById('nx-list');if(!el)return;
   var arr=notasLoad().filter(nxPasa).sort(function(a,b){return (b.pin?1:0)-(a.pin?1:0)||(b.upd||+b.id)-(a.upd||+a.id);});
-  el.innerHTML=arr.length?arr.map(function(n){return '<a class="nx-it'+(n.id===nx_sel?' on':'')+'" id="nx-it-'+n.id+'" onclick="nxAbrir(\''+n.id+'\')"><b>'+(n.pin?'· ':'')+calEsc(n.titulo||'Sin título')+'</b><small>'+calEsc(nxResumen(n))+'</small></a>';}).join(''):'<div class="v3-mut" style="font-size:12.5px;padding:10px">'+(nx_q?'No encontré nada.':'No hay notas acá todavía.')+'</div>';}
+  el.innerHTML=arr.length?arr.map(function(n){var tt=nxTono(n);return '<a class="nx-it'+(n.id===nx_sel?' on':'')+'" id="nx-it-'+n.id+'"'+(tt?' style="--nxt:'+tt[1]+'"':'')+' onclick="nxAbrir(\''+n.id+'\')"><b>'+nxDot(n)+(n.pin?'· ':'')+calEsc(n.titulo||'Sin título')+'</b><small>'+calEsc(nxResumen(n))+'</small></a>';}).join(''):'<div class="v3-mut" style="font-size:12.5px;padding:10px">'+(nx_q?'No encontré nada.':'No hay notas acá todavía.')+'</div>';}
 function nxEdHTML(n){
   if(!n)return '<div class="nx-vacio">'+v3Ic('nota',34,1.2)+'<div>Elegí una nota de la izquierda<br>o creá una nueva.</div><button class="nx-new" onclick="ntNueva(\'nota\')">'+v3Ic('plus',13)+'Nueva nota</button></div>';
   var obs=[];try{obs=obLoad();}catch(e){}var ars=[];try{ars=areasLoad();}catch(e){}
@@ -12821,6 +12834,7 @@ function nxEdHTML(n){
     '<textarea class="nx-tit" id="nx-tit" rows="1" placeholder="Sin título" oninput="nxCampo(\''+n.id+'\',\'titulo\',this.value.replace(/\\n/g,\' \'));this.style.height=\'auto\';this.style.height=this.scrollHeight+\'px\'" onkeydown="if(event.key===\'Enter\'){event.preventDefault();var t=document.getElementById(\'nx-txt\');if(t)t.focus();}">'+calEsc(n.titulo||'')+'</textarea>'+
     '<div class="nx-props"><select onchange="nxCampo(\''+n.id+'\',\'area\',this.value,1)"><option value="">Área</option>'+ars.map(function(x){return '<option value="'+x.id+'"'+(n.area===x.id?' selected':'')+'>'+calEsc(x.n)+'</option>';}).join('')+'</select>'+
       '<select onchange="nxCampo(\''+n.id+'\',\'obj\',this.value,1)"><option value="">Objetivo</option>'+obs.filter(function(x){return !x.done||x.id===n.obj;}).map(function(x){return '<option value="'+x.id+'"'+(n.obj===x.id?' selected':'')+'>'+calEsc(x.n)+'</option>';}).join('')+'</select>'+
+      '<span class="nx-tonos" role="group" aria-label="Color">'+['']. concat(Object.keys(NX_TONOS)).map(function(k){var t=NX_TONOS[k];return '<button class="nx-tn'+((n.tono||'')===k?' on':'')+'" title="'+(k?k.charAt(0).toUpperCase()+k.slice(1):'Sin color')+'" aria-label="'+(k||'Sin color')+'" style="'+(t?'background:'+t[0]+';color:'+t[0]:'')+'" onclick="nxCampo(\''+n.id+'\',\'tono\',\''+k+'\',1)">'+(k?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</button>';}).join('')+'</span>'+
       '<button class="nx-pb'+(n.pin?' on':'')+'" onclick="nxCampo(\''+n.id+'\',\'pin\','+(!n.pin)+',1)">'+(n.pin?'Fijada':'Fijar')+'</button><button class="nx-pb rojo" onclick="nxBorrar(\''+n.id+'\')">Borrar</button></div>'+
     '<textarea class="nx-txt" id="nx-txt" placeholder="Escribí acá…" oninput="nxCampo(\''+n.id+'\',\'texto\',this.value);nxAuto(this)">'+calEsc(n.texto||'')+'</textarea>'+
     '<div class="nx-h">Checklist</div><div id="nx-items">'+its+'</div>'+
@@ -12833,9 +12847,12 @@ function nxPintarAdj(sub){var el=document.getElementById('nx-adj');if(!el||!nx_s
   (sub||[]).forEach(function(nm){h+='<div class="nx-a"><div class="fl"><b>SUBIENDO</b>'+calEsc(nm)+'</div></div>';});el.innerHTML=h;}
 var _ntPintarAdjNX=ntPintarAdj;ntPintarAdj=function(sub){try{_ntPintarAdjNX.apply(this,arguments);}catch(e){}try{nxPintarAdj(sub);if(nx_sel)nxPintarLista();}catch(e){}};
 function nxAuto(t){if(!t)return;t.style.height='auto';t.style.height=Math.max(120,t.scrollHeight)+'px';}
+var NX_TONOS={rosa:['#C9668E','#FCF1F5'],lila:['#8E78C4','#F5F1FC'],salvia:['#5E9070','#EEF6F0'],cielo:['#5F8FC9','#EEF4FB'],moka:['#8A6A5A','#F6F1EE'],menta:['#4E9A94','#EBF6F5']};
+function nxTono(n){return n&&n.tono&&NX_TONOS[n.tono]?NX_TONOS[n.tono]:null;}
+function nxDot(n){var t=nxTono(n);return t?'<i class="nx-dot" style="background:'+t[0]+'"></i>':'';}
 function nxCampo(id,k,v,re){ntUpd(id,function(n){n[k]=v;});
   if(re){rNotas();return;}
-  clearTimeout(nx_t);nx_t=setTimeout(function(){var n=ntGet(id);var it=document.getElementById('nx-it-'+id);if(n&&it)it.innerHTML='<b>'+(n.pin?'· ':'')+calEsc(n.titulo||'Sin título')+'</b><small>'+calEsc(nxResumen(n))+'</small>';},250);}
+  clearTimeout(nx_t);nx_t=setTimeout(function(){var n=ntGet(id);var it=document.getElementById('nx-it-'+id);if(n&&it)it.innerHTML='<b>'+nxDot(n)+(n.pin?'· ':'')+calEsc(n.titulo||'Sin título')+'</b><small>'+calEsc(nxResumen(n))+'</small>';},250);}
 function nxItemAdd(id,t){t=(t||'').trim();if(!t)return;ntUpd(id,function(n){if(!n.items)n.items=[];n.items.push({id:String(Date.now()),texto:t,done:false});});rNotas();setTimeout(function(){var i=document.getElementById('nx-newit');if(i)i.focus();},30);}
 function nxItemTx(id,iid,v){ntUpd(id,function(n){var i=(n.items||[]).find(function(x){return x.id===iid;});if(i)i.texto=v;});}
 function nxItem(id,iid,op){ntUpd(id,function(n){if(op==='x')n.items=(n.items||[]).filter(function(x){return x.id!==iid;});else{var i=(n.items||[]).find(function(x){return x.id===iid;});if(i)i.done=!i.done;}});rNotas();}
@@ -12848,7 +12865,7 @@ var _rNotasNX=rNotas;
 rNotas=function(){var w=document.querySelector('#view-notas .nv-wrap');if(!w)return _rNotasNX.apply(this,arguments);
   var arr=notasLoad();if(nx_sel&&!arr.find(function(n){return n.id===nx_sel;}))nx_sel=null;
   var n=nx_sel?ntGet(nx_sel):null;
-  w.innerHTML='<div class="nx'+(n?' abierta':'')+'"><aside class="nx-side">'+nxSideHTML(arr)+'</aside><main class="nx-ed">'+nxEdHTML(n)+'</main></div>';
+  w.innerHTML='<div class="nx'+(n?' abierta':'')+'"><aside class="nx-side">'+nxSideHTML(arr)+'</aside><main class="nx-ed"'+(nxTono(n)?' style="--nxt:'+nxTono(n)[1]+';--nxc:'+nxTono(n)[0]+'"':'')+'>'+nxEdHTML(n)+'</main></div>';
   nxPintarLista();if(n){nxPintarAdj();nxAuto(document.getElementById('nx-txt'));var tt=document.getElementById('nx-tit');if(tt){tt.style.height='auto';tt.style.height=tt.scrollHeight+'px';}}};
 // desde cada objetivo: botón para ver sus notas
 var _obCardNX=obCard;obCard=function(o,tl){var h=_obCardNX.apply(this,arguments);var c=0;try{c=notasLoad().filter(function(n){return n.obj===o.id;}).length;}catch(e){}
