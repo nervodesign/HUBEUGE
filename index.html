@@ -3050,14 +3050,14 @@ function finMonthSwitchHTML(cls){
   const grid=MESES.map((m,i)=>{
     const done=S.meses[i]&&S.meses[i].cerrado;
     return`<button class="fin-month-opt ${aM===i?'on':''}" onclick="event.stopPropagation();goFin('month',${i});closeFinMonthPopover()">${MS[i]}${done?' ✓':''}</button>`;
-  }).join('')+`<div style="grid-column:1/-1;display:flex;gap:4px;margin-top:4px;border-top:1px solid var(--border2);padding-top:6px">`+aniosDisp().map(y=>`<button class="fin-month-opt ${y===anioVer?'on':''}" style="flex:1" onclick="event.stopPropagation();closeFinMonthPopover();finAnio(${y})">${y}</button>`).join('')+`</div>`;
+  }).join('')+`<div style="grid-column:1/-1;display:flex;gap:4px;margin-top:4px;border-top:1px solid var(--border2);padding-top:6px">`+aniosDisp().map(y=>`<button class="fin-month-opt ${y===anioVer?'on':''}" style="flex:1" onclick="event.stopPropagation();closeFinMonthPopover();finAnio(${y})">${y}${finCerrado(y)?' ✓':''}</button>`).join('')+`</div>`;
   return`<button class="${cls}" onclick="finMonthStep(-1)" aria-label="Mes anterior" style="flex-shrink:0">‹</button>`
     +`<span class="fin-month-wrap">`
       +`<button class="${cls} ${aV==='month'?'on':''}" id="fin-month-chip" onclick="toggleFinMonthPopover(event)" style="flex-shrink:0">${MS[aM]}${anioVer!==new Date().getFullYear()?' '+anioVer:''}${curDone?' ✓':''} <span style="font-size:9px;opacity:.7">▾</span></button>`
       +`<div id="fin-month-popover" class="fin-month-popover">${grid}</div>`
     +`</span>`
     +`<button class="${cls}" onclick="finMonthStep(1)" aria-label="Mes siguiente" style="flex-shrink:0">›</button>`
-    +`<span style="display:inline-flex;gap:4px;margin-left:6px;padding-left:8px;border-left:1px solid var(--border2);flex-shrink:0">`+aniosDisp().map(y=>`<button class="${cls} ${y===anioVer?'on':''}" style="flex-shrink:0;font-weight:${y===anioVer?600:400}" onclick="finAnio(${y})">${y}</button>`).join('')+`</span>`;
+    +`<span style="display:inline-flex;gap:4px;margin-left:6px;padding-left:8px;border-left:1px solid var(--border2);flex-shrink:0">`+aniosDisp().map(y=>`<button class="${cls} ${y===anioVer?'on':''}" style="flex-shrink:0;font-weight:${y===anioVer?600:400}" onclick="finAnio(${y})">${y}${finCerrado(y)?' · cerrado':''}</button>`).join('')+(finPuedeCerrar()?`<button class="${cls}" style="flex-shrink:0" onclick="finCerrarAnio(${anioVer})">Cerrar ${anioVer}</button>`:'')+`</span>`;
 }
 function finMonthStep(delta){
   let m=aM+delta;
@@ -4774,11 +4774,22 @@ function mesesDe(y){y=+y;if(y<ANIO_BASE)return null;if(y===anioVer)return S.mese
 function todosAnios(){var r=[[ANIO_BASE,M26||S.meses]];Object.keys(S.anios||{}).forEach(function(k){if(+k!==ANIO_BASE)r.push([+k,S.anios[k]]);});return r;}
 function aniosDisp(){var a={};a[ANIO_BASE]=1;a[new Date().getFullYear()+1]=1;a[new Date().getFullYear()]=1;Object.keys(S.anios||{}).forEach(function(k){a[k]=1;});return Object.keys(a).map(Number).filter(function(y){return y>=ANIO_BASE;}).sort();}
 function finAnio(y,m){y=+y;if(y===anioVer)return;S.meses=M26;anioVer=y;anioAplicar();if(typeof m==='number')aM=m;try{goFin(aV||'month',aM);}catch(e){try{renderAll();}catch(e2){}}}
+function finCerrado(y){return !!(S&&S.cerrados&&S.cerrados[+y]);}
+function finAvisoCerrado(){try{showToast('El '+anioVer+' está cerrado: solo para mirar');}catch(e){}}
+function finPuedeCerrar(){var a=aniosDisp();return !finCerrado(anioVer)&&a.indexOf(anioVer+1)>=0;}
+function finCerrarAnio(y){y=+y;if(!confirm('¿Cerrar el '+y+'?\n\nVas a poder ver todo exactamente igual que hoy, pero sin cargar ni borrar movimientos de ese año. No se borra nada y lo podés reabrir cuando quieras.\n\nDespués seguís cargando en el '+(y+1)+'.'))return;
+  if(!S.cerrados||typeof S.cerrados!=='object')S.cerrados={};S.cerrados[y]=true;save();try{showToast('✓ '+y+' cerrado · ahora cargás en '+(y+1));}catch(e){}finAnio(y+1,0);finRO();}
+function finReabrir(y){y=+y;if(!confirm('¿Reabrir el '+y+' para poder cargar o borrar movimientos?'))return;if(S.cerrados)delete S.cerrados[y];save();try{goFin(aV||'month',aM);}catch(e){}finRO();}
+function finRO(){try{var fv=document.getElementById('fin-views');if(!fv)return;var ro=finCerrado(anioVer);fv.setAttribute('data-ro',ro?'1':'0');
+  var b=document.getElementById('fin-ro-banner');if(!b){b=document.createElement('div');b.id='fin-ro-banner';fv.parentNode.insertBefore(b,fv);}
+  if(ro){var sig=anioVer+1;b.style.display='flex';b.innerHTML='<div class="fin-ro-txt"><b>'+anioVer+' cerrado</b> · podés ver todo igual que siempre, pero no se carga ni se borra nada.</div><div class="fin-ro-acts">'+(aniosDisp().indexOf(sig)>=0?'<button class="btn-p" onclick="finAnio('+sig+',0);finRO()">Ir a '+sig+'</button>':'')+'<button class="btn-gh" onclick="finReabrir('+anioVer+')">Reabrir '+anioVer+'</button></div>';}
+  else b.style.display='none';}catch(e){}}
 function finLoad(){
   try{const v=localStorage.getItem('hub_fin');if(v){const p=JSON.parse(v);
     S={...DB,...p,meses:DB.meses.map((dm,i)=>{const pm=p.meses&&p.meses[i];return pm?{...dm,...pm,txns:pm.txns||dm.txns}:dm;})};
   }else S=JSON.parse(JSON.stringify(DB));}
   catch(e){S=JSON.parse(JSON.stringify(DB));}
+  try{if(S.cerrados&&S.cerrados[anioVer]){var _ny=anioVer;while(S.cerrados[_ny])_ny++;anioVer=_ny;}}catch(e){}
   anioAplicar();
 }
 function save(){
@@ -6095,8 +6106,8 @@ function swInv(tab,btn){
 
 
 // ── ACCIONES FINANZAS ──
-function sUSD(i){S.meses[i].usd_mfa=parseFloat(document.getElementById('uu-'+i)?.value)||0;S.meses[i].tc=parseFloat(document.getElementById('ut-'+i)?.value)||0;S.meses[i].usd_fecha=document.getElementById('uf-'+i)?.value||'';save();rMonth(i);}
-function saveNota(i){const v=document.getElementById('nota-'+i)?.value||'';S.meses[i].nota=v;save();const btn=event.target;btn.textContent='✓ Guardado';setTimeout(()=>btn.textContent='Guardar nota',1500);}
+function sUSD(i){if(finCerrado(anioVer)){finAvisoCerrado();return;}S.meses[i].usd_mfa=parseFloat(document.getElementById('uu-'+i)?.value)||0;S.meses[i].tc=parseFloat(document.getElementById('ut-'+i)?.value)||0;S.meses[i].usd_fecha=document.getElementById('uf-'+i)?.value||'';save();rMonth(i);}
+function saveNota(i){if(finCerrado(anioVer)){finAvisoCerrado();return;}const v=document.getElementById('nota-'+i)?.value||'';S.meses[i].nota=v;save();const btn=event.target;btn.textContent='✓ Guardado';setTimeout(()=>btn.textContent='Guardar nota',1500);}
 function toggleCuotas(i){
   const tp=document.getElementById('tp-'+i)?.value;
   const wrap=document.getElementById('cuotas-wrap-'+i);
@@ -6110,7 +6121,7 @@ function onCatChange(i){
   if(mnEl)mnEl.placeholder=IS_USD_MOV.has(cat)?'Monto USD':'Monto $';
 }
 
-function addT(i){
+function addT(i){if(finCerrado(anioVer)){finAvisoCerrado();return;}
   const cat=document.getElementById('ct-'+i)?.value;
   const monto=parseFloat(document.getElementById('mn-'+i)?.value);
   if(isNaN(monto)||monto<=0)return;
@@ -6140,7 +6151,7 @@ function addT(i){
   toggleCuotas(i);
   save();rMonth(i);
 }
-function delT(i,idx){
+function delT(i,idx){if(finCerrado(anioVer)){finAvisoCerrado();return;}
   const removed=S.meses[i].txns[idx];
   S.meses[i].txns.splice(idx,1);save();rMonth(i);
   showUndoToast('Movimiento eliminado',()=>{
@@ -6213,7 +6224,7 @@ function renderFijosRapidos(i){
   </div>`;
   return h;
 }
-function agregarFijosRapidos(i){
+function agregarFijosRapidos(i){if(finCerrado(anioVer)){finAvisoCerrado();return;}
   const cont=document.getElementById('fijos-rapidos-'+i);
   if(!cont)return;
   const mesNum=String(i+1).padStart(2,'0');
@@ -6248,7 +6259,7 @@ function agregarFijosRapidos(i){
   showToast(n?`✓ ${n} movimiento(s) agregado(s)`:'No se agregó nada');
 }
 function sMeta(i){const v=parseInt(document.getElementById('me-'+i)?.value);if(!isNaN(v)&&v>0&&v<100){S.meta=v;save();rMonth(i);}}
-function cerrar(i){S.meses[i].cerrado=!S.meses[i].cerrado;save();renderAll();}
+function cerrar(i){if(finCerrado(anioVer)){finAvisoCerrado();return;}S.meses[i].cerrado=!S.meses[i].cerrado;save();renderAll();}
 // checkNuevaPlataf eliminada — ver addPlataformaInline()
 
 function addPrest(){
@@ -9776,7 +9787,7 @@ function fxAgregar(i){
   if(!isNaN(m)){var r=cont.querySelector('.fx-row[data-id="'+a[a.length-1].id+'"] .fx-m');if(r)r.value=m;fxTotal(i);}
   showToast('✓ "'+d+'" sumado a tus fijos');
 }
-function agregarFijosRapidos(i){
+function agregarFijosRapidos(i){if(finCerrado(anioVer)){finAvisoCerrado();return;}
   var cont=document.getElementById('fijos-rapidos-'+i);if(!cont)return;
   var mesNum=String(i+1).padStart(2,'0');var hoy=String(new Date().getDate()).padStart(2,'0');
   var lista=fxLoad()||[];var n=0;
@@ -10320,7 +10331,7 @@ function fvAbrir(text){
     if(isNaN(monto)||monto<=0){var mi=document.getElementById('fv-m');mi.style.borderColor='#E6A9BD';mi.focus();return;}
     var cat=document.getElementById('fv-c').value;var mp=document.getElementById('fv-p').value||'';
     var dv=document.getElementById('fv-d').value;var fd=new Date();if(dv){var q=dv.split('-');fd=new Date(+q[0],+q[1]-1,+q[2]);}
-    var mesIdx=fd.getMonth();var MSx=(typeof mesesDe==='function')?mesesDe(fd.getFullYear()):S.meses;if(!S||!MSx||!MSx[mesIdx]){showToast('No encontré ese mes en Finanzas');return;}
+    if(finCerrado(fd.getFullYear())){showToast('El '+fd.getFullYear()+' está cerrado: cargalo en otro año');return;}var mesIdx=fd.getMonth();var MSx=(typeof mesesDe==='function')?mesesDe(fd.getFullYear()):S.meses;if(!S||!MSx||!MSx[mesIdx]){showToast('No encontré ese mes en Finanzas');return;}
     var dsc=document.getElementById('fv-x').value.trim();
     if(document.getElementById('fv-tp').value==='cuota'){var ccv=parseInt(document.getElementById('fv-cc').value,10)||1,ctv=parseInt(document.getElementById('fv-ct').value,10)||0;dsc=dsc+(dsc?' ':'')+'('+ccv+'/'+(ctv||'?')+')';}
     var txn={desc:dsc,monto:monto,cat:cat,fecha:String(fd.getDate()).padStart(2,'0')+'/'+String(mesIdx+1).padStart(2,'0'),mp:mp,mpLabel:(MP[mp]&&MP[mp].l)||''};
@@ -11804,6 +11815,13 @@ html body:not(.theme-dark) .tg{border-radius:6px!important}
   #view-parque#view-parque .kpis .kpi b{font-size:19px!important;overflow-wrap:anywhere}
   #view-parque#view-parque .kpis .kpi{padding:12px 14px!important}
 }
+
+/* Finanzas · año cerrado (solo lectura) */
+#fin-ro-banner{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#F1F7F3;border:1px solid #DCEAE0;border-radius:12px;padding:12px 16px;margin:14px 32px 0;font-size:13px;color:#3E5A47}
+#fin-ro-banner b{font-weight:600}
+.fin-ro-acts{display:flex;gap:8px}
+@media(max-width:700px){#fin-ro-banner{margin:12px 16px 0}}
+#fin-views[data-ro="1"] .view>.card:first-child,#fin-views[data-ro="1"] .fv-bar,#fin-views[data-ro="1"] .btn-del,#fin-views[data-ro="1"] .usd-row input,#fin-views[data-ro="1"] .usd-row .btn-g,#fin-views[data-ro="1"] [onclick^="saveNota"],#fin-views[data-ro="1"] [onclick^="cerrar("]{display:none!important}
 </style>
 <script>
 // ══ GASTOS CASA (Euge & Gon) — tipo Splitwise, compartido ══
@@ -12477,6 +12495,8 @@ async function chk(){var x=await firma();if(!x)return;if(base===null){base=x;ret
 function mostrar(){if(document.getElementById('upd-pill'))return;var b=document.createElement('button');b.id='upd-pill';b.innerHTML='✨ Hay una actualización · <b>Actualizar</b>';b.onclick=function(){location.reload();};document.body.appendChild(b);}
 setTimeout(chk,3000);setInterval(chk,120000);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk();});window.addEventListener('focus',chk);
 })();
+
+try{var _goFinRO=goFin;goFin=function(){var r=_goFinRO.apply(this,arguments);try{finRO();}catch(e){}return r;};}catch(e){}
 </script>
 </body>
 </html>
