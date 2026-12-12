@@ -11886,9 +11886,39 @@ html body:not(.theme-dark):not(.s-zz) #nv-tabbar button.on,html body:not(.theme-
 .v3-ico{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none}
 .v3-libre{padding:14px;border:1px dashed #EDE7E5;border-radius:10px;color:#A0938C;font-size:13px}
 .v3-libre a{color:#B2547C;cursor:pointer}
-html body #view-midia .v3-add input{border:0!important;box-shadow:none!important;background:transparent!important;padding:4px 0!important}
+#content-area .v3-add input{border:0!important;box-shadow:none!important;background:transparent!important;padding:4px 0!important}
 @media(max-width:900px){.v3-cols{display:flex;flex-direction:column;gap:22px}.v3-side{display:contents}.v3-s-sal{order:0}.v3-main{order:1}.v3-s-pl{order:2}.v3-s-px{order:3}.v3-h1{font-size:30px}.v3h{padding-top:0}}
 #mas-modal .mas-item:not(.v3){display:none!important}
+
+/* ── OBJETIVOS Y TAREAS (v3) ── */
+.v3-seg{display:inline-flex;background:#F6F3F2;border-radius:10px;padding:3px;gap:2px;margin:0 0 14px}
+.v3-seg button{border:0;background:transparent;font-family:inherit;font-size:12.5px;padding:6px 14px;border-radius:8px;color:#7A6E68;cursor:pointer}
+.v3-seg button.on{background:#fff;color:#B2547C;box-shadow:0 1px 3px rgba(40,30,30,.08)}
+.ob-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin-top:14px}
+.ob-hd{padding:14px 14px 10px;display:flex;align-items:center;gap:12px}
+.ob-hd .n{font-size:14.5px;font-weight:500;color:#2B2220}
+.ob-hd .m{font-size:11.5px;color:#A0938C;margin-top:1px}
+.ob-more{background:none;border:0;color:#A0938C;cursor:pointer;padding:4px;border-radius:6px;display:flex}
+.ob-more:hover{background:#F6F3F2;color:#2B2220}
+.ob-row{padding:9px 14px}
+.ob-row{flex-wrap:wrap;row-gap:6px}.ob-row .tt{flex:1 1 140px;min-width:0;cursor:pointer;overflow:hidden;text-overflow:ellipsis}
+.ob-row.hecha .tt{color:#B2547C}
+.ob-f{font-size:11.5px;color:#A0938C;white-space:nowrap}
+.ob-sel{font-family:inherit;font-size:11.5px;border:1px solid #EEEAE9!important;border-radius:7px!important;padding:3px 6px!important;background:#fff!important;color:#6E625C;max-width:130px;height:auto!important;min-height:0!important}
+.ob-vacio{border:1px dashed #EDE7E5;border-radius:12px;padding:26px;text-align:center;color:#A0938C;font-size:13.5px;line-height:1.6}
+.ob-cum summary{cursor:pointer;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#B3A69F;font-weight:500;margin:24px 0 8px;list-style:none}
+.ob-ov{position:fixed;inset:0;background:rgba(43,34,32,.28);z-index:900;display:flex;align-items:center;justify-content:center;padding:16px;animation:obIn .25s ease}
+@keyframes obIn{from{opacity:0}to{opacity:1}}
+.ob-card{background:#fff;border-radius:14px;padding:22px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(40,30,30,.18)}
+.ob-card h3{margin:0 0 14px;font-size:18px;font-weight:500}
+.ob-card label{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#A0938C;margin:12px 0 5px}
+.ob-card input,.ob-card select{width:100%;box-sizing:border-box;font-family:inherit;font-size:14px;padding:10px 12px;border:1px solid #EAE5E3;border-radius:9px;background:#fff;color:#2B2220}
+.ob-acts{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.ob-acts .izq{margin-right:auto}
+.ob-b{font-family:inherit;font-size:13px;padding:8px 14px;border-radius:9px;border:1px solid #E9E4E2;background:#fff;color:#4A3D37;cursor:pointer}
+.ob-b.dark{background:#2B2220;border-color:#2B2220;color:#fff}
+.ob-b.rojo{color:#B2547C;border-color:#F3D6E2}
+@media(max-width:900px){.ob-grid{grid-template-columns:1fr}}
 </style>
 <script>
 // ══ GASTOS CASA (Euge & Gon) — tipo Splitwise, compartido ══
@@ -12592,7 +12622,7 @@ function v3Tabbar(){
   try{tabbarActualizar();}catch(e){}
 }
 function v3Ring(pc,col,track,s){var r=26,c=2*Math.PI*r;pc=Math.max(0,Math.min(100,pc||0));
-  return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="'+r+'" fill="none" stroke="'+track+'" stroke-width="5"/><circle cx="32" cy="32" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+(c*pc/100).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 32 32)"/><text x="32" y="36.5" text-anchor="middle" font-size="12.5" fill="#2B2220" font-family="Outfit,-apple-system,sans-serif">'+Math.round(pc)+'%</text></svg>';}
+  return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="'+r+'" fill="none" stroke="'+track+'" stroke-width="5"/><circle'+(pc<=0?' style="display:none"':'')+' cx="32" cy="32" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+(c*pc/100).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 32 32)"/><text x="32" y="36.5" text-anchor="middle" font-size="12.5" fill="#2B2220" font-family="Outfit,-apple-system,sans-serif">'+Math.round(pc)+'%</text></svg>';}
 function v3Plata(n){try{return fmt(n);}catch(e){return '$ '+Math.round(n).toLocaleString('es-AR');}}
 function v3HoyHTML(){
   var n=new Date(),hoy=calISO(n),hr=n.getHours();var sal=hr<12?'Buen día':hr<19?'Buenas tardes':'Buenas noches';
@@ -12635,6 +12665,74 @@ rMiDia=function(){var v=document.getElementById('view-midia');if(!v)return _rMiD
 function v3Init(){try{v3Nav();}catch(e){console.log(e);}try{v3Tabbar();}catch(e){console.log(e);}try{if(aSection==='midia')rMiDia();}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(v3Init,0);});else setTimeout(v3Init,0);
 setTimeout(v3Init,1200);
+
+// ═══ OBJETIVOS Y TAREAS (v3) ═══
+try{if(SB_SYNC_KEYS.indexOf('hub_objetivos')<0)SB_SYNC_KEYS.push('hub_objetivos');}catch(e){}
+function obLoad(){try{var a=JSON.parse(localStorage.getItem('hub_objetivos')||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}}
+function obStore(a){localStorage.setItem('hub_objetivos',JSON.stringify(a));try{markUpdated('hub_objetivos');sbSchedulePush();}catch(e){}}
+var v3_tarTab='obj';try{v3_tarTab=localStorage.getItem('hub_v3_tartab')||'obj';}catch(e){}
+function v3TarTab(t){v3_tarTab=t;try{localStorage.setItem('hub_v3_tartab',t);}catch(e){}rTareas();}
+function obFechaTxt(iso){if(!iso)return '';var h=calISO(new Date());if(iso===h)return 'Hoy';if(iso===tarSumarDias(h,1))return 'Mañana';var d=calParse(iso);return d.getDate()+' '+CAL_MESES[d.getMonth()].slice(0,3);}
+function obTareaRow(t,objs){
+  var h=calISO(new Date());var atr=!t.done&&t.fecha&&t.fecha<h;
+  var right=atr?'<span class="v3-pill" style="background:#FBEDF2;color:#B2547C">Atrasada</span>':(t.fecha&&!t.done?'<span class="ob-f">'+obFechaTxt(t.fecha)+'</span>':'');
+  if(objs&&objs.length&&!t.done)right+='<select class="ob-sel" onchange="obMover(\''+t.id+'\',this.value)"><option value="">Mover a…</option>'+objs.map(function(o){return '<option value="'+o.id+'">'+calEsc(o.n)+'</option>';}).join('')+'</select>';
+  return '<div class="v3-row ob-row'+(t.done?' hecha':'')+'"><button class="v3-ck'+(t.done?' on':'')+'" aria-label="'+(t.done?'Desmarcar':'Marcar hecha')+'" onclick="tarToggle(\''+t.id+'\')">'+(t.done?v3Ic('chk',11,3):'')+'</button><span class="tt" onclick="tarAbrir(\''+t.id+'\')">'+calEsc(t.t)+'</span>'+right+'</div>';}
+function obCard(o,tl){
+  var ts=tl.filter(function(t){return t.obj===o.id;});var pend=ts.filter(function(t){return !t.done;}).sort(tarOrden);
+  var hechas=ts.filter(function(t){return t.done;}).sort(function(a,b){return (b.doneAt||0)-(a.doneAt||0);});
+  var tot=ts.length,d=hechas.length,pc=tot?d/tot*100:0;
+  var a=null;try{a=o.area?areaGet(o.area):null;}catch(e){}var p=a?areaPal(a):{dot:'#B2547C'};
+  var meta=[a?calEsc(a.n):'',o.meta?'meta '+obFechaTxt(o.meta):'',tot?d+' de '+tot:'sin tareas'].filter(Boolean).join(' · ');
+  var mostrar=hechas.slice(0,4);
+  return '<div class="v3-grp"><div class="ob-hd">'+v3Ring(pc,p.dot||'#B2547C','#F4F0EF',42).replace(/<text[\s\S]*?<\/text>/,'')+'<div style="flex:1;min-width:0"><div class="n">'+calEsc(o.n)+'</div><div class="m">'+meta+'</div></div><button class="ob-more" aria-label="Editar objetivo" onclick="obEditar(\''+o.id+'\')">'+v3Ic('mas',18)+'</button></div>'+
+    pend.map(function(t){return obTareaRow(t);}).join('')+mostrar.map(function(t){return obTareaRow(t);}).join('')+(hechas.length>4?'<div class="v3-row v3-mut" style="font-size:12px">+ '+(hechas.length-4)+' hechas más</div>':'')+
+    '<div class="v3-add">'+v3Ic('plus',14)+'<input id="ob-in-'+o.id+'" placeholder="Agregar tarea (ej: llamar viernes)" onkeydown="if(event.key===\'Enter\')obTareaAdd(\''+o.id+'\')"></div></div>';}
+function obHTML(){
+  var tl=tarLoad();var todos=obLoad();var obs=todos.filter(function(o){return !area_filtro||o.area===area_filtro;});
+  var act=obs.filter(function(o){return !o.done;}),cum=obs.filter(function(o){return o.done;});
+  var ids={};todos.forEach(function(o){ids[o.id]=1;});
+  var sin=tl.filter(function(t){return !t.done&&(!t.obj||!ids[t.obj])&&areaPasa(t);}).sort(tarOrden);
+  var h='';try{h+=areaFiltroHTML();}catch(e){}
+  if(!act.length)h+='<div class="ob-vacio" style="margin-top:14px">Todavía no tenés objetivos'+(area_filtro?' en esta área':'')+'.<br>Creá uno (por ejemplo "Catálogo mayorista") y sumale sus tareas.<div style="margin-top:12px"><button class="ob-b dark" onclick="obEditar()">+ Nuevo objetivo</button></div></div>';
+  else h+='<div class="ob-grid">'+act.map(function(o){return obCard(o,tl);}).join('')+'</div>';
+  if(sin.length)h+='<div class="v3-lt" style="margin:26px 0 8px">Tareas sin objetivo · '+sin.length+'</div><div class="v3-grp">'+sin.map(function(t){return obTareaRow(t,act);}).join('')+'</div>';
+  if(cum.length)h+='<details class="ob-cum"><summary>Objetivos cumplidos · '+cum.length+'</summary><div class="v3-grp">'+cum.map(function(o){return '<div class="v3-row btn" onclick="obEditar(\''+o.id+'\')"><span class="v3-ck on">'+v3Ic('chk',11,3)+'</span><span style="flex:1;color:#B2547C">'+calEsc(o.n)+'</span><span class="v3-mut" style="font-size:12px">Ver</span></div>';}).join('')+'</div></details>';
+  return h;}
+function obTareaAdd(oid){var inp=document.getElementById('ob-in-'+oid);var txt=(inp&&inp.value||'').trim();if(!txt){if(inp)inp.focus();return;}
+  var o=obLoad().find(function(x){return x.id===oid;})||{};var p=tarParse(txt);var a=tarLoad();
+  a.push({id:String(Date.now()),t:p.t,fecha:p.fecha||'',hora:p.hora,area:p.area||o.area||'',monto:p.monto,done:false,prio:false,nota:'',rep:'',obj:oid});
+  tarStore(a);rTareas();setTimeout(function(){var i=document.getElementById('ob-in-'+oid);if(i)i.focus();},60);}
+function obMover(tid,oid){if(!oid)return;var a=tarLoad();var t=a.find(function(x){return x.id===tid;});if(!t)return;t.obj=oid;var o=obLoad().find(function(x){return x.id===oid;});if(o&&o.area&&!t.area)t.area=o.area;tarStore(a);rTareas();try{showToast('✓ Movida a '+(o?o.n:'objetivo'));}catch(e){}}
+function obEditar(id){
+  var o=id?obLoad().find(function(x){return x.id===id;}):null;var ar=[];try{ar=areasLoad();}catch(e){}
+  var ov=document.createElement('div');ov.className='ob-ov';ov.onclick=function(e){if(e.target===ov)ov.remove();};
+  ov.innerHTML='<div class="ob-card" role="dialog" aria-label="Objetivo"><h3>'+(o?'Editar objetivo':'Nuevo objetivo')+'</h3>'+
+    '<label>Nombre</label><input id="ob-n" placeholder="Ej: Catálogo mayorista" value="'+(o?calEsc(o.n):'')+'">'+
+    '<label>Área</label><select id="ob-a"><option value="">Sin área</option>'+ar.map(function(a){return '<option value="'+a.id+'"'+(o&&o.area===a.id?' selected':(!o&&area_filtro===a.id?' selected':''))+'>'+calEsc(a.n)+'</option>';}).join('')+'</select>'+
+    '<label>Fecha meta (opcional)</label><input id="ob-m" type="date" value="'+(o&&o.meta||'')+'">'+
+    '<div class="ob-acts">'+(o?'<button class="ob-b rojo izq" onclick="obBorrar(\''+o.id+'\')">Borrar</button><button class="ob-b" onclick="obCumplir(\''+o.id+'\')">'+(o.done?'Reabrir':'Marcar cumplido')+'</button>':'')+'<button class="ob-b" onclick="this.closest(\'.ob-ov\').remove()">Cancelar</button><button class="ob-b dark" onclick="obGuardar(\''+(o?o.id:'')+'\')">Guardar</button></div></div>';
+  document.body.appendChild(ov);setTimeout(function(){var n=document.getElementById('ob-n');if(n)n.focus();},50);}
+function obGuardar(id){var n=(document.getElementById('ob-n').value||'').trim();if(!n){document.getElementById('ob-n').focus();return;}
+  var a=obLoad();var o=id?a.find(function(x){return x.id===id;}):null;
+  if(!o){o={id:'ob'+Date.now().toString(36),done:false};a.push(o);}
+  o.n=n;o.area=document.getElementById('ob-a').value;o.meta=document.getElementById('ob-m').value;o.ts=Date.now();
+  obStore(a);var ov=document.querySelector('.ob-ov');if(ov)ov.remove();rTareas();}
+function obCumplir(id){var a=obLoad();var o=a.find(function(x){return x.id===id;});if(!o)return;o.done=!o.done;o.ts=Date.now();obStore(a);var ov=document.querySelector('.ob-ov');if(ov)ov.remove();rTareas();try{showToast(o.done?'✓ Objetivo cumplido':'Objetivo reabierto');}catch(e){}}
+function obBorrar(id){if(!confirm('¿Borrar este objetivo? Sus tareas no se borran: pasan a "sin objetivo".'))return;
+  var a=obLoad().filter(function(x){return x.id!==id;});obStore(a);
+  var tl=tarLoad();var cambio=false;tl.forEach(function(t){if(t.obj===id){delete t.obj;cambio=true;}});if(cambio)tarStore(tl);
+  var ov=document.querySelector('.ob-ov');if(ov)ov.remove();rTareas();}
+var _rTareasV3=rTareas;
+rTareas=function(){
+  var el=document.getElementById('tar-root');if(!el)return _rTareasV3.apply(this,arguments);
+  var tl=tarLoad();var pend=tl.filter(function(t){return !t.done;}).length;var nob=obLoad().filter(function(o){return !o.done;}).length;
+  var hd=document.querySelector('#view-tareas .nv-head');
+  if(hd)hd.innerHTML='<div><div class="v3-lt">Trabajo y proyectos</div><h2 class="nv-title">Objetivos y tareas</h2><div class="nv-sub">'+nob+(nob===1?' objetivo en curso':' objetivos en curso')+' · '+pend+(pend===1?' tarea pendiente':' tareas pendientes')+'</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="nv-btn ghost" onclick="repasoAbrir()">Repaso semanal</button><button class="nv-btn ghost" onclick="obEditar()">+ Objetivo</button><button class="nv-btn" onclick="tarAbrir()">+ Tarea</button></div>';
+  var seg='<div class="v3-seg"><button class="'+(v3_tarTab!=='lista'?'on':'')+'" onclick="v3TarTab(\'obj\')">Por objetivo</button><button class="'+(v3_tarTab==='lista'?'on':'')+'" onclick="v3TarTab(\'lista\')">Por fecha</button></div>';
+  if(v3_tarTab==='lista'){var r=_rTareasV3.apply(this,arguments);el.insertAdjacentHTML('afterbegin',seg);return r;}
+  el.innerHTML=seg+obHTML();
+};
 </script>
 </body>
 </html>
