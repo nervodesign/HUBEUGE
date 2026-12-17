@@ -8671,7 +8671,7 @@ function tarToggleAnim(id,btn){
 function tarPrio(id){var a=tarLoad();var t=a.find(function(x){return x.id===id;});if(t){t.prio=!t.prio;tarStore(a);tarRefrescar();}}
 function tarMover(id,cuando){
   var a=tarLoad();var t=a.find(function(x){return x.id===id;});if(!t)return;var h=tarHoy();
-  if(cuando==='manana')t.fecha=tarSumarDias(h,1);
+  if(cuando==='hoy')t.fecha=h;else if(cuando==='manana')t.fecha=tarSumarDias(h,1);
   else if(cuando==='lunes'){var d=new Date();var dif=(8-d.getDay())%7||7;t.fecha=tarSumarDias(h,dif);}
   else if(cuando==='sin')t.fecha='';
   tarStore(a);tarRefrescar();
@@ -8703,12 +8703,10 @@ function rTareas(){
       despues=pend.filter(function(t){return t.fecha>sem;}),sinf=pend.filter(function(t){return!t.fecha;});
   var hechas=all.filter(function(t){return t.done&&(Date.now()-(t.doneAt||0))<7*86400000;}).sort(function(a,b){return(b.doneAt||0)-(a.doneAt||0);});
   var html=
-    '<div class="tr-add"><input class="nv-in" id="tar-rapido" placeholder="Nueva tarea… (ej: pagar cuota viernes $85000 #parque)" onkeydown="if(event.key===\'Enter\')tarAgregarRapido(\'tar-rapido\')">'+
-    '<button class="nv-btn" onclick="tarAgregarRapido(\'tar-rapido\')">Agregar</button><button class="nv-btn ghost" title="Con todos los detalles" onclick="tarAbrir()">＋ Detalles</button></div>'+
-    '<div class="tr-tip">Podés escribir <b>hoy</b>, <b>mañana</b>, un día (<b>viernes</b>, <b>15/11</b>), una hora (<b>10hs</b>), un monto (<b>$85000</b>) y el área con <b>#</b> (<b>#mfa</b>, <b>#parque</b>…)</div>'+
+    '<div class="v6-add"><span class="pl">+</span><input id="tar-rapido" placeholder="'+(window.innerWidth<700?'Escribí una tarea…':'Escribí una tarea… ej: pagar cuota viernes 10hs #parque')+'" title="Podés escribir hoy, mañana, un día (viernes, 15/11), una hora (10hs), un monto ($85000) y el área con #" onkeydown="if(event.key===\'Enter\')tarAgregarRapido(\'tar-rapido\')"><button class="v6-det" onclick="tarAbrir()">Detalles</button></div>'+
     areaFiltroHTML();
   if(!pend.length)html+='<div class="nv-card" style="margin-top:12px"><div class="nv-empty">'+(area_filtro?'No hay pendientes en esta área. ':'No tenés pendientes. ')+'🎉</div></div>';
-  html+=tarGrupo('⚠️ Atrasadas',atr,{mover:true},'tr-red')+tarGrupo('Hoy',hoy,{fecha:false})+tarGrupo('Mañana',mna,{fecha:false})+
+  html+=tarGrupo('Atrasadas',atr,{mover:true},'tr-red')+tarGrupo('Hoy',hoy,{fecha:false})+tarGrupo('Mañana',mna,{fecha:false})+
         tarGrupo('Próximos 7 días',semana)+tarGrupo('Más adelante',despues)+tarGrupo('Sin fecha',sinf);
   if(hechas.length){html+='<div class="nv-sec" style="cursor:pointer" onclick="tar_ver_hechas=!tar_ver_hechas;rTareas()">'+(tar_ver_hechas?'▾':'▸')+' Hechas esta semana <span style="opacity:.6">'+hechas.length+'</span></div>';
     if(tar_ver_hechas)html+='<div class="nv-card">'+hechas.map(function(t){return tarFila(t);}).join('')+'</div>';}
@@ -12104,6 +12102,55 @@ html body:not(.s-casa) #content-area input:focus,html body:not(.s-casa) #content
 #view-notas .nx-new{background:var(--fan)!important;border-color:var(--fan)!important;color:#fff!important}
 #view-notas .nx-new:hover{background:var(--fan2)!important}
 #view-notas .nx-flt.on,#view-notas .nx-f.on{color:var(--fan)!important}
+
+/* ═══════════ v6 · tareas por fecha ═══════════ */
+#content-area .v6-add{display:flex;align-items:center;gap:12px;border:1px solid #EEE6E9;border-radius:12px;padding:6px 8px 6px 14px;margin-top:20px;background:#fff;transition:border-color .2s,box-shadow .2s}
+#content-area .v6-add:focus-within{border-color:var(--puce);box-shadow:0 0 0 3px var(--fan-l)}
+#content-area .v6-add .pl{width:22px;height:22px;border-radius:50%;background:var(--fan-l);color:var(--fan);display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+#content-area .v6-add input{flex:1;min-width:0;border:0!important;outline:0;background:transparent!important;box-shadow:none!important;padding:8px 0!important;font-size:14px;color:var(--t1)}
+#content-area .v6-add input::placeholder{color:#A0938C}
+#content-area .v6-det{font-size:12px!important;color:var(--t3);background:#fff;border:1px solid #EEE6E9;border-radius:7px;padding:5px 10px;cursor:pointer;flex:none}
+#content-area .v6-det:hover{color:var(--fan);border-color:var(--puce)}
+/* áreas: cuadradito + nombre */
+html body #content-area .v6-chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0!important;padding:0!important;background:none!important;border:0!important}
+html body #content-area .v6-chips .ar-chip{display:inline-flex!important;align-items:center;gap:7px;font-size:12px!important;font-weight:400!important;padding:6px 12px!important;border-radius:999px!important;border:1px solid #EEE6E9!important;background:#fff!important;color:#4E423D!important;box-shadow:none!important;height:auto!important}
+html body #content-area .v6-chips .ar-chip:hover{border-color:var(--puce)!important}
+html body #content-area .v6-chips .ar-chip.on{background:var(--fan-l)!important;border-color:var(--fan-l)!important;color:var(--fan)!important;font-weight:500!important}
+html body #content-area .v6-chips .ar-edit{color:var(--t3)!important;padding:6px 9px!important}
+.v6-dot{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:5px;vertical-align:1px;flex:none}
+.v6-chips .v6-dot{margin-right:0}
+/* grupos */
+.v6-gh{display:flex;align-items:center;gap:8px;margin:32px 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);font-weight:500}
+.v6-gh .sq{width:7px;height:7px;border-radius:2px;background:var(--puce)}
+.v6-gh.tr-red .sq{background:var(--fan)}
+.v6-gh .n{color:#A0938C}
+.v6-grp{border:1px solid #F1E8EC;border-radius:14px;overflow:hidden;background:#fff}
+/* fila */
+html body #content-area .v6-r,html body .v6-r{display:flex!important;align-items:center;gap:14px;padding:12px 16px!important;margin:0!important;border:0!important;border-top:1px solid #F6EFF2!important;border-radius:0!important;background:#fff!important;box-shadow:none!important;transition:background .2s}
+.v6-grp .v6-r:first-child{border-top:0!important}
+.v6-r:hover{background:#FCF8FA!important}
+.v6-ck{width:20px;height:20px;border-radius:50%;border:1.5px solid #D9CDD2;background:#fff;flex:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.v6-ck:hover{border-color:var(--fan)}.v6-ck.on{background:var(--fan);border-color:var(--fan)}
+.v6-tx{flex:1;min-width:0;cursor:pointer}
+.v6-tx b{display:block;font-weight:400;font-size:14px;color:var(--t1);line-height:1.4}
+.v6-r.done .v6-tx b{color:#A0938C}
+.v6-mt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:12px;color:var(--t3);margin-top:3px}
+.v6-mt em{font-style:normal;color:#CFC4C8}
+.v6-mt .late{color:var(--fan)}.v6-mt .mo{color:var(--t1);font-weight:500}
+.v6-mt .no{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v6-mv{display:flex;gap:6px;opacity:0;transition:opacity .2s;flex:none}
+.v6-r:hover .v6-mv{opacity:1}
+.v6-mv button{font-size:12px;color:var(--t3);border:1px solid #EEE6E9;border-radius:7px;padding:4px 9px;background:#fff;cursor:pointer}
+.v6-mv button:hover{color:var(--fan);border-color:var(--puce)}
+.v6-st{border:0;background:none;color:#E6DCE0;font-size:15px;cursor:pointer;padding:2px;flex:none;transition:color .2s}
+.v6-st:hover{color:var(--puce)}.v6-st.on{color:var(--puce)}
+.v6-r:not(:hover) .v6-st:not(.on){opacity:0}
+@media(max-width:700px){
+  .v6-tx b{font-size:16px}.v6-mv{display:none}.v6-st:not(.on){display:none}
+  html body #content-area .v6-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-18px!important;padding-right:18px!important}
+  html body #content-area .v6-chips .ar-chip{flex:none}
+  #content-area .v6-add input{font-size:16px}
+}
 </style>
 <script>
 // ══ GASTOS CASA (Euge & Gon) — tipo Splitwise, compartido ══
@@ -13006,6 +13053,28 @@ setInterval(v4Sync,4000);setTimeout(v4Sync,1500);
 var V5_COLORES=[['Fandango','#B53389','entre el rosa y el morado, con carácter'],['Puce','#CC8799','un rosa empolvado, suave y antiguo'],['Xanadu','#77957B','verde de hoja, calmo y natural'],['Glicina','#A48CC8','lila de flor de primavera'],['Moka','#8A6A5A','marrón de café con leche'],['Rosa té','#D9A3A8','rosa tibio de taza de porcelana'],['Salvia','#9DB29A','verde suave de hierba seca']];
 function v5ColorDia(){var d=new Date();var k=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)%V5_COLORES.length;var c=V5_COLORES[k];
   return '<div class="v5-cd" title="Color de hoy"><span class="sw" style="background:'+c[1]+'"></span><span><b>'+c[0]+'</b> · '+c[2]+'</span><span class="hx">'+c[1]+'</span></div>';}
+
+// ═══ v6 · tareas por fecha: filas finas y limpias ═══
+function v6Dot(c){return '<i class="v6-dot" style="background:'+c+'"></i>';}
+areaFiltroHTML=function(){
+  return '<div class="ar-bar v6-chips"><button class="ar-chip'+(!area_filtro?' on':'')+'" onclick="areaFiltrar(\'\')">Todas</button>'+
+    areasLoad().map(function(a){var p=areaPal(a);return '<button class="ar-chip'+(area_filtro===a.id?' on':'')+'" onclick="areaFiltrar(\''+a.id+'\')">'+v6Dot(p.dot)+calEsc(a.n)+'</button>';}).join('')+
+    '<button class="ar-chip ar-edit" title="Editar áreas" onclick="areasEditar()">'+v3Ic('ar',14)+'</button></div>';};
+tarFila=function(t,opts){opts=opts||{};var h=tarHoy(),m=[];
+  if(t.fecha&&(opts.fecha!==false||(!t.done&&t.fecha<h))){var late=!t.done&&t.fecha<h;
+    m.push('<span'+(late?' class="late"':'')+'>'+(t.fecha===h?'Hoy':t.fecha===tarSumarDias(h,1)?'Mañana':tarFechaTxt(t.fecha))+'</span>');}
+  if(t.hora)m.push('<span>'+t.hora+'</span>');
+  if(t.monto)m.push('<span class="mo">'+tarMonto(t.monto)+'</span>');
+  if(t.rep)m.push('<span>↻ '+CAL_REP_TXT[t.rep]+'</span>');
+  if(t.area){var a=areaGet(t.area);if(a)m.push('<span>'+v6Dot(areaPal(a).dot)+calEsc(a.n)+'</span>');}
+  if(t.nota)m.push('<span class="no">'+calEsc(t.nota)+'</span>');
+  var mv=!t.done?'<div class="v6-mv">'+(t.fecha!==h?'<button onclick="event.stopPropagation();tarMover(\''+t.id+'\',\'hoy\')">Hoy</button>':'')+'<button onclick="event.stopPropagation();tarMover(\''+t.id+'\',\'manana\')">Mañana</button><button onclick="event.stopPropagation();tarMover(\''+t.id+'\',\'lunes\')">Lunes</button></div>':'';
+  return '<div class="tr-row v6-r'+(t.done?' done':'')+'">'+
+    '<button class="v6-ck'+(t.done?' on':'')+'" aria-label="Hecha" onclick="tarToggleAnim(\''+t.id+'\',this)">'+(t.done?'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</button>'+
+    '<div class="v6-tx" onclick="tarAbrir(\''+t.id+'\')"><b>'+calEsc(t.t)+'</b>'+(m.length?'<div class="v6-mt">'+m.join('<em>·</em>')+'</div>':'')+'</div>'+mv+
+    '<button class="v6-st'+(t.prio?' on':'')+'" title="Importante" onclick="tarPrio(\''+t.id+'\')">★</button></div>';};
+tarGrupo=function(titulo,lista,opts,clase){if(!lista.length)return '';
+  return '<div class="v6-gh'+(clase?' '+clase:'')+'"><span class="sq"></span>'+titulo+'<span class="n">'+lista.length+'</span></div><div class="v6-grp">'+lista.sort(tarOrden).map(function(t){return tarFila(t,opts);}).join('')+'</div>';};
 </script>
 </body>
 </html>
