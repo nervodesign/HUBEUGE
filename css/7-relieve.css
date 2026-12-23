@@ -1,0 +1,40 @@
+/* ── Relieve suave solo en botones y controles importantes ── */
+body:not(.theme-dark) .btn-p,body:not(.theme-dark) .nv-btn:not(.ghost),body:not(.theme-dark) .nv-fab{box-shadow:4px 4px 10px rgba(150,115,95,.28),-3px -3px 8px rgba(255,255,255,.95),inset 0 1px 0 rgba(255,255,255,.35)!important;transition:box-shadow .15s,transform .1s!important}
+body:not(.theme-dark) .btn-p:active,body:not(.theme-dark) .nv-btn:not(.ghost):active,body:not(.theme-dark) .nv-fab:active{box-shadow:inset 3px 3px 7px rgba(0,0,0,.18),inset -2px -2px 5px rgba(255,255,255,.25)!important;transform:translateY(1px)}
+body:not(.theme-dark) .nv-btn.ghost,body:not(.theme-dark) .btn-gh,body:not(.theme-dark) .stab{background:#F6F1EC!important;border-color:transparent!important;box-shadow:3px 3px 8px rgba(160,130,110,.22),-3px -3px 7px rgba(255,255,255,.95)!important}
+body:not(.theme-dark) .nv-btn.ghost:active,body:not(.theme-dark) .btn-gh:active,body:not(.theme-dark) .stab.on{box-shadow:inset 3px 3px 6px rgba(160,130,110,.25),inset -3px -3px 6px rgba(255,255,255,.9)!important}
+body:not(.theme-dark) .stab.on{background:#F4DCE3!important;color:#A8496A!important}
+body:not(.theme-dark) .md2-d{box-shadow:3px 3px 8px rgba(160,130,110,.20),-3px -3px 7px rgba(255,255,255,.95);background:#F7F2ED}
+body:not(.theme-dark) .md2-d.hoy{background:#E28AA0!important;box-shadow:0 8px 18px rgba(226,138,160,.45),inset 0 1px 0 rgba(255,255,255,.35)!important;transform:translateY(-2px)}body:not(.theme-dark) .md2-d.hoy span{color:#FFF1F4!important;font-weight:500}body:not(.theme-dark) .md2-d.hoy b{color:#fff!important;font-weight:500}
+body:not(.theme-dark) .habit-check{background:#F7F2ED;border-color:transparent!important;box-shadow:3px 3px 7px rgba(160,130,110,.25),-3px -3px 6px rgba(255,255,255,.95)}
+body:not(.theme-dark) .fv-mic,body:not(.theme-dark) .md4-voz button,body:not(.theme-dark) .md-okb{box-shadow:3px 3px 8px rgba(160,115,100,.28),-3px -3px 7px rgba(255,255,255,.95)}
+body:not(.theme-dark) .fv-mic:active,body:not(.theme-dark) .md4-voz button:active{box-shadow:inset 3px 3px 6px rgba(160,115,100,.3),inset -2px -2px 5px rgba(255,255,255,.9)}
+body:not(.theme-dark) #nv-tabbar{box-shadow:0 -4px 14px rgba(160,130,110,.12),0 -1px 0 rgba(255,255,255,.9)}
+/* relieve en controles de Mi día */
+body:not(.theme-dark) .md-okb,body:not(.theme-dark) .md-in-b,body:not(.theme-dark) .md-hab,body:not(.theme-dark) .md-ti{box-shadow:3px 3px 8px rgba(160,130,110,.24),-3px -3px 7px rgba(255,255,255,.95)!important;border-color:transparent!important}
+body:not(.theme-dark) .md-hab{background:#F8F3EE!important}
+body:not(.theme-dark) .md-hab.on,body:not(.theme-dark) .md-hab.ok,body:not(.theme-dark) .md-hab.done{box-shadow:inset 3px 3px 6px rgba(120,150,110,.25),inset -3px -3px 6px rgba(255,255,255,.85)!important;animation:neoPop .35s cubic-bezier(.3,1.6,.5,1)}
+body:not(.theme-dark) .md-in-b.on,body:not(.theme-dark) .md-in-imp.on{box-shadow:inset 3px 3px 6px rgba(160,100,115,.25),inset -2px -2px 5px rgba(255,255,255,.8)!important}
+body:not(.theme-dark) nav a.active{box-shadow:0 6px 16px rgba(74,54,43,.25),inset 0 1px 0 rgba(255,255,255,.12)}
+/* movimiento */
+@keyframes neoUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes neoPop{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes neoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.md-card,.md4-c,.md-cie,.mdb.md-full,.md4-w,.card{animation:neoUp .55s cubic-bezier(.2,.7,.2,1) both}
+.md-lay>*:nth-child(2) .md-card,.md4-c:nth-child(2){animation-delay:.06s}
+.md-lay>*:nth-child(3) .md-card,.md4-c:nth-child(3){animation-delay:.12s}
+.md4-c:nth-child(4),.mdb.md-full{animation-delay:.18s}
+.md-card,.md4-c,.md-cie,.card{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s}
+@media(hover:hover){
+ .md-card:hover,.md4-c:hover,.md-cie:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(122,90,71,.12)!important}
+ .btn-p:hover,.nv-btn:hover,.btn-gh:hover,.stab:hover,.md-hab:hover,.md-ti:hover,.md-okb:hover,.md-in-b:hover,.fv-mic:hover,.md4-voz button:hover,.md2-d:hover{transform:translateY(-2px)}
+ .md-okb.on:hover,.btn-p:hover{box-shadow:0 8px 20px rgba(201,102,122,.35),-3px -3px 8px rgba(255,255,255,.95)!important}
+ nav a:not(.active){transition:transform .2s,background .2s}nav a:not(.active):hover{transform:translateX(3px)}
+}
+.btn-p,.nv-btn,.btn-gh,.stab,.md-hab,.md-ti,.md-okb,.md-in-b,.fv-mic,.md4-voz button,.md2-d,.habit-check{transition:transform .18s cubic-bezier(.2,.7,.2,1),box-shadow .2s,background .2s!important}
+.btn-p:active,.nv-btn:active,.btn-gh:active,.stab:active,.md-hab:active,.md-ti:active,.md-okb:active,.md-in-b:active,.md2-d:active,.habit-check:active{transform:translateY(1px) scale(.97)!important}
+.md4-w svg,.md2-clima svg{animation:neoFloat 6s ease-in-out infinite}
+.md4-bar i,.mf-bar i,.mf-big i,.pt-hero b{transition:width .6s cubic-bezier(.2,.7,.2,1)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* lateral blanco para que se distinga */
+@media(min-width:901px){html body:not(.theme-dark) #sidebar{background:#FFFFFF!important;border-right:0!important;box-shadow:6px 0 28px rgba(122,90,71,.08)!important;position:relative;z-index:5}}

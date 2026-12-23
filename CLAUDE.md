@@ -7,7 +7,7 @@ Este repositorio es **público**, y este archivo también: no escribir acá dato
 ## Qué es
 
 - App en vivo: https://nervodesign.github.io/HUBEUGE/ (GitHub Pages publica sola la rama `main`).
-- `index.html`: toda la app (HTML, CSS y JS en un solo archivo de unos 1,4 MB).
+- `index.html`: la página (textos, secciones e íconos). El diseño está en `css/` y las funciones en `js/`.
 - `casa.html`: app "Gastos casa", que usa otra persona. **No se toca.**
 - `sw.js`: service worker, solo para las notificaciones de Gastos casa. No guarda copias de la app.
 - No hay instalación ni compilación. Las pruebas están fuera del repositorio, en la carpeta vecina `HUBEUGE-pruebas` (ver su `LEEME.md`), con datos inventados.
@@ -15,7 +15,7 @@ Este repositorio es **público**, y este archivo también: no escribir acá dato
 ## Reglas que no se pueden romper
 
 1. Nunca borrar ni modificar datos de Finanzas, ni un movimiento. "Cerrar año" tiene que seguir igual (2026 cerrado en solo lectura, carga en 2027).
-2. Gastos casa queda exactamente igual. No tocar `casa.html`. La otra persona conserva su acceso. La sección `casa` de `index.html` también se ve igual (letra Jost).
+2. Gastos casa queda exactamente igual. No tocar `casa.html`. La otra persona conserva su acceso. La sección `casa` de la app también se ve igual (letra Jost).
 3. Parque Futura y Finanzas mantienen todas sus funciones y su forma de trabajar. Solo puede cambiar el diseño.
 4. Nunca subir datos personales, gastos ni el JSON de Parque Futura.
 5. Nunca escribir contraseñas.
@@ -25,25 +25,26 @@ Este repositorio es **público**, y este archivo también: no escribir acá dato
 9. Commits en español y en positivo ("Se suma…", "Se corrige…", "Se mejora…"), nunca que suenen a sacar cosas.
 10. No copiar tareas al Google Calendar.
 
-## Cómo está armado `index.html`
+## Cómo está armado
 
-Las líneas son aproximadas; buscar siempre por nombre.
-
-| Líneas | Qué hay |
+| Archivo | Qué hay |
 |---|---|
-| 15-22 | Íconos y logo incrustados (`window.HUB_LOGO`; no cambiar el ícono) |
-| 23-54 | Login por código de mail. Envuelve `window.fetch` para sumar la sesión |
-| 55-172 | Sincronización: `SB_SYNC_KEYS`, `markUpdated`, `sbPull`, `sbPush`, `sbSchedulePush` |
-| 173-780, 812-2417 | CSS original y capas de tema |
-| 781-809 | Chart.js y su complemento, incrustados (unos 218 KB) |
-| 2418-2798 | HTML de las secciones (`#view-<nombre>`) |
-| 2799-11304 | JS principal |
-| 11481-11578 | Capa `neo-css` y fijos de Finanzas |
-| 11579-12154 | CSS `v2` a `v6` (diseño actual) |
-| 12155-12819 | JS de Gastos casa, casi igual al de `casa.html` |
-| 12820-13078 | Aviso de actualización y JS `v3` a `v6` |
+| `index.html` | Íconos y logo (`window.HUB_LOGO`; no cambiar el ícono), HTML de las secciones (`#view-<nombre>`) y ventanas |
+| `js/login.js` | Login por código de mail. Envuelve `window.fetch` para sumar la sesión |
+| `js/sincronizacion.js` | `SB_SYNC_KEYS`, `markUpdated`, `sbPull`, `sbPush`, `sbSchedulePush` |
+| `js/lib/` | Chart.js y su complemento. No editar |
+| `js/app.js` | Casi todas las funciones |
+| `js/fijos.js` | Fijos de Finanzas |
+| `js/casa.js` | Gastos casa, casi igual al código de `casa.html` |
+| `js/diseno-actual.js` | Aviso de actualización y capas `v3` a `v6` |
+| `css/1-base.css` a `css/7-relieve.css` | Estilos originales y capas de tema |
+| `css/8-diseno-actual.css` | Diseño actual, `v2` a `v6` |
 
-Los bloques nuevos van al final: CSS antes del último `</style>` y JS antes del último `</script>`.
+- **El orden de los archivos en `index.html` importa**: lo último pisa a lo anterior. No reordenar ni usar `defer`, `async` o módulos.
+- Los cambios nuevos de diseño van en `css/8-diseno-actual.css` y `js/diseno-actual.js`.
+- **Antes de cada subida correr `node herramientas/versiones.mjs`** y subir también `index.html`. Pone la versión (`?v=...`) de cada archivo; sin eso, un dispositivo puede mezclar partes viejas y nuevas, y no aparece el aviso de actualización.
+- `node herramientas/unir.mjs > salida.html` arma la app en un solo archivo, como era antes.
+- Si una parte no baja, `index.html` recarga la página una única vez.
 
 ### Secciones
 
@@ -64,10 +65,10 @@ Las más enredadas: `renderAll`, `rMiDia`, `hoyRender`, `rCalSemana`, `tarFila`.
 Antes de editar una función, buscar todas sus definiciones:
 
 ```bash
-grep -n -E "(function NOMBRE\(|NOMBRE *= *function)" index.html
+grep -rn -E "(function NOMBRE\(|NOMBRE *= *function)" js index.html
 ```
 
-Muchos botones llaman funciones por nombre desde texto (`onclick="..."`): buscar el nombre en todo el archivo antes de darla por no usada.
+Muchos botones llaman funciones por nombre desde texto (`onclick="..."`): buscar el nombre en `js/` y en `index.html` antes de darla por no usada.
 
 ## Datos
 
