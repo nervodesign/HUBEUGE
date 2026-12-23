@@ -81,6 +81,7 @@ Muchos botones llaman funciones por nombre desde texto (`onclick="..."`): buscar
 - `sbPush` nunca pisa una clave más nueva de la nube: la deja y después la trae (`sbTraerCuandoSePueda`, que espera si se está escribiendo). Solo escribe si la fila no cambió desde que la leyó (`updated_at`).
 - `markUpdated(k)` es para cambios de la persona. Si el cambio lo hace la app sola, usar `markUpdated(k,true)` (o `save(true)` en Finanzas), para que nunca le gane a algo cargado de verdad.
 - Gastos casa combina ítem por ítem (`merge`), y lo borrado queda marcado con `del: true`.
+- `csSync` pregunta primero por `updated_at` y baja todo solo si cambió algo (o cada 10 minutos). Si falla la lectura, no sube nada. Es **el mismo código** en `js/casa.js` y `casa.html`: si cambia uno, cambia el otro, siempre con permiso.
 - `csMirror` copia a Finanzas la parte propia de los gastos de casa (`casaId`). Tocar una puede afectar a la otra.
 - Archivos en Storage: `hub-adjuntos` (notas) y `casa-docs` (privado, documentos de departamentos).
 - `hub_horas` (vieja sección Horas/Toggl): no está en el menú, pero **sus datos se conservan**.

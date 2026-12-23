@@ -226,11 +226,34 @@ function merge(a,b){var out=vacio();var cols={};['g','p','o','pf','m','fx','b','
   out.cfg=((b.cfg&&b.cfg.ts)||0)>((a.cfg&&a.cfg.ts)||0)?b.cfg:(a.cfg||{});return out;}
 var csT=null,csBusy=false;
 function csPushSoon(){clearTimeout(csT);csT=setTimeout(csSync,1200);}
+// Primero pregunta si hay algo nuevo (updated_at) y baja todo solo en ese caso, o si acá cambió algo.
+// Cada 10 minutos baja igual, por si quedó abierta una versión vieja de la app, que no avisa sus cambios.
+var CS_REPASO=600000,csUlt=null,csVer='',csFull=0,csVieja=0;
+function csUrl(q){return SB_URL+'/rest/v1/hub_data?id=eq.'+CASA_ROW+q;}
+function csIgual(a,b){if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+  var A=Object.keys(a),B=Object.keys(b);return A.length===B.length&&A.every(function(k){return Object.prototype.hasOwnProperty.call(b,k)&&csIgual(a[k],b[k]);});}
+async function csHayNuevo(){var n=Date.now();if(csUlt===null||localStorage.getItem(CASA_K)!==csUlt||n-csFull>CS_REPASO||n<csVieja)return true;
+  var r=await fetch(csUrl('&select=updated_at'),{headers:SB_H,cache:'no-store'});if(!r.ok)return false;var j=await r.json();return !(j&&j[0]&&(j[0].updated_at||'')===csVer);}
+async function csBajarYSubir(){var previa=null;
+  for(var i=0;i<4;i++){
+    var r=await fetch(csUrl('&select=data,updated_at'),{headers:SB_H,cache:'no-store'});if(!r.ok)return;
+    var j=await r.json();if(!j||!j[0])return; // sin una lectura buena no se sube nada, para no pisar lo del otro
+    var nube=j[0].data||{},ver=j[0].updated_at||'';
+    if(csUlt!==null&&ver===csVer&&!csIgual(nube,JSON.parse(csUlt)))csVieja=Date.now()+3600000; // hay una versión vieja guardando
+    var m=merge(csLoad(),nube);csStoreLocal(m);var ult=localStorage.getItem(CASA_K);try{csNotifCheck();}catch(e){}
+    if(!csIgual(m,nube)){
+      var cuerpo={data:m,updated_at:new Date().toISOString()},pr;
+      if(ver!==previa){ // guarda solo si nadie cambió nada desde la lectura; si no, vuelve a leer y combina
+        pr=await fetch(csUrl('&select=updated_at&updated_at='+(ver?'eq.'+encodeURIComponent(ver):'is.null')),{method:'PATCH',headers:Object.assign({},SB_H,{'Prefer':'return=representation'}),body:JSON.stringify(cuerpo)});
+        if(!pr.ok&&pr.status<500){previa=ver;continue;} // si no la acepta así, prueba de la forma de siempre
+        if(pr.ok){var f=await pr.json();if(!f||!f.length){previa=ver;continue;}ver=f[0].updated_at||'';}
+      }else{cuerpo.id=CASA_ROW;ver=cuerpo.updated_at;pr=await fetch(SB_URL+'/rest/v1/hub_data',{method:'POST',headers:Object.assign({},SB_H,{'Prefer':'resolution=merge-duplicates'}),body:JSON.stringify(cuerpo)});}
+      if(!pr.ok){csUlt=null;try{markUpdated(CASA_K);sbSchedulePush();}catch(e){}return;}
+    }
+    csUlt=ult;csVer=ver;csFull=Date.now();return;
+  }}
 window.csSync=async function(){if(csBusy)return;csBusy=true;
-  try{var r=await fetch(SB_URL+'/rest/v1/hub_data?id=eq.'+CASA_ROW+'&select=data',{headers:SB_H});var nube=vacio();
-    if(r.ok){var j=await r.json();if(j&&j[0]&&j[0].data)nube=j[0].data;}
-    var m=merge(csLoad(),nube);csStoreLocal(m);try{csNotifCheck();}catch(e){}
-    var pr=await fetch(SB_URL+'/rest/v1/hub_data',{method:'POST',headers:Object.assign({},SB_H,{'Prefer':'resolution=merge-duplicates'}),body:JSON.stringify({id:CASA_ROW,data:m})});if(!pr.ok){try{markUpdated(CASA_K);sbSchedulePush();}catch(e){}}
+  try{if(await csHayNuevo())await csBajarYSubir();
     try{csMirror();}catch(e){}if(aSection==='casa')csRender();
   }catch(e){console.warn('casa sync',e);}csBusy=false;};
 // ── cálculos ──
