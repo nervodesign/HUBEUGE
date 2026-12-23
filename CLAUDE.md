@@ -59,8 +59,9 @@ Muchas funciones se definen varias veces. Hay dos casos muy distintos:
 - **Reemplazo**: la nueva no llama a la anterior.
 - **Envoltura**: la nueva guarda la anterior (`var _x = x`) y la llama. Las viejas siguen trabajando: **no borrarlas sin revisar la cadena entera**.
 
-Las más enredadas: `renderAll`, `rMiDia`, `hoyRender`, `rCalSemana`, `tarFila`.
-`rMiDia` (v3) usa la cadena anterior como respaldo si falla.
+Las más enredadas: `renderAll`, `rCalSemana`, `tarFila`.
+Hoy ya tiene una sola versión: `rMiDia` (en `js/app.js`) dibuja `v3HoyHTML` (en `js/diseno-actual.js`).
+`exportarExcel` y `exportarPDF` hoy no tienen botón, pero se conservan porque son de Finanzas.
 
 Antes de editar una función, buscar todas sus definiciones:
 

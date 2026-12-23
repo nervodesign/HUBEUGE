@@ -317,6 +317,7 @@ function goFin(v,m){
 }
 
 function renderAll(){
+  if(aSection==='dashboard')aSection='midia'; // la vieja pantalla Hoy abre la actual
   // Aplicar clase de tema al body (preservando theme-dark si está activo)
   const isDark=document.body.classList.contains('theme-dark');
   document.body.className='s-'+aSection+(isDark?' theme-dark':'');
@@ -330,8 +331,8 @@ function renderAll(){
   if(aSection==='tareas'){document.getElementById('view-tareas').classList.add('on');rTareas();buildMainNav();return;}
   if(aSection==='notas'){document.getElementById('view-notas').classList.add('on');rNotas();buildMainNav();return;}
   if(aSection==='calendario'){document.getElementById('view-calendario').classList.add('on');rCalendario();buildMainNav();return;}
-  if(aSection==='dashboard'){document.getElementById('view-dashboard').classList.add('on');rDash();}
-  else if(aSection==='gym'){document.getElementById('view-gym').classList.add('on');rGym();}
+  if(aSection==='midia'){document.getElementById('view-midia').classList.add('on');rMiDia();buildMainNav();return;}
+  if(aSection==='gym'){document.getElementById('view-gym').classList.add('on');rGym();}
   else if(aSection==='habits'){document.getElementById('view-habits').classList.add('on');rHabits();}
   else if(aSection==='gratitud'){document.getElementById('view-gratitud').classList.add('on');rGrat();}
   else if(aSection==='nutricion'){document.getElementById('view-nutricion').classList.add('on');rNutricion();}
@@ -348,108 +349,8 @@ function renderAll(){
 }
 
 // ═══════════════════════════════════════════════════════
-//  DASHBOARD
+//  EXPORTAR FINANZAS (Excel y PDF)
 // ═══════════════════════════════════════════════════════
-function rDash(){
-  const now=new Date();
-  const dias=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
-  const greeting=now.getHours()<12?'Buenos días':now.getHours()<19?'Buenas tardes':'Buenas noches';
-  const frase=getPhrase();
-  const today=todayStr();
-
-  document.getElementById('dash-greeting').innerHTML=`
-    <div class="hero-top"><div>
-      <div class="hero-date">${dias[now.getDay()]} ${now.getDate()} de ${MESES[now.getMonth()].toLowerCase()}</div>
-      <h1 class="hero-h">${greeting}, Euge <span class="hero-emo">${now.getHours()>=6&&now.getHours()<19?'☀️':'🌙'}</span></h1>
-      <div class="hero-frase">“${frase}”</div></div>
-      <div class="hero-btns"><button class="nt-ib" onclick="exportarPDF()">📄 PDF</button><button class="nt-ib" onclick="exportarExcel()">📊 Excel</button></div>
-    </div>
-`;
-
-  rDashAfirmaciones();
-
-  // ── Calcular datos de la semana (7 días) ──
-  const semana=[];
-  for(let i=6;i>=0;i--){
-    const d=new Date(now);d.setDate(d.getDate()-i);
-    const s=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    const habLog=HAB_LOG[s]||{};
-    const nutD=nutLoad()[s]||[];
-    semana.push({
-      s,d,
-      label:['D','L','M','M','J','V','S'][d.getDay()],
-      isToday:s===today,
-      gym:!!GYM_LOG[s],
-      habDone:HAB_LIST.filter(h=>habLog[h.id]).length,
-      habTotal:HAB_LIST.length,
-      kcal:Math.round(nutD.reduce((a,b)=>a+b.cal*b.qty,0)),
-      grat:GRAT_LOG.some(g=>g.fecha===s),
-    });
-  }
-
-  // ── Stats del mes actual (siempre el mes calendario real, no el que estés navegando en Finanzas) ──
-  const mesActualIdx=new Date().getMonth();
-  const finM=calcM(mesActualIdx);
-  const finPct=pct(finM.aho,finM.ing);
-  const metasTodas=(metasLoad().metasActivas||[]).filter(m=>m.texto);
-  const metasLog=metasTodas.filter(m=>m.cumplida).length;
-  const metasActivasCount=metasTodas.length-metasLog;
-  const nutHoy=nutLoad()[today]||[];
-  const calHoy=Math.round(nutHoy.reduce((a,b)=>a+b.cal*b.qty,0));
-  const protHoy=Math.round(nutHoy.reduce((a,b)=>a+b.prot*b.qty,0));
-  const gymHoy=GYM_LOG[today];
-  const habHoy=HAB_LOG[today]||{};
-  const habDoneHoy=HAB_LIST.filter(h=>habHoy[h.id]).length;
-  const gymSemCount=semana.filter(d=>d.gym).length;
-  const habPctSem=HAB_LIST.length>0?Math.round(semana.reduce((a,d)=>a+d.habDone,0)/(7*HAB_LIST.length)*100):0;
-
-  // Racha gym
-  let gymStreak=0;
-  for(let i=0;i<60;i++){
-    const d=new Date(now);d.setDate(d.getDate()-i);
-    const s=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    if(GYM_LOG[s])gymStreak++;else if(i>0)break;
-  }
-  let habStreak=0;
-  for(let i=0;i<60;i++){
-    const d=new Date(now);d.setDate(d.getDate()-i);
-    const s=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    if(HAB_LOG[s]&&HAB_LIST.some(h=>HAB_LOG[s][h.id]))habStreak++;else if(i>0)break;
-  }
-
-  // ── Insights automáticos ──
-  const insightsEl=document.getElementById('dash-insights');
-  if(insightsEl){
-    const insights=[];
-    if(aM>0){
-      const ctNow=cT(aM),ctPrev=cT(aM-1);
-      let maxKey=null,maxDiff=0;
-      Object.keys(ctNow).forEach(k=>{
-        const prevV=ctPrev[k]||0,curV=ctNow[k];
-        if(prevV>5000&&curV>prevV){const diff=Math.round((curV-prevV)/prevV*100);if(diff>maxDiff){maxDiff=diff;maxKey=k;}}
-      });
-      if(maxKey&&maxDiff>=20){const cv=AC[maxKey]||{l:maxKey};insights.push({icon:'📈',text:`Gastaste <strong>${maxDiff}% más</strong> en <strong>${cv.l}</strong> que el mes pasado.`});}
-    }
-    if(gymStreak>=3)insights.push({icon:'🔥',text:`Llevás <strong>${gymStreak} días</strong> seguidos de actividad en Gym.`});
-    if(habPctSem>=80)insights.push({icon:'✅',text:`Cumpliste el <strong>${habPctSem}%</strong> de tus hábitos esta semana — tu mejor ritmo.`});
-    if(finM.ing>0&&finPct>=S.meta)insights.push({icon:'💰',text:`Vas ahorrando el <strong>${finPct}%</strong> de tus ingresos este mes — superás tu meta del ${S.meta}%.`});
-    if(!insights.length&&gymStreak===0&&habPctSem<50)insights.push({icon:'✨',text:`Un movimiento hoy ya suma — probá registrar algo en Gym o Hábitos.`});
-    if(insights.length){
-      const pick=insights[0];
-      insightsEl.innerHTML=`<div class="insight-card"><span class="insight-icon">${pick.icon}</span><span>${pick.text}</span></div>`;
-    }else{insightsEl.innerHTML='';}
-  }
-
-  hoyRender();
-  animateCount(document.getElementById('stat-gym'),gymSemCount,{fmt:v=>Math.round(v)});
-  animateCount(document.getElementById('stat-hab'),habPctSem,{fmt:v=>Math.round(v)});
-  animateCount(document.getElementById('stat-nut'),semana.filter(d=>d.kcal>0).length,{fmt:v=>Math.round(v)});
-
-  document.getElementById('dash-modules').innerHTML=``;;
-
-  document.getElementById('dash-bottom').innerHTML='';
-}
-
 
 function exportarExcel(){
   const csvSafe=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
@@ -576,20 +477,6 @@ function exportarPDF(){
   else{showToast('Activa popups para exportar PDF');}
 }
 
-function getPhrase(){
-  const frases=[
-    'El progreso, no la perfección, es lo que transforma.',
-    'Cada día es una nueva oportunidad de elegirte.',
-    'Disciplina es hacerlo aunque no tengas ganas.',
-    'La constancia vence al talento cuando el talento no es constante.',
-    'Una pequeña acción hoy vale más que un gran plan mañana.',
-    'Cuídate como si fuera tu trabajo más importante.',
-    'No necesitás motivación, necesitás un sistema.',
-    'El cuerpo logra lo que la mente cree.',
-  ];
-  const d=new Date();
-  return frases[(d.getDate()+d.getMonth())%frases.length];
-}
 
 // ═══════════════════════════════════════════════════════
 //  GYM MODULE
@@ -4203,12 +4090,6 @@ const META_AREAS={
 };
 const META_PRIO={alta:{l:'Alta',c:'#A8665C'},media:{l:'Media',c:'#8A6A4F'},baja:{l:'Baja',c:'#6E8B62'}};
 
-function metaKey(tipo){
-  const now=new Date();
-  if(tipo==='mensual')return`M-${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-  if(tipo==='anual')return`A-${now.getFullYear()}`;
-  return`M-${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-}
 
 function rMetas(){
   const el=document.getElementById('view-metas');
@@ -4554,36 +4435,6 @@ function renderMetaCard(m,i,key){
   </div>`;
 }
 
-// Afirmaciones — checklist cozy en el Inicio (no en Metas): se leen y se tildan como recordatorio diario.
-function rDashAfirmaciones(){
-  const el=document.getElementById('dash-afirmaciones');
-  if(!el)return;
-  const key=metaKey('mensual');
-  const data=metasLoad();
-  const mes=data[key]||{metas:[],afirmaciones:['','','']};
-  const afirmaciones=mes.afirmaciones&&mes.afirmaciones.length?mes.afirmaciones:['','',''];
-  const done=mes.afirmacionesDone||[];
-  el.innerHTML=`<div style="display:flex;flex-direction:column;gap:5px">
-    ${afirmaciones.map((af,i)=>{
-      const isDone=!!done[i];
-      return`<div style="display:flex;align-items:center;gap:8px">
-        <div onclick="toggleAfirmacionDone(${i})" style="width:14px;height:14px;border-radius:4px;border:1.5px solid ${isDone?'#C9667A':'rgba(201,102,122,.4)'};background:${isDone?'#C9667A':'transparent'};display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;font-size:8px;line-height:1;color:#fff;transition:all .2s">${isDone?'♥':''}</div>
-        <input style="flex:1;min-width:0;border:none;background:transparent;font-size:13px;color:${isDone?'var(--lino5)':'var(--lino4)'};text-decoration:${isDone?'line-through':'none'};padding:1px 0;outline:none"
-          placeholder="Soy capaz de..." value="${af}"
-          onchange="metaAfirmacion(${i},this.value,'${key}');rDashAfirmaciones()"/>
-      </div>`;
-    }).join('')}
-  </div>`;
-}
-function toggleAfirmacionDone(i){
-  const key=metaKey('mensual');
-  const data=metasLoad();
-  if(!data[key])data[key]={metas:[],afirmaciones:['','','']};
-  if(!data[key].afirmacionesDone)data[key].afirmacionesDone=[];
-  data[key].afirmacionesDone[i]=!data[key].afirmacionesDone[i];
-  metasSave(data);
-  rDashAfirmaciones();
-}
 
 // ── Acciones de metas ──
 function metaToggle(idx,key){
@@ -4634,13 +4485,6 @@ function metaToggleSub(metaIdx,subIdx,key){
 function metaUpdateSub(metaIdx,subIdx,campo,valor,key){
   const data=metasLoad();
   data[key].metas[metaIdx].subs[subIdx][campo]=valor;
-  metasSave(data);
-}
-function metaAfirmacion(idx,valor,key){
-  const data=metasLoad();
-  if(!data[key])data[key]={metas:[],afirmaciones:['','','']};
-  while(data[key].afirmaciones.length<=idx)data[key].afirmaciones.push('');
-  data[key].afirmaciones[idx]=valor;
   metasSave(data);
 }
 
@@ -5023,7 +4867,6 @@ function calEditarEvento(id,dia){var ev=calLoad().find(function(e){return String
 function calCerrarModal(){document.getElementById('cal-modal').classList.remove('on');}
 function calRefrescar(){
   if(aSection==='calendario')rCalendario();
-  else if(aSection==='dashboard')rDash();
 }
 function calGuardarEvento(){
   var titulo=document.getElementById('cal-ev-titulo').value.trim();
@@ -5212,7 +5055,7 @@ function ntCerrar(){
   var n=ntGet(nt_actual);
   if(n&&!n.titulo.trim()&&!n.texto.trim()&&!n.items.length&&!(n.adj&&n.adj.length)){notasStore(notasLoad().filter(function(x){return x.id!==n.id;}));}
   nt_actual=null;document.getElementById('nt-modal').classList.remove('on');
-  if(aSection==='notas')rNotas();else if(aSection==='dashboard')rDash();
+  if(aSection==='notas')rNotas();
 }
 function ntCardToggle(nid,iid){
   var arr=notasLoad();var n=arr.find(function(x){return x.id===nid;});var i=n&&n.items.find(function(x){return x.id===iid;});
@@ -5366,8 +5209,7 @@ function trkSumar(k){
   showToast(s.e+' "'+s.n+'" sumado a tu tracker');trkRefrescar();
 }
 function trkRefrescar(iso){
-  if(aSection==='dashboard')rDash();
-  else if(aSection==='calendario')rCalendario();
+  if(aSection==='calendario')rCalendario();
 }
 function trkHTML(iso,conSugerencias){
   var its=trkItems();var hechos=its.filter(function(x){return trkHecho(x.id,iso);}).length;
@@ -5567,7 +5409,7 @@ function tarFechaTxt(iso){
   var d=calParse(iso);return CAL_DIAS[d.getDay()].toLowerCase()+' '+d.getDate()+' '+CAL_MESES[d.getMonth()].slice(0,3);
 }
 function tarRefrescar(){
-  if(aSection==='tareas')rTareas();else if(aSection==='dashboard')rDash();else if(aSection==='midia'&&typeof rMiDia==='function')rMiDia();else if(aSection==='calendario')rCalendario();
+  if(aSection==='tareas')rTareas();else if(aSection==='midia')rMiDia();else if(aSection==='calendario')rCalendario();
   var rm=document.getElementById('rep-modal');if(rm&&rm.classList.contains('on'))document.getElementById('rep-body').innerHTML=repasoHTML();
 }
 function tarToggle(id){
@@ -5719,7 +5561,7 @@ function pasosSync(forzar){
     if(!m||typeof m!=='object')return false;
     var p=pasosLoad(),cambio=false;
     Object.keys(m).forEach(function(k){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return;var n=Number(m[k])||0;if(n>0&&n!==p[k]){p[k]=n;cambio=true;}});
-    if(cambio){pasosStore(p);if(aSection==='dashboard')rDash();else if(aSection==='objetivo')rObjetivo();}
+    if(cambio){pasosStore(p);if(aSection==='objetivo')rObjetivo();}
     return cambio;
   }).catch(function(){return false;});
 }
@@ -5728,7 +5570,7 @@ function pasosManual(iso){
   var v=prompt('¿Cuántos pasos hiciste el '+tarFechaTxt(iso)+'?',pasosDe(iso)||'');
   if(v===null)return;var n=Math.max(0,Math.round(Number(String(v).replace(/[^\d]/g,''))||0));
   var p=pasosLoad();if(n)p[iso]=n;else delete p[iso];pasosStore(p);
-  if(aSection==='dashboard')rDash();else if(aSection==='objetivo')rObjetivo();else if(aSection==='calendario')rCalendario();
+  if(aSection==='objetivo')rObjetivo();else if(aSection==='calendario')rCalendario();
 }
 
 // ── semana actual ──
@@ -5788,15 +5630,6 @@ function objTip(){
   return '💡 '+OBJ_TIPS[((d%OBJ_TIPS.length)+OBJ_TIPS.length)%OBJ_TIPS.length];
 }
 
-// ── tarjeta para Hoy ──
-function objHoyHTML(){
-  var c=objCfg(),h=calISO(new Date()),p=pasosDe(h),pct=Math.min(100,Math.round(p/c.pasos*100));
-  return '<div class="nv-sec">🎯 Mi objetivo</div><div class="nv-card">'+
-    '<div class="ob-tip">'+objTip()+'</div>'+
-    '<div class="ob-steps" onclick="pasosManual()" title="Tocá para cargar a mano"><div><b>'+(p?fmtN(p):'—')+'</b><span>pasos hoy · meta '+fmtN(c.pasos)+'</span></div><div class="trk-bar"><i style="width:'+pct+'%;background:'+(pct>=100?'#7BB37A':'#C27C8E')+'"></i></div></div>'+
-    '<div style="padding:0 6px">'+objAnillosHTML()+'</div>'+
-    '<div class="trk-foot" style="padding-top:4px"><span style="font-size:12px;color:var(--nv-mute)">Esta semana</span><button class="nt-ib" onclick="goSection(\'objetivo\')">Ver todo →</button></div></div>';
-}
 
 // ── gráficos ──
 function objBarras(){
@@ -5887,7 +5720,7 @@ function objGuardarAjustes(){
   c.gym=Math.min(7,Math.max(1,Math.round(Number(document.getElementById('ob-a-gym').value)||3)));
   c.comidas=Math.min(7,Math.max(1,Math.round(Number(document.getElementById('ob-a-com').value)||5)));
   objCfgSet(c);document.getElementById('ob-modal').classList.remove('on');
-  if(aSection==='objetivo')rObjetivo();else rDash();
+  if(aSection==='objetivo')rObjetivo();
 }
 // traer pasos al abrir y al volver a la app
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(function(){pasosSync();},1500);});
@@ -5956,78 +5789,7 @@ function tarFila(t,opts){
 }
 function tarGrupo(titulo,lista,opts,clase){if(!lista.length)return '';
   return '<div class="sec-h '+(clase||'')+'">'+titulo+' <span class="cnt">'+lista.length+'</span></div><div class="tr-list">'+lista.sort(tarOrden).map(function(t){return tarFila(t,opts);}).join('')+'</div>';}
-function tarHoyHTML(){
-  var h=tarHoy();var a=tarLoad();
-  var pend=a.filter(function(t){return!t.done&&t.fecha&&t.fecha<=h;}).sort(tarOrden);
-  var hechasHoy=a.filter(function(t){return t.done&&t.doneAt&&calISO(new Date(t.doneAt))===h;}).length;
-  return '<div class="sec-h">Para hoy <span class="cnt">'+pend.length+'</span>'+(hechasHoy?'<span style="text-transform:none;letter-spacing:0;font-weight:400;color:#7BB37A">· '+hechasHoy+' hecha'+(hechasHoy>1?'s':'')+' ✓</span>':'')+'</div>'+
-    '<div class="tr-list">'+(pend.length?pend.map(function(t){return tarFila(t,{mover:t.fecha<h});}).join(''):'<div class="empty-card">Nada pendiente para hoy 🙌</div>')+'</div>'+
-    '<div class="tr-addcard"><span style="color:#C9A58C;font-size:18px">+</span><input id="tar-hoy-in" placeholder="Agregar tarea… (ej: pagar luz viernes $15000 #casa)" onkeydown="if(event.key===\'Enter\')tarAgregarRapido(\'tar-hoy-in\',\''+h+'\')"><button class="nv-btn" onclick="tarAgregarRapido(\'tar-hoy-in\',\''+h+'\')">Agregar</button></div>';
-}
-// ── evento como tarjeta ──
-function evCard(e,conFecha){
-  var t=calCol(e);var d=e._dia||e.fecha;var dd=calParse(d);
-  var cuando=conFecha?(CAL_DIAS[dd.getDay()]+' '+dd.getDate()+(e.horaIni?' · '+e.horaIni:'')):(e.horaIni?e.horaIni+(e.horaFin?'–'+e.horaFin:''):'Todo el día');
-  var meta=[];if(e.area){var a=areaGet(e.area);if(a)meta.push(a.e+' '+calEsc(a.n));}if(e.rep)meta.push('↻ '+CAL_REP_TXT[e.rep]);if(e.nota)meta.push(calEsc(e.nota));
-  return '<div class="ev-card" style="border-left-color:'+t.dot+'" onclick="calEditarEvento(\''+e.id+'\',\''+(e._dia||'')+'\')"><div class="ev-h">'+cuando+'</div><div style="flex:1;min-width:0"><div class="ev-t">'+(e.tipo==='cumple'?'🎂 ':'')+calEsc(e.titulo)+'</div>'+(meta.length?'<div class="ev-m">'+meta.join(' · ')+'</div>':'')+'</div><span class="tg" style="background:'+t.bg+';color:'+t.tx+'">'+t.l+'</span></div>';
-}
-// ── mini calendario (columna derecha de Hoy) ──
-var mc_y=null,mc_m=null,mc_sel=null;
-function mcItems(iso){return calDelDia(iso).map(function(e){return{t:(e.horaIni?e.horaIni+' ':'')+e.titulo,c:calCol(e).dot,ev:e};}).concat(tarLoad().filter(function(t){return t.fecha===iso&&!t.done;}).map(function(t){return{t:t.t,c:'#2B2420',tar:t};}));}
-function mcNav(d){mc_m+=d;if(mc_m<0){mc_m=11;mc_y--;}if(mc_m>11){mc_m=0;mc_y++;}rMiniCal();}
-function mcSel(iso){mc_sel=iso;rMiniCal();}
-function rMiniCal(){
-  var el=document.getElementById('hoy-mc');if(!el)return;
-  var now=new Date();if(mc_y===null){mc_y=now.getFullYear();mc_m=now.getMonth();}
-  var hoy=calISO(now);if(!mc_sel)mc_sel=hoy;
-  var off=(new Date(mc_y,mc_m,1).getDay()+6)%7,dias=new Date(mc_y,mc_m+1,0).getDate();
-  var h='<div class="mc"><div class="mc-h"><button onclick="mcNav(-1)">‹</button><b>'+CAL_MESES[mc_m].charAt(0).toUpperCase()+CAL_MESES[mc_m].slice(1)+' '+mc_y+'</b><button onclick="mcNav(1)">›</button></div><div class="mc-g">'+
-    ['L','M','M','J','V','S','D'].map(function(x){return '<div class="dw">'+x+'</div>';}).join('');
-  for(var i=0;i<off;i++)h+='<div></div>';
-  for(var d=1;d<=dias;d++){var iso=calISO(new Date(mc_y,mc_m,d));var its=mcItems(iso);
-    h+='<div class="mc-d'+(iso===hoy?' hoy':'')+(iso===mc_sel?' sel':'')+'" onclick="mcSel(\''+iso+'\')" ondblclick="cal_view=\'dia\';cal_fecha=calParse(\''+iso+'\');cal_sel=\''+iso+'\';goSection(\'calendario\')"><span>'+d+'</span>'+
-      (its.length?'<i>'+its.slice(0,3).map(function(x){return '<em style="background:'+(iso===hoy?'#2B2420':x.c)+'"></em>';}).join('')+'</i>':'')+'</div>';}
-  var sd=calParse(mc_sel),its2=mcItems(mc_sel);
-  h+='</div><div class="mc-day"><h5>'+CAL_DIAS[sd.getDay()]+' '+sd.getDate()+' '+CAL_MESES[sd.getMonth()].slice(0,3)+'</h5>'+
-    (its2.length?its2.map(function(x){return '<div class="mc-it" style="--c:'+x.c+'" onclick="'+(x.ev?'calEditarEvento(\''+x.ev.id+'\',\''+mc_sel+'\')':'tarAbrir(\''+x.tar.id+'\')')+'">'+calEsc(x.t)+(x.tar&&x.tar.monto?'<small>'+tarMonto(x.tar.monto)+'</small>':'')+'</div>';}).join(''):'<div style="font-size:13px;color:#9A8E84">Nada este día · <a style="color:#A35E70;text-decoration:underline;cursor:pointer" onclick="calAgregarEvento(\''+mc_sel+'\')">agregar</a></div>')+
-    '</div></div>';
-  el.innerHTML=h;
-}
-// ── HOY completo ──
-function hoyRender(){
-  var hoyISO=calISO(new Date()),_n=new Date();
-  var evsHoy=calDelDia(hoyISO);
-  var tars=tarLoad();
-  var pend=tars.filter(function(t){return!t.done&&t.fecha&&t.fecha<=hoyISO;}).length;
-  var en7=tarSumarDias(hoyISO,7);
-  var aPagar=tars.filter(function(t){return!t.done&&t.monto&&t.fecha&&t.fecha<=en7;}).reduce(function(s,t){var n=Number(String(t.monto).replace(/[^\d.,-]/g,'').replace(/\./g,'').replace(',','.'));return s+(isNaN(n)?0:n);},0);
-  var its=trkItems(),ok=its.filter(function(x){return trkHecho(x.id,hoyISO);}).length,ps=pasosDe(hoyISO);
-  var h='<div class="kpis">'+
-    '<div class="kpi k1" onclick="document.getElementById(\'tar-hoy-in\').focus()"><b>'+(pend+evsHoy.length)+'</b><span>para hoy</span></div>'+
-    '<div class="kpi k2" onclick="goSection(\'tareas\')"><b>'+(aPagar?'$'+fmtN(aPagar):'$0')+'</b><span>a pagar en 7 días</span></div>'+
-    '<div class="kpi k3" onclick="pasosManual()"><b>'+(ps?fmtN(ps):'—')+'</b><span>pasos hoy</span></div>'+
-    '<div class="kpi k4" onclick="var t=document.querySelector(\'.trk\');if(t)t.scrollIntoView({behavior:\'smooth\',block:\'center\'})"><b>'+ok+'/'+its.length+'</b><span>hábitos hoy</span></div></div>';
-  if(_n.getDay()===0)h+='<div class="sec-h">📋 Repaso de la semana</div><div class="nv-card">'+repasoHTML()+'</div>';
-  h+=tarHoyHTML();
-  h+='<div class="sec-h">Agenda de hoy <span class="cnt">'+evsHoy.length+'</span></div><div class="ev-list">'+
-    (evsHoy.length?evsHoy.map(function(e){return evCard(e,false);}).join(''):'<div class="empty-card">Nada agendado para hoy · <a onclick="calAgregarEvento(\''+hoyISO+'\')">agregar algo</a></div>')+'</div>';
-  h+=objHoyHTML().replace('<div class="nv-sec">🎯 Mi objetivo</div>','<div class="sec-h">🎯 Mi objetivo</div>');
-  h+='<div class="sec-h">Tracker de hoy <span class="cnt">'+ok+'/'+its.length+'</span></div><div class="nv-card">'+trkHTML(hoyISO,true)+'</div>';
-  var prox=calProximos(tarSumarDias(hoyISO,1),60,6);
-  if(prox.length)h+='<div class="sec-h">Próximos días</div><div class="ev-list">'+prox.map(function(e){return evCard(e,true);}).join('')+'</div>';
-  var listas=notasLoad().filter(function(l){return l.tipo==='lista'&&l.items.some(function(i){return!i.done;});});
-  if(listas.length)h+='<div class="sec-h">Listas pendientes</div><div class="ev-list">'+listas.map(function(l){var p=l.items.filter(function(i){return!i.done;});
-    return '<div class="ev-card" style="border-left-color:#C27C8E" onclick="goSection(\'notas\');setTimeout(function(){ntAbrir(\''+l.id+'\')},50)"><div style="flex:1;min-width:0"><div class="ev-t">'+calEsc(l.titulo||'Lista')+'</div><div class="ev-m">'+p.slice(0,5).map(function(i){return calEsc(i.texto);}).join(' · ')+(p.length>5?' …':'')+'</div></div><span class="tg soft">'+p.length+'</span></div>';}).join('')+'</div>';
-  var fijadas=notasLoad().filter(function(n){return n.pin&&n.tipo==='nota'&&(n.titulo||n.texto);});
-  if(fijadas.length)h+='<div class="sec-h">Notas fijadas</div><div class="ev-list">'+fijadas.map(function(n){
-    return '<div class="ev-card" style="border-left-color:#D4AE3E" onclick="goSection(\'notas\');setTimeout(function(){ntAbrir(\''+n.id+'\')},50)"><div style="flex:1;min-width:0"><div class="ev-t">📌 '+calEsc(n.titulo||'Nota')+'</div><div class="ev-m">'+calEsc((n.texto||'').split('\n')[0])+'</div></div></div>';}).join('')+'</div>';
-  if(_n.getDate()<=7){var _p=new Date(_n.getFullYear(),_n.getMonth()-1,1);h+=trkMesHTML(_p.getFullYear(),_p.getMonth(),0,'🏆 Logros de '+CAL_MESES[_p.getMonth()]);}
-  document.getElementById('dash-left').innerHTML=h;
-  document.getElementById('hoy-side').innerHTML='<div><div id="hoy-mc"></div></div>';
-  rMiniCal();
-  var _w=document.getElementById('hoy-wrap');
-  if(_w&&window.__prevSec!=='dashboard'){_w.classList.remove('hoy-anim');void _w.offsetWidth;_w.classList.add('hoy-anim');setTimeout(function(){_w.classList.remove('hoy-anim');},1600);}
-}
+
 // ── CALENDARIO: panel del día a la derecha ──
 function rCalSide(){
   var el=document.getElementById('cal-side');if(!el)return;
@@ -6488,30 +6250,8 @@ function pfExportar(){
 // ═══════════════════════════════════════
 var CIE_MOODS=['😩','😐','🙂','😍'];
 function cieLoad(){try{return JSON.parse(localStorage.getItem('hub_cierre')||'{}')||{};}catch(e){return{};}}
-function cieStore(o){localStorage.setItem('hub_cierre',JSON.stringify(o));markUpdated('hub_cierre');sbSchedulePush();}
-function cieDia(iso){return cieLoad()[iso]||{};}
-function cieSet(iso,k,v){var o=cieLoad();o[iso]=Object.assign({},o[iso]||{},(function(){var x={};x[k]=v;return x;})());cieStore(o);}
-function cieMood(iso,i){var d=cieDia(iso);cieSet(iso,'m',d.m===i?null:i);cieRefrescar();}
-function cieHTML(iso){
-  var d=cieDia(iso),h=new Date().getHours();
-  var tit=h>=18?'🌙 Cierre del día':'🌙 Cierre del día <span class="cie-hint">para completar a la noche</span>';
-  return '<div class="sec-h">'+tit+'</div><div class="nv-card cie" id="cie-card">'+
-    '<div class="cie-l">¿Cómo estuvo hoy?</div><div class="cie-moods">'+CIE_MOODS.map(function(e,i){return '<button class="'+(d.m===i?'on':'')+'" onclick="cieMood(\''+iso+'\','+i+')">'+e+'</button>';}).join('')+'</div>'+
-    '<div class="cie-l">Una cosa linda de hoy</div><input class="nv-in cie-in" id="cie-linda" value="'+calEsc(d.linda||'')+'" placeholder="Ej: almuerzo con Pau" onchange="cieSet(\''+iso+'\',\'linda\',this.value.trim())">'+
-    '<div class="cie-l">Agradezco hoy…</div><textarea class="nv-in cie-in cie-grac" id="cie-grac" rows="3" placeholder="Ej: la charla con mamá, el sol de la tarde, haber ido al gym" onchange="cieSet(\''+iso+'\',\'grac\',this.value.trim());cieGuardado()">'+calEsc(d.grac||'')+'</textarea>'+
-    '<div class="cie-pie"><span id="cie-ok" class="cie-okk">'+((d.grac||d.linda||d.m!=null)?'✓ guardado':'')+'</span><a onclick="cieHistorial()">Ver mis días y el resumen del mes</a></div>'+
-    '</div>';
-}
-function cieRefrescar(){var c=document.getElementById('cie-card');if(!c)return;var w=document.createElement('div');w.innerHTML=cieHTML(calISO(new Date()));c.replaceWith(w.children[1]);}
-// lo pone en Hoy, debajo del tracker
-var _hoyRenderBase=hoyRender;
-hoyRender=function(){
-  _hoyRenderBase.apply(this,arguments);
-  try{var L=document.getElementById('dash-left');if(!L)return;var trk=L.querySelector('.trk');var card=trk?trk.closest('.nv-card'):null;
-    var w=document.createElement('div');w.innerHTML=cieHTML(calISO(new Date()));
-    var frag=document.createDocumentFragment();while(w.firstChild)frag.appendChild(w.firstChild);
-    if(card&&card.nextSibling)L.insertBefore(frag,card.nextSibling);else L.appendChild(frag);}catch(e){console.log(e);}
-};
+
+
 // en el repaso del domingo: la semana de cierres
 var _repasoBase=repasoHTML;
 repasoHTML=function(){
@@ -6572,17 +6312,6 @@ function emoLimpiar(root){try{(root||document).querySelectorAll(EMO_SEL).forEach
 (function(){var pend=false;var mo=new MutationObserver(function(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;mo.disconnect();emoLimpiar();mo.observe(document.body,{childList:true,subtree:true});});});
   mo.observe(document.body,{childList:true,subtree:true});emoLimpiar();})();
 
-// ── Hoy: la tira "Tu día" va después de la agenda ──
-var _hoyRenderSuave=hoyRender;
-hoyRender=function(){
-  _hoyRenderSuave.apply(this,arguments);
-  try{var L=document.getElementById('dash-left');var k=L&&L.querySelector('.kpis');if(!k)return;
-    var hs=[].slice.call(L.querySelectorAll('.sec-h'));var ag=hs.find(function(h){return /agenda/i.test(h.textContent);});
-    var lista=ag&&ag.nextElementSibling;if(!lista)return;
-    var t=document.createElement('div');t.className='sec-h';t.textContent='Tu día';
-    lista.parentNode.insertBefore(t,lista.nextSibling);t.parentNode.insertBefore(k,t.nextSibling);
-  }catch(e){}
-};
 
 // ═══════════════════════════════════════
 // MIS FIJOS DEL MES (reemplaza "Fijos rápido")
@@ -6717,23 +6446,8 @@ function ntResumen(n){
   if(n.tipo==='lista'){var p=n.items.filter(function(i){return!i.done;});return p.length?p.slice(0,3).map(function(i){return calEsc(i.texto);}).join(' · ')+(p.length>3?' · +'+(p.length-3):''):'todo tildado ✓';}
   return calEsc((n.texto||'').slice(0,80));
 }
-function ntFilaHoy(n){
-  return '<div class="ev-card nt-hoy" onclick="ntAbrir(\''+n.id+'\')"><div style="flex:1;min-width:0"><div class="ev-t">'+calEsc(n.titulo||(n.tipo==='lista'?'Lista':'Nota'))+'</div><div class="ev-m">'+ntResumen(n)+'</div></div><span class="tg soft">'+(n.tipo==='lista'?'Lista':'Nota')+'</span></div>';
-}
-// en Hoy: debajo de la agenda
-var _hoyRenderNotas=hoyRender;
-hoyRender=function(){
-  _hoyRenderNotas.apply(this,arguments);
-  try{var hoy=calISO(new Date());
-    var arr=notasLoad().filter(function(n){return n.fecha&&(n.fecha===hoy||(n.fecha<hoy&&n.tipo==='lista'&&n.items.some(function(i){return!i.done;})));});
-    if(!arr.length)return;
-    var L=document.getElementById('dash-left');var hs=[].slice.call(L.querySelectorAll('.sec-h'));var ag=hs.find(function(h){return /agenda/i.test(h.textContent);});
-    var lista=ag&&ag.nextElementSibling;if(!lista)return;
-    var w=document.createElement('div');
-    w.innerHTML='<div class="sec-h">Notas y listas de hoy <span class="cnt">'+arr.length+'</span></div><div class="ev-list">'+arr.map(ntFilaHoy).join('')+'</div>';
-    var ref=lista.nextSibling;while(w.firstChild)lista.parentNode.insertBefore(w.firstChild,ref);
-  }catch(e){console.log(e);}
-};
+
+
 // en el calendario: chip en el día del mes y en el panel del día elegido
 var _rCalMesNotas=rCalMes;
 rCalMes=function(){
@@ -6768,262 +6482,32 @@ function pfAgendarAviso(i,btn){
   if(typeof navBadges==='function')navBadges();
 }
 
-// ── historial del cierre del día + resumen del mes ──
-var CIE_LBL=['Pesado','Normal','Lindo','Soñado'];
-var cie_hist_mes=null;
-function cieGuardado(){var e=document.getElementById('cie-ok');if(e)e.textContent='✓ guardado';}
-function cieMesDatos(y,m){
-  var o=cieLoad(),dias=[];
-  Object.keys(o).sort().forEach(function(k){var d=calParse(k);if(d.getFullYear()===y&&d.getMonth()===m){var v=o[k];if(v&&(v.m!=null||v.linda||v.grac))dias.push({iso:k,d:v});}});
-  var moods=[0,0,0,0];dias.forEach(function(x){if(x.d.m!=null)moods[x.d.m]++;});
-  return {dias:dias,moods:moods,grac:dias.filter(function(x){return x.d.grac;}).length,lindas:dias.filter(function(x){return x.d.linda;}).length};
-}
-function cieResumenHTML(y,m,corto){
-  var r=cieMesDatos(y,m);var tot=r.moods.reduce(function(a,b){return a+b;},0);
-  var h='<div class="cie-res"><div class="cie-rk"><div><b>'+r.dias.length+'</b><span>días cerrados</span></div><div><b>'+r.grac+'</b><span>con agradecimientos</span></div><div><b>'+r.lindas+'</b><span>cosas lindas</span></div></div>';
-  if(tot){h+='<div class="cie-mbar">'+r.moods.map(function(n,i){return n?'<i class="m'+i+'" style="flex:'+n+'" title="'+CIE_LBL[i]+': '+n+'"></i>':'';}).join('')+'</div><div class="cie-mleg">'+r.moods.map(function(n,i){return n?'<span><i class="m'+i+'"></i>'+CIE_LBL[i]+' '+n+'</span>':'';}).join('')+'</div>';}
-  if(corto){var ult=r.dias.filter(function(x){return x.d.grac;}).slice(-3);if(ult.length)h+='<div class="cie-gl">'+ult.map(function(x){return '<div><small>'+calParse(x.iso).getDate()+'</small>'+calEsc(x.d.grac)+'</div>';}).join('')+'</div>';return h+'</div>';}
-  if(!r.dias.length)h+='<div class="nv-empty" style="padding:16px">Todavía no cerraste ningún día este mes.</div>';
-  h+=r.dias.slice().reverse().map(function(x){var dd=calParse(x.iso);
-    return '<div class="cie-dia"><div class="cie-dh"><b>'+CAL_DIAS[dd.getDay()]+' '+dd.getDate()+'</b>'+(x.d.m!=null?'<span class="cie-mt m'+x.d.m+'">'+CIE_LBL[x.d.m]+'</span>':'')+'</div>'+
-      (x.d.grac?'<div class="cie-dg"><small>Agradezco</small>'+calEsc(x.d.grac)+'</div>':'')+(x.d.linda?'<div class="cie-dg"><small>Lo lindo</small>'+calEsc(x.d.linda)+'</div>':'')+'</div>';}).join('');
-  return h+'</div>';
-}
-function cieHistorial(){
-  if(!cie_hist_mes){var n=new Date();cie_hist_mes=[n.getFullYear(),n.getMonth()];}
-  var md=document.getElementById('cie-hmodal');
-  if(!md){md=document.createElement('div');md.className='nv-modal';md.id='cie-hmodal';md.onclick=function(e){if(e.target===md)md.classList.remove('on');};document.body.appendChild(md);}
-  var y=cie_hist_mes[0],m=cie_hist_mes[1];
-  md.innerHTML='<div class="nv-sheet" style="width:560px;max-height:88vh;overflow-y:auto"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px">'+
-    '<button class="nt-ib" aria-label="Mes anterior" onclick="cieHistMover(-1)">‹</button><h3 style="margin:0;font-size:22px">'+CAL_MESES[m].charAt(0).toUpperCase()+CAL_MESES[m].slice(1)+' '+y+'</h3><button class="nt-ib" aria-label="Mes siguiente" onclick="cieHistMover(1)">›</button></div>'+
-    '<div style="font-size:13px;color:#A8968A;text-align:center;margin-bottom:14px">Tus días, lo lindo y lo que agradeciste</div>'+cieResumenHTML(y,m,false)+
-    '<div style="text-align:right;margin-top:14px"><button class="nv-btn" onclick="document.getElementById(\'cie-hmodal\').classList.remove(\'on\')">Listo</button></div></div>';
-  md.classList.add('on');
-}
-function cieHistMover(d){var y=cie_hist_mes[0],m=cie_hist_mes[1]+d;if(m<0){m=11;y--;}if(m>11){m=0;y++;}cie_hist_mes=[y,m];cieHistorial();}
-// resumen del mes anterior en Hoy (primeros 7 días del mes)
-var _hoyRenderCieRes=hoyRender;
-hoyRender=function(){
-  _hoyRenderCieRes.apply(this,arguments);
-  try{var n=new Date();if(n.getDate()>7)return;var p=new Date(n.getFullYear(),n.getMonth()-1,1);
-    var r=cieMesDatos(p.getFullYear(),p.getMonth());if(!r.dias.length)return;
-    var card=document.getElementById('cie-card');if(!card)return;var w=document.createElement('div');
-    w.innerHTML='<div class="sec-h">Tu '+CAL_MESES[p.getMonth()]+' en resumen</div><div class="nv-card" style="padding:16px 18px;cursor:pointer" onclick="cie_hist_mes=['+p.getFullYear()+','+p.getMonth()+'];cieHistorial()">'+cieResumenHTML(p.getFullYear(),p.getMonth(),true)+'</div>';
-    var ref=card.nextSibling;while(w.firstChild)card.parentNode.insertBefore(w.firstChild,ref);
-  }catch(e){}
-};
 
 // ═══════════════════════════════════════
 // MI DÍA — panel de vida en una sola pantalla
 // Lo único importante · la línea del día · para hoy · números · herramientas
 // (solo lee datos del Hub; lo único que escribe son tareas y accesos directos)
 // ═══════════════════════════════════════
-var MD_DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
-function mdLinks(){try{var a=JSON.parse(localStorage.getItem('hub_links')||'null');return Array.isArray(a)?a:[{n:'Tablero Nervo',u:'https://tinyurl.com/hubnervo'}];}catch(e){return[];}}
-function mdLinksSet(a){localStorage.setItem('hub_links',JSON.stringify(a));markUpdated('hub_links');sbSchedulePush();}
-var md_editando=false;
-function mdMin(h){if(!h)return null;var p=String(h).split(':');return (+p[0])*60+(+p[1]||0);}
-function mdHora(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
-function mdPlata(n){try{return $m(n);}catch(e){return '$'+Math.round(n).toLocaleString('es-AR');}}
-function mdUnicoNuevo(){
-  var i=document.getElementById('md-unico-in');var t=(i.value||'').trim();if(!t){i.focus();return;}
-  var a=tarLoad();a.push({id:String(Date.now()),t:t,fecha:calISO(new Date()),hora:'',area:'',monto:'',done:false,prio:true,nota:'',rep:''});tarStore(a);rMiDia();
-}
-function mdDia(k){var f=document.getElementById('md-add-f');var hoy=calISO(new Date());
-  if(k==='hoy')f.value=hoy;else if(k==='man')f.value=tarSumarDias(hoy,1);
-  else if(k==='otra'&&(!f.value||f.value===hoy||f.value===tarSumarDias(hoy,1))){if(f.value===hoy||f.value===tarSumarDias(hoy,1))k=f.value===hoy?'hoy':'man';}
-  document.querySelectorAll('.md-addopts .md-d').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-d')===k);});
-  var t=document.getElementById('md-add-ft');if(t)t.textContent=(k==='otra'&&f.value)?tarFechaTxt(f.value):'Otra fecha';}
-function mdFecha2(){var v=document.getElementById('md-add-f2').value;var hoy=calISO(new Date());var f=document.getElementById('md-add-f');f.value=v;
-  var k=!v?'otra':(v===hoy?'hoy':(v===tarSumarDias(hoy,1)?'man':'otra'));mdDia(k);
-  var t=document.getElementById('md-add-f2t');t.textContent=!v?'Sin fecha':(k==='hoy'?'Hoy':(k==='man'?'Mañana':tarFechaTxt(v).replace(/^\S+\s/,'')));t.parentNode.classList.toggle('on',k!=='hoy');}
-function mdHoraTxt(){var v=document.getElementById('md-add-h').value;var t=document.getElementById('md-add-ht');t.textContent=v||'Hora';t.parentNode.classList.toggle('on',!!v);}
-function mdAgregar(){
-  var i=document.getElementById('md-add-in');var t=(i.value||'').trim();if(!t){i.focus();return;}
-  var f=document.getElementById('md-add-f').value||'';var hr=(document.getElementById('md-add-h')||{}).value||'';var imp=document.getElementById('md-add-imp').classList.contains('on');
-  var a=tarLoad();a.push({id:String(Date.now()),t:t,fecha:f,hora:hr,area:'',monto:'',done:false,prio:imp,nota:'',rep:''});tarStore(a);
-  var hoy=calISO(new Date());rMiDia();
-  if(f&&f>hoy)showToast('✓ Agendada para '+(f===tarSumarDias(hoy,1)?'mañana':tarFechaTxt(f))+(hr?' a las '+hr:''));
-  setTimeout(function(){var n=document.getElementById('md-add-in');if(n)n.focus();},60);
-}
 function mdHecho(id){tarToggle(id);setTimeout(rMiDia,420);}
-function mdTimeline(hoy){
-  var evs=calDelDia(hoy);var todoDia=evs.filter(function(e){return !e.horaIni;});var conHora=evs.filter(function(e){return e.horaIni;});
-  var ahora=new Date();var nowMin=ahora.getHours()*60+ahora.getMinutes();
-  var ini=8*60,fin=21*60;conHora.forEach(function(e){var s=mdMin(e.horaIni),f=mdMin(e.horaFin)||s+60;ini=Math.min(ini,Math.floor(s/60)*60);fin=Math.max(fin,Math.ceil(f/60)*60);});
-  if(nowMin<ini)ini=Math.floor(nowMin/60)*60;if(nowMin>fin)fin=Math.ceil((nowMin+1)/60)*60;
-  var PX=28/60;var h='';
-  if(todoDia.length)h+='<div class="md-allday">'+todoDia.map(function(e){var c=calCol(e);return '<span style="background:'+c.bg+';color:'+c.tx+'" onclick="calEditarEvento(\''+e.id+'\',\''+hoy+'\')">'+(e.tipo==='cumple'?'Cumple · ':'')+calEsc(e.titulo)+'</span>';}).join('')+'</div>';
-  if(!conHora.length){return h+'<div class="md-libre0">Sin nada agendado con hora · <a onclick="calAgregarEvento(\''+hoy+'\')">agregar algo</a></div>';}
-  h+='<div class="md-tl" style="height:'+Math.round((fin-ini)*PX)+'px">';
-  for(var m=ini;m<=fin;m+=60)h+='<div class="md-hr" style="top:'+Math.round((m-ini)*PX)+'px"><span>'+mdHora(m)+'</span></div>';
-  conHora.forEach(function(e){var s=mdMin(e.horaIni),f=mdMin(e.horaFin)||s+60;if(f<=s)f=s+45;var c=calCol(e);var pas=f<nowMin;
-    h+='<div class="md-ev'+(pas?' pas':'')+((f-s)<75?' corto':'')+'" style="top:'+Math.round((s-ini)*PX)+'px;height:'+Math.max(26,Math.round((f-s)*PX)-3)+'px;background:'+c.bg+';border-left-color:'+c.dot+';color:'+c.tx+'" onclick="calEditarEvento(\''+e.id+'\',\''+hoy+'\')"><b>'+calEsc(e.titulo)+'</b><small>'+e.horaIni+(e.horaFin?' – '+e.horaFin:'')+'</small></div>';});
-  if(nowMin>=ini&&nowMin<=fin)h+='<div class="md-now" style="top:'+Math.round((nowMin-ini)*PX)+'px"><i></i><span>'+mdHora(nowMin)+'</span></div>';
-  if(!evs.length)h+='<div class="md-libre">Día libre en la agenda · <a onclick="calAgregarEvento(\''+hoy+'\')">agregar algo</a></div>';
-  h+='</div>';
-  // lo próximo
-  var prox=conHora.filter(function(e){return mdMin(e.horaIni)>nowMin;}).sort(function(a,b){return mdMin(a.horaIni)-mdMin(b.horaIni);})[0];
-  var txt='';if(prox){var faltan=mdMin(prox.horaIni)-nowMin;txt='<div class="md-next"><span>Lo próximo</span><b>'+calEsc(prox.titulo)+'</b><em>'+(faltan<60?'en '+faltan+' min':'a las '+prox.horaIni)+'</em></div>';}
-  return txt+h;
-}
-function mdNumeros(){
-  var out=[];
-  try{var mi=new Date().getMonth();var r=calcM(mi);
-    out.push('<button class="md-num" onclick="goFin(\'month\','+mi+')"><span>Plata · '+CAL_MESES[mi]+'</span><b>'+mdPlata(r.gas)+'</b><small>'+(r.ing?'gastado de '+mdPlata(r.ing)+' que entró':'gastado este mes')+'</small></button>');}catch(e){}
-  try{var d=pfLoad();if(d&&d.meses){var k=pfMesKey();if(d.meses[k]){var t=pfMesTot(d,k);
-    out.push('<button class="md-num" onclick="goSection(\'parque\')"><span>Parque Futura</span><b>'+mdPlata(t.saldo)+'</b><small>'+(t.saldo>0?'falta cobrar':'todo cobrado ✓')+'</small></button>');}}}catch(e){}
-  return out.join('');
-}
-function mdTools(){
-  var L=mdLinks();
-  var h='<div class="md-tools">'+L.map(function(l,i){
-    var ini=(l.n||'?').trim().charAt(0).toUpperCase();
-    return '<div class="md-tool"><a href="'+calEsc(l.u)+'" target="_blank" rel="noopener"><span class="md-ti t'+(i%5)+'">'+calEsc(ini)+'</span><span class="md-tn">'+calEsc(l.n)+'</span></a>'+(md_editando?'<button class="md-tx" aria-label="Quitar '+calEsc(l.n)+'" onclick="mdToolQuitar('+i+')">✕</button>':'')+'</div>';}).join('')+
-    '<button class="md-tool md-add" onclick="mdToolForm()"><span class="md-ti">+</span><span class="md-tn">Agregar</span></button></div>';
-  h+='<div id="md-tform" class="md-tform" style="display:none"><input class="nv-in" id="md-tn" placeholder="Nombre (ej: Tienda Nube)"><input class="nv-in" id="md-tu" placeholder="Link (https://…)"><button class="nv-btn" onclick="mdToolGuardar()">Guardar</button></div>';
-  return h;
-}
-function mdToolForm(){var f=document.getElementById('md-tform');f.style.display=f.style.display==='none'?'flex':'none';if(f.style.display!=='none')document.getElementById('md-tn').focus();}
-function mdToolGuardar(){var n=(document.getElementById('md-tn').value||'').trim(),u=(document.getElementById('md-tu').value||'').trim();
-  if(!n||!u){showToast('Poné nombre y link');return;}if(!/^https?:\/\//i.test(u))u='https://'+u;var a=mdLinks();a.push({n:n,u:u});mdLinksSet(a);rMiDia();}
-function mdToolQuitar(i){var a=mdLinks();a.splice(i,1);mdLinksSet(a);rMiDia();}
-function mdEditar(){md_editando=!md_editando;rMiDia();}
-function rMiDia(){
-  var v=document.getElementById('view-midia');if(!v)return;
-  var n=new Date(),hoy=calISO(n),hr=n.getHours();
-  var sal=hr<12?'Buen día':hr<19?'Buenas tardes':'Buenas noches';
-  var uno=null;
-  var tars=tarLoad().filter(function(t){return !t.done&&t.fecha&&t.fecha<=hoy&&(!uno||t.id!==uno.id);}).sort(tarOrden);
-  var notas=[];try{notas=notasLoad().filter(function(x){return x.fecha===hoy;});}catch(e){}
-  var h='<div class="md">'+
-    '<header class="md-top"><div class="md-fecha"><span class="md-dow">'+MD_DIAS[n.getDay()]+'</span><span class="md-dia">'+n.getDate()+'</span><span class="md-mes">'+CAL_MESES[n.getMonth()]+'</span></div>'+
-    '<div class="md-hola">'+sal+', Euge</div></header>'+
-    '<section class="md-uno" style="display:none">'+(uno?
-      '<div class="md-uno-c"><span class="md-lbl">Lo único de hoy</span><div class="md-uno-t">'+calEsc(uno.t)+'</div></div><button class="md-hecho" onclick="mdHecho(\''+uno.id+'\')">Listo</button>':
-      '<span class="md-lbl">Lo único de hoy</span><div class="md-uno-in"><input id="md-unico-in" placeholder="¿Qué es lo que sí o sí tiene que salir hoy?" onkeydown="if(event.key===\'Enter\')mdUnicoNuevo()"><button class="md-hecho" onclick="mdUnicoNuevo()">Fijar</button></div>')+
-    '</section>'+
-    '<div class="md-grid"><section class="md-col"><div class="md-h">Agenda de hoy</div><div class="md-card md-dia-card">'+mdTimeline(hoy)+'</div></section>'+
-    '<section class="md-col"><div class="md-h">Hoy <span>'+(tars.length+notas.length)+'</span></div><div class="md-card md-list">'+
-      (tars.length||notas.length?tars.map(function(t){return '<div class="md-it"><button class="md-chk" aria-label="Marcar hecha" onclick="mdHecho(\''+t.id+'\')"></button><div class="md-itx" onclick="tarAbrir(\''+t.id+'\')" style="cursor:pointer"><span>'+calEsc(t.t)+'</span>'+(t.fecha<hoy?'<em>pendiente de antes</em>':(t.hora?'<em>'+t.hora+'</em>':''))+'</div>'+(t.prio?'<i class="md-imp">Importante</i>':'')+(t.monto?'<i>'+tarMonto(t.monto)+'</i>':'')+'</div>';}).join('')+
-        notas.map(function(x){return '<div class="md-it" onclick="ntAbrir(\''+x.id+'\')"><span class="md-nt">'+(x.tipo==='lista'?'Lista':'Nota')+'</span><div class="md-itx"><span>'+calEsc(x.titulo||'Sin título')+'</span></div></div>';}).join('')
-       :'<div class="md-vacio">Nada más para hoy. Disfrutá ✨</div>')+
-      '</div>'+
-      '<div class="md-addbar"><div class="md-addrow"><button type="button" class="md-plus" aria-label="Agregar" onclick="mdAgregar()">+</button><input id="md-add-in" placeholder="Agregar una tarea" enterkeyhint="done" onkeydown="if(event.key===\'Enter\')mdAgregar()">'+
-      '<label class="md-in-b md-in-f"><span id="md-add-f2t">Hoy</span><input type="date" id="md-add-f2" value="'+hoy+'" onchange="mdFecha2()"></label>'+
-      '<button type="button" class="md-in-b md-in-imp" id="md-add-imp2" aria-label="Importante" onclick="this.classList.toggle(\'on\');document.getElementById(\'md-add-imp\').classList.toggle(\'on\',this.classList.contains(\'on\'))"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></button></div>'+
-      '<div class="md-addopts"><button type="button" class="md-opt md-d on" data-d="hoy" onclick="mdDia(\'hoy\')">Hoy</button><button type="button" class="md-opt md-d" data-d="man" onclick="mdDia(\'man\')">Mañana</button>'+
-      '<label class="md-opt md-d md-fch" data-d="otra"><span id="md-add-ft">Otra fecha</span><input type="date" id="md-add-f" value="'+hoy+'" onchange="mdDia(\'otra\')"></label>'+
-      '<label class="md-opt md-fch md-hora"><span id="md-add-ht">Hora</span><input type="time" id="md-add-h" onchange="mdHoraTxt()"></label>'+
-      '<button type="button" id="md-add-imp" class="md-opt md-imp-b" onclick="this.classList.toggle(\'on\')">Importante</button>'+
-      '<button type="button" class="md-addok" onclick="mdAgregar()">Agregar</button></div></div>'+
-      '<div class="md-h">Números</div><div class="md-nums">'+mdNumeros()+'</div>'+
-      '<div class="md-h">Herramientas <a onclick="mdEditar()">'+(md_editando?'Listo':'Editar')+'</a></div>'+mdTools()+
-    '</section></div></div>';
-  v.innerHTML=h;
-}
+
+function rMiDia(){var v=document.getElementById('view-midia');if(!v)return;try{v.innerHTML=v3HoyHTML();}catch(e){console.log(e);}}
 (function(){var vd=document.getElementById('view-dashboard');if(vd&&!document.getElementById('view-midia')){var d=document.createElement('div');d.className='view';d.id='view-midia';vd.parentNode.insertBefore(d,vd);}
   var nav=document.getElementById('main-nav');if(nav&&!nav.querySelector('[data-section="midia"]')){var a=document.createElement('a');a.setAttribute('data-section','midia');a.setAttribute('onclick',"goSection('midia')");
     a.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Mi día';nav.insertBefore(a,nav.firstChild);}})();
-var _renderAllMiDia=renderAll;
-renderAll=function(){
-  if(aSection==='midia'){var isDark=document.body.classList.contains('theme-dark');document.body.className='s-midia'+(isDark?' theme-dark':'');
-    document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on');});var b=document.getElementById('btn-pdf-top');if(b)b.style.display='none';
-    document.getElementById('view-midia').classList.add('on');rMiDia();buildMainNav();return;}
-  return _renderAllMiDia.apply(this,arguments);
-};
+
+
 // se actualiza solo cada minuto (la línea de "ahora")
 setInterval(function(){if(aSection==='midia'&&!document.activeElement.closest('#view-midia input'))rMiDia();},60000);
 
 // ═══════════════════════════════════════
 // MI DÍA reemplaza a HOY: el botón Hoy abre Mi día, y suma hábitos (tirita),
-// cierre del día, próximos días, listas y notas fijadas. (La pantalla Hoy vieja queda en el código, sin uso.)
 // ═══════════════════════════════════════
 (function(){var a=document.querySelector('#main-nav a[data-section="dashboard"]');if(a)a.style.display='none';})();
-var _renderAllHoyAMiDia=renderAll;
-renderAll=function(){if(aSection==='dashboard')aSection='midia';return _renderAllHoyAMiDia.apply(this,arguments);};
-function mdHab(id){var hoy=calISO(new Date());trkToggle(id,hoy);setTimeout(function(){if(aSection==='midia')rMiDia();},80);}
-function mdHabitos(hoy){
-  var its=trkItems();if(!its.length)return '';var ok=its.filter(function(x){return trkHecho(x.id,hoy);}).length;
-  return '<div class="md-h">Hábitos <span>'+ok+'/'+its.length+'</span> <a onclick="trkEditar()">Editar</a></div>'+
-    '<div class="md-habs">'+its.map(function(x){var on=trkHecho(x.id,hoy);
-      return '<button class="md-hab'+(on?' on':'')+'" onclick="mdHab(\''+x.id+'\')"><i></i>'+calEsc(x.n)+'</button>';}).join('')+'</div>';
-}
-function mdExtras(hoy){
-  var h='<div class="md-extras">';
-  // izquierda: hábitos + cierre
-  h+='<section class="md-col">'+mdHabitos(hoy);
-  try{if(new Date().getHours()>=17||cieDia(hoy).m!=null)h+='<details class="md-cie"'+(md_cie_abierto?' open':'')+' ontoggle="md_cie_abierto=this.open"><summary><span>Cerrar el día</span><small>cómo estuvo y qué agradecés</small></summary>'+cieHTML(hoy).replace(/<div class="sec-h">[\s\S]*?<\/div>/,'')+'</details>';}catch(e){}
-  h+='</section><section class="md-col">';
-  // derecha: próximos días + listas y notas
-  try{var items=[];var tsAll=tarLoad();
-    for(var k=1;k<=21&&items.length<3;k++){var iso=tarSumarDias(hoy,k);
-      calDelDia(iso).forEach(function(e){items.push({iso:iso,h:e.horaIni||'',t:e.titulo,ev:e});});
-      tsAll.filter(function(x){return!x.done&&x.fecha===iso;}).forEach(function(x){items.push({iso:iso,h:x.hora||'',t:x.t,tar:x});});}
-    items=items.slice(0,3);
-    if(items.length)h+='<div class="md-h">Próximos días <a onclick="goSection(\'calendario\')">Ver calendario</a></div><div class="md-list">'+items.map(function(x){var d=calParse(x.iso);
-      var oc=x.tar?'tarAbrir(\''+x.tar.id+'\')':'calEditarEvento(\''+x.ev.id+'\',\''+x.iso+'\')';
-      return '<div class="md-it" style="cursor:pointer" onclick="'+oc+'"><span class="md-pd">'+(x.iso===tarSumarDias(hoy,1)?'mañana':d.getDate()+' '+CAL_MESES[d.getMonth()].slice(0,3))+'</span><div class="md-itx"><span>'+calEsc(x.t)+'</span>'+(x.h?'<em>'+x.h+'</em>':'')+'</div>'+(x.tar?(x.tar.prio?'<i class="md-imp">Importante</i>':'<i class="md-tt">Tarea</i>'):'')+'</div>';}).join('')+'</div>';
-  }catch(e){console.log(e);}
-  try{var ns=notasLoad().filter(function(n){return (n.tipo==='lista'&&n.items.some(function(i){return!i.done;}))||(n.pin&&n.tipo==='nota'&&(n.titulo||n.texto));});
-    if(ns.length)h+='<div class="md-h">Listas y notas</div><div class="md-list">'+ns.map(function(n){
-      return '<div class="md-it" style="cursor:pointer" onclick="ntAbrir(\''+n.id+'\')"><span class="md-nt">'+(n.tipo==='lista'?'Lista':'Nota')+'</span><div class="md-itx"><span>'+calEsc(n.titulo||(n.tipo==='lista'?'Lista':'Nota'))+'</span><em class="md-res">'+ntResumen(n)+'</em></div></div>';}).join('')+'</div>';
-  }catch(e){}
-  return h+'</section></div>';
-}
-var _rMiDiaBase=rMiDia;
-rMiDia=function(){_rMiDiaBase.apply(this,arguments);try{var hoy=calISO(new Date());var m=document.querySelector('#view-midia .md');if(m)m.insertAdjacentHTML('beforeend',mdExtras(hoy));
-  var ab=document.querySelector('#view-midia .md-addbar');var hs=tarLoad().filter(function(t){return t.done&&t.doneAt&&calISO(new Date(t.doneAt))===hoy;});
-  mdOrdenar();try{mdAreasPintar();}catch(e){}
-  if(ab&&hs.length)ab.insertAdjacentHTML('afterend','<details class="md-hechas"'+(md_hechas_abierto?' open':'')+' ontoggle="md_hechas_abierto=this.open"><summary>Hechas hoy · '+hs.length+'</summary><div class="md-list">'+hs.map(function(t){
-    return '<div class="md-it hecha"><button class="md-chk on" aria-label="Desmarcar" onclick="mdHecho(\''+t.id+'\')">✓</button><div class="md-itx"><span>'+calEsc(t.t)+'</span></div></div>';}).join('')+'</div><a class="md-vertodas" onclick="goSection(\'tareas\')">Ver todas en Tareas</a></details>');
-}catch(e){console.log(e);}};
-var md_hechas_abierto=false,md_cie_abierto=false;
-// tareas de Hoy: color y etiqueta de su área
-function mdAreasPintar(){
-  var tl=tarLoad();
-  document.querySelectorAll('#view-midia [data-k="hoy"] .md-list .md-it').forEach(function(r){
-    var b=r.querySelector('.md-chk');if(!b)return;var m=(b.getAttribute('onclick')||'').match(/'([^']+)'/);if(!m)return;
-    var t=tl.find(function(x){return String(x.id)===m[1];});if(!t||!t.area)return;var a=areaGet(t.area);if(!a)return;var p=areaPal(a);
-    if(!t.prio)r.style.background=p.bg;
-    var tag=document.createElement('i');tag.className='md-area';tag.textContent=a.n;tag.style.background=t.prio?p.bg:'#FFFFFF';tag.style.color=p.tx;
-    var itx=r.querySelector('.md-itx');if(itx)itx.parentNode.insertBefore(tag,itx.nextSibling);
-  });
-}
 
-// ── Agenda de hoy en tiritas (Google + Hub), en vez de la línea de horas ──
-mdTimeline=function(hoy){
-  var evs=calDelDia(hoy);var ahora=new Date();var now=ahora.getHours()*60+ahora.getMinutes();
-  if(!evs.length)return '<div class="md-libre0">Nada agendado hoy · <a onclick="calAgregarEvento(\''+hoy+'\')">agregar algo</a></div>';
-  var todo=evs.filter(function(e){return!e.horaIni;}),con=evs.filter(function(e){return e.horaIni;}).sort(function(a,b){return mdMin(a.horaIni)-mdMin(b.horaIni);});
-  var prox=con.find(function(e){var f=mdMin(e.horaFin)||mdMin(e.horaIni)+60;return f>now;});
-  function fila(e){var ini=e.horaIni?mdMin(e.horaIni):null,fin=e.horaIni?(mdMin(e.horaFin)||ini+60):null;
-    var pas=(ini!==null&&fin<=now)||/^✓/.test(e.titulo||''),ya=ini!==null&&ini<=now&&fin>now;
-    var tag=ya?'<i class="md-ag-now">ahora</i>':(e===prox&&ini>now&&ini-now<=120?'<i class="md-ag-now">en '+(ini-now<60?(ini-now)+' min':Math.round((ini-now)/60)+' h')+'</i>':'');
-    var c=calCol(e);
-    return '<div class="md-ag'+(pas?' pas':'')+(ya?' ya':'')+'" style="background:'+c.bg+';color:'+c.tx+';--agdot:'+c.dot+'" onclick="calEditarEvento(\''+e.id+'\',\''+hoy+'\')"><span class="md-ag-h">'+(e.horaIni?e.horaIni:'todo el día')+'</span><span class="md-ag-t">'+calEsc(e.titulo)+'</span>'+tag+'</div>';}
-  return '<div class="md-ags">'+todo.map(fila).join('')+con.map(fila).join('')+'</div>';
-};
 
-function mdOrdenar(){
-  var md=document.querySelector('#view-midia .md');if(!md)return;
-  var grid=md.querySelector('.md-grid'),ex=md.querySelector('.md-extras');if(!grid)return;
-  var cols=grid.querySelectorAll(':scope > .md-col');var dia=cols[0],der=cols[1];
-  function grupos(col){var g=[],cur=null;[].slice.call(col.children).forEach(function(el){
-      if(el.classList.contains('md-h')||el.tagName==='DETAILS'){cur=document.createElement('div');cur.className='mdb';g.push(cur);}
-      if(!cur){cur=document.createElement('div');cur.className='mdb';g.push(cur);}cur.appendChild(el);});return g;}
-  function tit(b){var h=b.querySelector('.md-h');return h?h.textContent.toLowerCase():(b.querySelector('.md-cie')?'cerrar':'');}
-  var bl={};bl.dia=document.createElement('div');bl.dia.className='mdb';while(dia.firstChild)bl.dia.appendChild(dia.firstChild);
-  grupos(der).concat(ex?[].concat.apply([],[].slice.call(ex.querySelectorAll(':scope > .md-col')).map(grupos)):[]).forEach(function(b){var t=tit(b);
-    var k=/^(para )?hoy/.test(t.trim())?'hoy':/números/.test(t)?'num':/herramientas/.test(t)?'tools':/hábitos/.test(t)?'hab':/próximos/.test(t)?'prox':/listas/.test(t)?'listas':/cerrar/.test(t)?'cie':'otro';
-    if(bl[k]){while(b.firstChild)bl[k].appendChild(b.firstChild);}else{bl[k]=b;}});
-  var lay=document.createElement('div');lay.className='md-lay';
-  var L=document.createElement('div');L.className='md-lc';var R=document.createElement('div');R.className='md-rc';
-  ['hoy','prox','listas','cie','otro'].forEach(function(k){if(bl[k]){bl[k].setAttribute('data-k',k);L.appendChild(bl[k]);}});
-  ['dia','tools','num'].forEach(function(k){if(bl[k]){bl[k].setAttribute('data-k',k);R.appendChild(bl[k]);}});
-  lay.appendChild(L);lay.appendChild(R);if(bl.hab){bl.hab.setAttribute('data-k','hab');bl.hab.classList.add('md-full');lay.appendChild(bl.hab);}grid.replaceWith(lay);if(ex)ex.remove();
-  var ab=md.querySelector('.md-addbar');if(ab){ab.classList.add('cerrada');var inp=ab.querySelector('#md-add-in');if(inp)inp.addEventListener('focus',function(){ab.classList.remove('cerrada');});}
-}
+
+
+
 var _ntCerrarMd=ntCerrar;
 ntCerrar=function(){_ntCerrarMd.apply(this,arguments);if(aSection==='midia')rMiDia();};
 
@@ -7253,11 +6737,6 @@ var _rMonthFV=rMonth;
 rMonth=function(i){var r=_rMonthFV.apply(this,arguments);try{fvBarra(i);}catch(e){}return r;};
 try{for(var _fi=0;_fi<12;_fi++)fvBarra(_fi);}catch(e){}
 
-// Desde "Mi día": si escribís o dictás "pagué…/cobré…" con un monto, te ofrece cargarlo en Finanzas
-var _mdAgregarFV=mdAgregar;
-mdAgregar=function(){var i=document.getElementById('md-add-in');var t=(i&&i.value||'').trim();
-  if(t&&fvEsPlata(t)){i.value='';fvAbrir(t);return;}
-  return _mdAgregarFV.apply(this,arguments);};
 // ── MI DÍA 2.0 (celu): encabezado compacto, semana, clima + frase, progreso, barra flotante ──
 var MD2_CSS=document.createElement('style');MD2_CSS.textContent=''
 +'.md2-week,.md2-clima,.md2-prog{display:none}'
@@ -7281,52 +6760,7 @@ var MD2_CSS=document.createElement('style');MD2_CSS.textContent=''
 +'}';
 document.head.appendChild(MD2_CSS);
 
-var MD2_FRASES=['Hoy alcanza con dar el próximo paso.','Lo simple, bien hecho, también es avanzar.','Tu ritmo también es un buen ritmo.','Hacé una cosa a la vez y hacela con cariño.','Lo que hoy empieces, mañana te va a agradecer.','Ordená lo de afuera para descansar lo de adentro.','Pequeños avances, todos los días, cambian todo.','Hoy elegí lo importante, no lo urgente.','Confiá en lo que ya construiste.','Un día tranquilo también es un día productivo.','Lo que hacés con amor se nota.','Respirá, priorizá, avanzá.','No tiene que ser perfecto, tiene que estar hecho.','Cada tarea tildada es una promesa cumplida con vos.','Tu energía es valiosa: cuidala.','Las buenas ideas aparecen cuando hay espacio.','Hoy es un buen día para terminar algo.','Agradecé lo que ya tenés y andá por lo que querés.','Paso a paso se llega lejos.','Hacelo simple, hacelo lindo.','Lo que te importa merece tu mejor hora del día.','Menos ruido, más foco.','Celebrá lo que ya hiciste esta semana.','Un poco cada día suma mucho.','Tu forma de hacer las cosas es tu sello.','Empezá por lo que te da más paz.','Hoy también se vale ir despacio.','Lo que sembrás con constancia florece.','Elegí una prioridad y dale tu mejor energía.','Que el día te encuentre presente.','Hacé espacio para lo que te hace bien.'];
-function md2Frase(){var n=new Date();var d=Math.floor((n-new Date(n.getFullYear(),0,0))/864e5);return MD2_FRASES[d%MD2_FRASES.length];}
-var MD2_MANGA='M8 4L4 7v12h3V10M16 4l4 3v12h-3V10M8 4c1 1.5 2.5 2 4 2s3-.5 4-2';
-var MD2_ROPA={remera:['remera','M8 4L4 7l2 3 2-1v11h8V9l2 1 2-3-4-3c-1 1.5-2.5 2-4 2s-3-.5-4-2z'],buzo:['algo liviano',MD2_MANGA+'M7 10v10h10V10'],campera:['campera',MD2_MANGA+'M7 10v10h10V10M12 6v14M10 13h0.01M14 13h0.01'],abrigo:['abrigo',MD2_MANGA+'M7 10v12h10V10M9.5 4.5L12 9l2.5-4.5M12 9v13']};
-function md2ClimaTxt(c){return c===0?'Despejado':c<=2?'Algo nublado':c===3?'Nublado':c<=48?'Niebla':c<=57?'Llovizna':c<=67?'Lluvia':c<=77?'Nieve':c<=82?'Chaparrones':'Tormenta';}
-var md2Clima=null;try{var _mc=JSON.parse(localStorage.getItem('hub_clima_cache2')||'null');if(_mc&&Date.now()-_mc.at<45*60000)md2Clima=_mc;}catch(e){}
-function md2TraerClima(){
-  if(md2Clima&&Date.now()-md2Clima.at<45*60000)return;
-  fetch('https://api.open-meteo.com/v1/forecast?latitude=-31.42&longitude=-64.18&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=America%2FArgentina%2FCordoba&forecast_days=1')
-  .then(function(r){return r.json();}).then(function(c){var mx=Math.round(c.daily.temperature_2m_max[0]);
-    md2Clima={at:Date.now(),co:c.current.weather_code,mx:mx,mn:Math.round(c.daily.temperature_2m_min[0]),t:Math.round(c.current.temperature_2m),d:md2ClimaTxt(c.current.weather_code),ll:c.current.weather_code>=51,ropa:mx>=25?'remera':mx>=19?'buzo':mx>=12?'campera':'abrigo'};
-    try{localStorage.setItem('hub_clima_cache2',JSON.stringify(md2Clima));}catch(e){}md2PintarClima();}).catch(function(){});
-}
-function md2PintarClima(){
-  var el=document.querySelector('#view-midia .md2-clima');if(!el)return;
-  var c=md2Clima,ic='',t1='';
-  if(c){var r=MD2_ROPA[c.ropa]||MD2_ROPA.remera;
-    ic='<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#C9A3B0" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="'+r[1]+'"></path></svg>'
-      +(c.ll?'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7F9AC8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 18 0zM12 12v6.5a2 2 0 0 1-4 0"></path></svg>':'');
-    t1='<span class="t1"><b>'+c.t+'°</b>  '+c.d+' · '+r[0]+'</span>';}
-  else{ic='<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B08F78" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>';t1='<span class="t1">Córdoba</span>';}
-  el.innerHTML=ic+'<div class="tx">'+t1+'<span class="t2">'+md2Frase()+'</span></div>';
-}
-function md2Pintar(){
-  var v=document.getElementById('view-midia');if(!v)return;var top=v.querySelector('.md-top');if(!top)return;
-  var hola=top.querySelector('.md-hola');if(hola&&!hola.querySelector('b'))hola.innerHTML=hola.innerHTML.replace(/Euge/,'<b>Euge</b>');
-  var hoy=new Date();hoy.setHours(0,0,0,0);var hoyIso=calISO(hoy);
-  var lun=new Date(hoy);var dw=(lun.getDay()+6)%7;lun.setDate(lun.getDate()-dw);
-  var tars=[];try{tars=tarLoad()||[];}catch(e){}
-  var DN=['LUN','MAR','MIÉ','JUE','VIE','SÁB','DOM'],h='';
-  for(var i=0;i<7;i++){var d=new Date(lun);d.setDate(lun.getDate()+i);var iso=calISO(d);
-    var tieneT=tars.some(function(t){return t.fecha===iso&&!t.done;});var tieneE=false;try{tieneE=(calDelDia(iso)||[]).length>0;}catch(e){}
-    var dot=tieneT?'#E6A9BD':tieneE?'#A9BFE2':'transparent';if(iso===hoyIso&&(tieneT||tieneE))dot='#F2C9C3';
-    h+='<button type="button" class="md2-d'+(iso===hoyIso?' hoy':iso<hoyIso?' pas':'')+'" onclick="goSection(\'calendario\')"><span>'+DN[i]+'</span><b>'+d.getDate()+'</b><i style="background:'+dot+'"></i></button>';}
-  var wk=v.querySelector('.md2-week');if(!wk){wk=document.createElement('div');wk.className='md2-week';top.parentNode.insertBefore(wk,top.nextSibling);}
-  wk.innerHTML=h;
-  var cl=v.querySelector('.md2-clima');if(!cl){cl=document.createElement('div');cl.className='md2-clima';wk.parentNode.insertBefore(cl,wk.nextSibling);}
-  md2PintarClima();md2TraerClima();
-  var hb=v.querySelector('.mdb[data-k="hoy"] .md-h');
-  if(hb){var deHoy=tars.filter(function(t){return t.fecha===hoyIso;});var hechas=deHoy.filter(function(t){return t.done;}).length;
-    var pg=v.querySelector('.md2-prog');if(!pg){pg=document.createElement('div');pg.className='md2-prog';pg.innerHTML='<i></i>';hb.parentNode.insertBefore(pg,hb.nextSibling);}
-    pg.style.display=deHoy.length?'':'none';pg.firstChild.style.width=(deHoy.length?Math.round(hechas/deHoy.length*100):0)+'%';}
-}
-var _rMiDiaMD2=rMiDia;
-rMiDia=function(){var r=_rMiDiaMD2.apply(this,arguments);try{md2Pintar();}catch(e){}return r;};
-try{md2Pintar();}catch(e){}
+
 // ── AVISOS: se apagó la copia de tareas a Google Calendar (pedido de Euge). Borra solo las que había copiado el Hub. ──
 function avLimpiar(){
   var mapa;try{mapa=JSON.parse(localStorage.getItem('hub_tar_gsync')||'{}')||{};}catch(e){mapa={};}
@@ -7334,7 +6768,6 @@ function avLimpiar(){
   var p=Promise.resolve();ids.forEach(function(gid){p=p.then(function(){return gcalEnviar('delete',{id:gid});}).then(function(){delete mapa[gid];try{localStorage.setItem('hub_tar_gsync',JSON.stringify(mapa));}catch(e){}});});
 }
 setTimeout(avLimpiar,3000);
-function md3Plata(n){try{return fmt(n);}catch(e){return '$'+Math.round(n).toLocaleString('es-AR');}}
 // ── CALENDARIO: arrastrar eventos (compu: arrastrás; celu: mantené apretado y arrastrá) ──
 var DRG_CSS=document.createElement('style');DRG_CSS.textContent=''
 +'.wk-ev{cursor:grab;touch-action:pan-y}.wk-ev.drg{cursor:grabbing;z-index:30!important;box-shadow:0 12px 28px rgba(62,44,34,.25)!important;opacity:.96;transform:scale(1.02);transition:none!important}'
@@ -7479,64 +6912,6 @@ var MD4_CSS=document.createElement('style');MD4_CSS.textContent=''
 +'}';
 document.head.appendChild(MD4_CSS);
 
-function md4Brand(){var b=document.querySelector('#sidebar .brand');if(!b||b.querySelector('.md4-logo'))return;
-  b.innerHTML='<span class="md4-logo">E</span><span class="md4-bt"><b>Mi agenda</b><small>panel de vida</small></span>';}
-function md4Ilus(code){
-  var sol='<g stroke="#F2C9A8" stroke-width="2.4" stroke-linecap="round"><path d="M36 6v7M36 59v-4M12 32h-7M18 14l-5-5M54 14l5-5M18 50l-5 5"></path></g><circle cx="36" cy="32" r="15" fill="#FCE6CF"></circle>';
-  var nube='<path d="M34 66h44a14 14 0 0 0 0-28 19 19 0 0 0-36.5 5A12 12 0 0 0 34 66z" fill="#FFFFFF" stroke="#D6E2F0" stroke-width="1.6"></path>';
-  var gotas='<g stroke="#9DB7D8" stroke-width="2.2" stroke-linecap="round"><path d="M44 70l-3 6M58 70l-3 6M72 70l-3 6"></path></g>';
-  var rayo='<path d="M60 64l-6 9h6l-4 7" fill="none" stroke="#E8C77E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>';
-  var g;if(code==null||code===0)g='<g transform="translate(12,6)">'+sol+'</g>';
-  else if(code<=2)g=sol+nube;
-  else if(code<=48)g='<g transform="translate(-14,-10)">'+nube+'</g>'+nube;
-  else if(code<=67||(code>=80&&code<=82))g='<g transform="translate(0,-6)">'+nube+gotas+'</g>';
-  else if(code<=77)g='<g transform="translate(0,-6)">'+nube+'</g><g fill="#D6E2F0"><circle cx="46" cy="72" r="2.5"></circle><circle cx="60" cy="74" r="2.5"></circle><circle cx="74" cy="72" r="2.5"></circle></g>';
-  else g='<g transform="translate(0,-6)">'+nube+rayo+'</g>';
-  return '<svg aria-hidden="true" width="96" height="80" viewBox="0 0 96 82">'+g+'</svg>';
-}
-function md4Pintar(){
-  md4Brand();
-  var v=document.getElementById('view-midia');if(!v)return;var top=v.querySelector('.md-top');if(!top)return;
-  var hola=top.querySelector('.md-hola');if(hola&&!hola.querySelector('b'))hola.innerHTML=hola.innerHTML.replace(/Euge/,'<b>Euge</b>');
-  var L=top.querySelector('.md4-head-l');
-  if(!L){L=document.createElement('div');L.className='md4-head-l';while(top.firstChild)L.appendChild(top.firstChild);top.appendChild(L);
-    var fr=document.createElement('span');fr.className='md4-frase';L.appendChild(fr);}
-  var fr2=L.querySelector('.md4-frase');if(fr2)fr2.textContent=(typeof md2Frase==='function')?md2Frase():'';
-  var R=top.querySelector('.md4-head-r');if(!R){R=document.createElement('div');R.className='md4-head-r';top.appendChild(R);}
-  var c=(typeof md2Clima!=='undefined')?md2Clima:null;
-  if(c){var r=(MD2_ROPA[c.ropa]||MD2_ROPA.remera);
-    R.innerHTML=md4Ilus(c.co)+'<div class="md4-w"><b>'+c.t+'°</b><span>'+c.d+' · Córdoba</span>'+(c.mx!=null?'<small>máx '+c.mx+'° · mín '+c.mn+'°</small>':'')+'</div>'
-      +'<div class="md4-ropa"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#C9A3B0" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="'+r[1]+'"></path></svg>'+r[0]+(c.ll?' + paraguas':'')+'</div>';}
-  else R.innerHTML=md4Ilus(1)+'<div class="md4-w"><span>Córdoba</span><small>cargando el clima…</small></div>';
-  // columna derecha
-  var lay=v.querySelector('.md-lay');if(!lay)return;
-  var side=lay.querySelector('.md4-side');if(!side){side=document.createElement('div');side.className='md4-side';lay.appendChild(side);}
-  var MS=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-  var hoy=new Date(),mi=hoy.getMonth(),rest=new Date(hoy.getFullYear(),mi+1,0).getDate()-hoy.getDate();
-  var fin='';try{var m=calcM(mi);
-    fin='<div class="lb"><span>FINANZAS · '+MS[mi].toUpperCase()+'</span><small>quedan '+rest+' días</small></div>'
-     +'<div class="md4-big" onclick="goFin(\'month\','+mi+')"><span>Te queda</span><b style="color:'+(m.neto>=0?'#2F5A33':'#A0463E')+'">'+md3Plata(m.neto)+'</b></div>'
-     +'<div class="md4-dos"><div><span style="color:#6A8F6D">Entró</span><b>'+md3Plata(m.ing)+'</b></div><div><span style="color:#B08484">Salió</span><b>'+md3Plata(m.gas)+'</b></div></div>';}
-  catch(e){fin='<div class="lb"><span>FINANZAS</span></div>';}
-  fin+='<div class="md4-voz"><input id="md4-voz-in" placeholder="Decime qué pagaste…" autocomplete="off"><button type="button" aria-label="Hablar">'+(typeof FV_MIC_SVG!=='undefined'?FV_MIC_SVG:'')+'</button></div>';
-  var pf='';try{var d=pfLoad();
-    if(d&&d.meses&&d.meses[pfMesKey()]){var t=pfMesTot(d,pfMesKey());var pc=t.tot>0?Math.max(0,Math.min(100,Math.round(t.pag/t.tot*100))):0;
-      pf='<div class="lb"><span>PARQUE FUTURA</span><small>'+MS[mi]+'</small></div><div class="mo"><span>Falta cobrar</span><b>'+md3Plata(t.saldo)+'</b></div><div class="md4-bar"><i style="width:'+pc+'%"></i></div><span style="font-size:12px;color:#7A66A0">Cobrado '+md3Plata(t.pag)+' de '+md3Plata(t.tot)+'</span>';}
-    else pf='<div class="lb"><span>PARQUE FUTURA</span></div><span style="font-size:13.5px;color:#7A66A0">'+MS[mi].charAt(0).toUpperCase()+MS[mi].slice(1)+' todavía sin cargar</span>';}
-  catch(e){pf='<div class="lb"><span>PARQUE FUTURA</span></div>';}
-  var tools=lay.querySelector('[data-k="tools"]');if(tools&&tools.parentNode===side)side.removeChild(tools);
-  side.innerHTML='<div class="md4-c md4-fin">'+fin+'</div><div class="md4-c md4-pf" onclick="goSection(\'parque\')">'+pf+'</div>';
-  if(tools){if(window.innerWidth>900)side.appendChild(tools);else{var hb=lay.querySelector('[data-k="hab"]');var rc=lay.querySelector('.md-rc')||lay;if(tools.parentNode!==rc)rc.appendChild(tools);}}
-  var vi=side.querySelector('#md4-voz-in'),vb=side.querySelector('.md4-voz button');
-  if(vi){vi.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();var tx=vi.value.trim();if(tx&&typeof fvAbrir==='function'){fvAbrir(tx);vi.value='';}}});}
-  if(vb&&typeof fvMic==='function')vb.onclick=function(){fvMic(vb,vi,function(tx){fvAbrir(tx);vi.value='';});};
-}
-var _rMiDiaMD4=rMiDia;
-rMiDia=function(){var r=_rMiDiaMD4.apply(this,arguments);try{md4Pintar();}catch(e){}
-var md4RT;window.addEventListener('resize',function(){clearTimeout(md4RT);md4RT=setTimeout(function(){try{if(aSection==='midia')md4Pintar();}catch(e){}},250);});return r;};
-var _md2PintarClimaMD4=md2PintarClima;
-md2PintarClima=function(){var r=_md2PintarClimaMD4.apply(this,arguments);try{if(document.querySelector('#view-midia .md4-head-r'))md4Pintar();}catch(e){}return r;};
-try{md4Pintar();}catch(e){}
 // ── CALENDARIO: colores reales (área del evento y de la tarea) ──
 var _calColAR=calCol;
 calCol=function(ev){var r=_calColAR.apply(this,arguments);
@@ -7610,17 +6985,9 @@ calClickHora=function(ev,iso){
   document.getElementById('cal-ev-hora-ini').value=String(hr).padStart(2,'0')+':00';
   document.getElementById('cal-ev-hora-fin').value=String(Math.min(hr+1,23)).padStart(2,'0')+':'+(hr===23?'59':'00');
 };
-// ── Agregar tarea: botón para guardar (celu) ──
 var MDOK_CSS=document.createElement('style');MDOK_CSS.textContent='.md-okb{display:none}@media(max-width:900px){#view-midia .md-addrow{min-width:0}#view-midia .md-addrow #md-add-in{min-width:0;flex:1 1 auto;width:auto}.md-okb{display:flex;flex-shrink:0;width:34px;height:34px;border-radius:17px;border:0;background:#3E2C22;align-items:center;justify-content:center;padding:0;margin-left:2px;opacity:.35;transition:opacity .2s,transform .15s}.md-okb.on{opacity:1}.md-okb:active{transform:scale(.92)}}';document.head.appendChild(MDOK_CSS);
-function mdOkPoner(){var row=document.querySelector('#view-midia .md-addrow');if(!row||row.querySelector('.md-okb'))return;
-  var b=document.createElement('button');b.type='button';b.className='md-okb';b.setAttribute('aria-label','Agregar');
-  b.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>';
-  b.addEventListener('mousedown',function(e){e.preventDefault();});
-  b.onclick=function(){mdAgregar();setTimeout(mdOkEstado,50);};row.appendChild(b);
-  var inp=row.querySelector('#md-add-in');if(inp)inp.addEventListener('input',mdOkEstado);mdOkEstado();}
-function mdOkEstado(){var b=document.querySelector('#view-midia .md-okb'),i=document.getElementById('md-add-in');if(b&&i)b.classList.toggle('on',!!i.value.trim());}
-var _rMiDiaOK=rMiDia;rMiDia=function(){var r=_rMiDiaOK.apply(this,arguments);try{mdOkPoner();}catch(e){}return r;};
-try{mdOkPoner();}catch(e){}
+
+
 // ── Agregar tarea simple también en la compu + Nervo en marrón de verdad ──
 try{CAL_PALETA.arena={bg:'#EBDCCB',tx:'#5E3F25',dot:'#B08F78'};}catch(e){}
 var ADD2_CSS=document.createElement('style');ADD2_CSS.textContent='#view-midia .md-addopts{display:none!important}'
@@ -7650,19 +7017,7 @@ gcalColor=function(e){var c=_gcalColorAR.apply(this,arguments);
     if(/nervo/.test(t)){var n=areaGet('nervo');if(n&&CAL_PALETA[n.c])return n.c;}
     if(/lawmatics|matter flow|\bmfa\b/.test(t)){var m=areaGet('mfa');if(m&&CAL_PALETA[m.c])return m.c;}}catch(x){}
   return c;};
-// ── Mi día: la tirita siempre del color de su área; etiquetas blancas con borde de color ──
-mdAreasPintar=function(){
-  var tl=tarLoad();
-  document.querySelectorAll('#view-midia .md-list .md-it').forEach(function(r){
-    var b=r.querySelector('.md-chk');if(!b)return;var m=(b.getAttribute('onclick')||'').match(/'([^']+)'/);if(!m)return;
-    var t=tl.find(function(x){return String(x.id)===m[1];});if(!t)return;
-    var imp=r.querySelector('.md-imp');if(imp)imp.setAttribute('style','background:#E8798F!important;color:#FFFFFF!important;border:1px solid #E8798F!important;font-weight:500');
-    if(!t.area)return;var a=areaGet(t.area);if(!a)return;var p=areaPal(a);
-    r.style.setProperty('background',p.bg,'important');
-    if(!r.querySelector('.md-area')){var tag=document.createElement('i');tag.className='md-area';tag.textContent=a.n;var itx=r.querySelector('.md-itx');if(itx)itx.parentNode.insertBefore(tag,itx.nextSibling);}
-    r.querySelectorAll('.md-area').forEach(function(tg){tg.setAttribute('style','background:#fff!important;color:'+p.tx+'!important;border:1px solid '+p.dot+'!important');});
-  });
-};
+
 // ── CALENDARIO: arrastrar tareas y eventos en Mes, Semana y Día ──
 var DG2_CSS=document.createElement('style');DG2_CSS.textContent=''
 +'.nv-day .nv-ev,.wk-allc .nv-ev,.wk-ev.wk-tar{cursor:grab;-webkit-user-select:none;user-select:none;touch-action:pan-y}'
@@ -7869,11 +7224,7 @@ function hrAvisoChequear(){return;
   try{if(window.Notification&&Notification.permission==='granted')new Notification('Cargar Toggl ⏰',{body:'Anotá y copiá tus horas de hoy.'});}catch(e){}
 }
 setInterval(hrAvisoChequear,30000);setTimeout(hrAvisoChequear,3000);
-// en Mi día, de noche, un recordatorio clickeable
-var _rMiDiaHR=rMiDia;rMiDia=function(){var r=_rMiDiaHR.apply(this,arguments);
-  try{var top=document.querySelector('#view-midia .md-top');var old=document.getElementById('hr-md-aviso');if(old)old.remove();
-    if(top&&new Date().getHours()>=21&&hrPendienteHoy()){var a=document.createElement('div');a.id='hr-md-aviso';a.className='hr-aviso';a.innerHTML='⏰ <span style="flex:1">Son más de las 21: <b style="font-weight:500">cargá Toggl</b></span><span>Abrir →</span>';a.onclick=function(){goSection('horas');};top.parentNode.insertBefore(a,top.nextSibling);a.style.margin='0 0 16px';}}catch(e){}
-  return r;};
+
 // ── HORAS: traducción automática al inglés para Toggl ──
 function hrTraducir(txt){
   txt=String(txt||'').trim();if(!txt)return Promise.resolve('');

@@ -73,8 +73,6 @@ function v3HoyHTML(){
     '<div class="v3-cols"><div class="v3-main"><div class="v3-lt" style="margin-bottom:8px">Tu día</div>'+dia+'<div class="v3-lt" style="margin:32px 0 8px">Tareas de hoy</div><div class="v3-grp">'+tk+'</div><div class="v3-lt" style="margin:32px 0 8px">Lo que viene</div><div class="v3-grp">'+prh+'</div></div>'+
     '<div class="v3-side"><div class="v3-s-sal"><div class="v3-lt" style="margin-bottom:8px">Salud</div>'+sal3+'</div><div class="v3-s-pl"><div class="v3-lt" style="margin-bottom:8px">Plata</div><div class="v3-grp">'+plh+'</div></div></div></div></div>';
 }
-var _rMiDiaV3=rMiDia;
-rMiDia=function(){var v=document.getElementById('view-midia');if(!v)return _rMiDiaV3.apply(this,arguments);try{v.innerHTML=v3HoyHTML();}catch(e){console.log(e);return _rMiDiaV3.apply(this,arguments);}};
 function v3Init(){try{v3Nav();}catch(e){console.log(e);}try{v3Tabbar();}catch(e){console.log(e);}try{if(aSection==='midia')rMiDia();}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(v3Init,0);});else setTimeout(v3Init,0);
 setTimeout(v3Init,1200);
