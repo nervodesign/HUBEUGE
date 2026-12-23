@@ -200,8 +200,6 @@ function saveHab(){hSave('list',HAB_LIST);hSave('log',HAB_LOG);}
 // ═══════════════════════════════════════════════════════
 //  GRATITUD DATA
 // ═══════════════════════════════════════════════════════
-function gratLoad(){try{return JSON.parse(localStorage.getItem('hub_grat')||'[]');}catch(e){return[];}}
-function gratSave(d){try{localStorage.setItem('hub_grat',JSON.stringify(d));markUpdated('hub_grat');sbSchedulePush();}catch(e){}}
 let GRAT_LOG=gratLoad(); // [{fecha:'YYYY-MM-DD', texto:'...'}]
 
 // ═══════════════════════════════════════════════════════
@@ -299,15 +297,6 @@ function buildFinSubNav(){
     +`<button class="stab ${aSection==='fin'&&aV==='search'?'on':''}" onclick="goFin('search')" style="flex-shrink:0">🔎 Buscar</button>`;
 }
 
-function buildFinNav(){
-  return`<button class="ntab ${aSection==='fin'?'on':''}" onclick="goSection('fin')" style="font-weight:700;color:var(--accent)">💰</button>`
-    +finMonthSwitchHTML('ntab')
-    +`<button class="ntab ${aSection==='fin'&&aV==='anual'?'on':''}" onclick="goFin('anual')">Anual</button>`
-    +`<button class="ntab ${aSection==='fin'&&aV==='ahorros'?'on':''}" onclick="goFin('ahorros')">Ahorros</button>`
-    +`<button class="ntab ${aSection==='fin'&&aV==='inv'?'on':''}" onclick="goFin('inv')">Inversiones</button>`
-    +`<button class="ntab ${aSection==='fin'&&aV==='limits'?'on':''}" onclick="goFin('limits')">Alertas</button>`
-    +`<button class="ntab ${aSection==='fin'&&aV==='search'?'on':''}" onclick="goFin('search')">🔎 Buscar</button>`;
-}
 
 // Re-build nav cuando cambia el tamaño de ventana (ej: rotar cel)
 window.addEventListener('resize',()=>buildMainNav());
@@ -461,7 +450,6 @@ function rDash(){
   document.getElementById('dash-bottom').innerHTML='';
 }
 
-function rDashboard(){ rDash(); }
 
 function exportarExcel(){
   const csvSafe=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
@@ -989,16 +977,6 @@ function delEjercicio(ri,ei){
 // ═══════════════════════════════════════════════════════
 //  HABITS MODULE
 // ═══════════════════════════════════════════════════════
-function habitTab(tab,btn){
-  document.querySelectorAll('#view-habits .stab').forEach(b=>b.classList.remove('on'));
-  btn.classList.add('on');
-  document.querySelectorAll('#view-habits .ssec').forEach(s=>s.classList.remove('on'));
-  document.getElementById('hab-'+tab).classList.add('on');
-  if(tab==='hoy')rHabHoy();
-  else if(tab==='semana')rHabSemana();
-  else if(tab==='mes')rHabMes();
-  else if(tab==='config')rHabConfig();
-}
 
 // ═══════════════════════════════════════════════════════
 //  HÁBITOS — Habit Tracker Visual
@@ -1177,15 +1155,6 @@ function addHabit2(){
   saveHab();rHabConfig2();
 }
 
-// Mantener compatibilidad
-function habitTab(tab,btn){
-  if(tab==='config'){habView='config';}else{habView='tracker';}
-  rHabits();
-}
-function toggleHabDia(habId,dateStr){habToggle(habId,dateStr);}
-function rHabHoy(){rHabits();}
-function rHabSemana(){rHabits();}
-function rHabMes(){rHabits();}
 function rHabConfig(){rHabConfig2();}
 
 function rHabHoy(){
@@ -1234,48 +1203,6 @@ function getHabStreak(id){
   return streak;
 }
 
-function rHabSemana(){
-  const now=new Date();
-  const dow=now.getDay();
-  const mondayOffset=dow===0?-6:1-dow;
-  const days=[];
-  for(let i=0;i<7;i++){
-    const d=new Date(now);d.setDate(now.getDate()+mondayOffset+i);
-    const s=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    days.push({s,label:DIAS_S[i===6?0:i+1]||DIAS_S[i],d});
-  }
-
-  const rows=HAB_LIST.map(h=>{
-    const cells=days.map(day=>{
-      const done=HAB_LOG[day.s]&&HAB_LOG[day.s][h.id];
-      const isToday=day.s===todayStr();
-      return`<div style="text-align:center;font-size:11px;padding:4px 2px">
-        <div style="width:22px;height:22px;border-radius:50%;margin:0 auto;background:${done?'var(--green)':'var(--bg4)'};border:${isToday?'1px solid var(--accent)':'none'};display:flex;align-items:center;justify-content:center;font-size:11px">${done?'✓':''}</div>
-      </div>`;
-    }).join('');
-    const streak=getHabStreak(h.id);
-    return`<tr style="border-bottom:1px solid var(--border)">
-      <td style="padding:6px 8px;font-size:12px;color:var(--lino3);white-space:nowrap">${h.emoji} ${h.nombre}</td>
-      ${cells}
-      <td style="padding:6px 8px;font-size:11px;color:${streak>2?'var(--green2)':'var(--lino4)'};white-space:nowrap">${streak>0?'🔥 '+streak+'d':'-'}</td>
-    </tr>`;
-  }).join('');
-
-  document.getElementById('hab-semana').innerHTML=`
-    <div class="card">
-      <p class="st">Esta semana <span class="stl"></span></p>
-      <div style="overflow-x:auto">
-      <table style="width:100%;border-collapse:collapse">
-        <thead><tr style="border-bottom:1px solid var(--border)">
-          <th style="padding:6px 8px;font-size:9px;color:var(--lino5);text-align:left;font-weight:600;text-transform:uppercase">Hábito</th>
-          ${days.map(d=>`<th style="padding:6px 4px;font-size:9px;color:${d.s===todayStr()?'var(--accent)':'var(--lino5)'};text-align:center;font-weight:600;text-transform:uppercase">${d.label}<br>${d.d.getDate()}</th>`).join('')}
-          <th style="padding:6px 8px;font-size:9px;color:var(--lino5);text-align:center;font-weight:600;text-transform:uppercase">Racha</th>
-        </tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-      </div>
-    </div>`;
-}
 
 // Genera un .ics diario para un recordatorio (hábito, gasto, etc.) y lo dispara para
 // que el sistema (Calendario/Recordatorios) lo agregue con notificación a esa hora.
@@ -1302,13 +1229,6 @@ function descargarRecordatorio(titulo,hora){
   setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
 
-function addHabit(){
-  const emoji=document.getElementById('new-hab-emoji')?.value.trim()||'⭐';
-  const nombre=document.getElementById('new-hab-name')?.value.trim();
-  if(!nombre)return;
-  HAB_LIST.push({id:'h'+Date.now(),nombre,emoji});
-  saveHab();rHabConfig();
-}
 function delHabit(i){HAB_LIST.splice(i,1);saveHab();rHabConfig();}
 
 // ═══════════════════════════════════════════════════════
@@ -2148,8 +2068,6 @@ function buildFinViews(){
     </div>
   </div>`).join('');
 }
-
-
 
 function mkDonut(id,dd,dl,dc,key){
   if(DC[key])DC[key].destroy();
@@ -3256,18 +3174,6 @@ function delInv(i){
   });
 }
 
-function addPrest(){
-  const nombre=document.getElementById('pr-nombre')?.value.trim();
-  const monto=parseFloat(document.getElementById('pr-monto')?.value);
-  if(!nombre||isNaN(monto)||monto<=0)return;
-  const fechaRaw=document.getElementById('pr-fecha')?.value||'';
-  const[py,pm,pd2]=fechaRaw?fechaRaw.split('-'):['','',''];
-  S.prestamos.push({nombre,monto,moneda:document.getElementById('pr-moneda')?.value,
-    fecha:fechaRaw?`${pd2}/${pm}/${py}`:'',
-    nota:document.getElementById('pr-nota')?.value.trim()||'',recuperado:0,cobros:[]});
-  ['pr-nombre','pr-monto','pr-fecha','pr-nota'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
-  save();rInv();
-}
 
 function abono(i){
   const v=parseFloat(document.getElementById('ab-'+i)?.value);
@@ -3278,7 +3184,6 @@ function abono(i){
   S.prestamos[i].cobros.push({monto:v,fecha:f});
   save();rInv();
 }
-function delP(i){showConfirm('¿Eliminar este préstamo?',()=>{S.prestamos.splice(i,1);save();rInv();});}
 
 function swInv(tab,btn){
   document.querySelectorAll('#view-inv .ssec').forEach(s=>s.classList.remove('on'));
@@ -3382,14 +3287,6 @@ function rSearch(){
     return`<div class="txrow"><span class="txdate">${t.fecha||'—'} <span style="opacity:.6">${MS[mi]}</span></span><span class="badge" style="background:${cv.c}28;color:${cv.c};border:1px solid ${cv.c}40">${cv.l}</span><span class="txdesc">${t.desc||''}</span><span class="txamt${isIng?' ing':''}">${isIng?'+':''}${amt}</span><button class="btn-gh" style="font-size:10px;padding:0 10px;height:26px" onclick="goFin('month',${mi})">Ver</button></div>`;
   }).join('');
 }
-// Busca el último monto cargado en una categoría, mirando hacia atrás desde el mes "antesDe".
-function ultimoMontoCat(cat,antesDe){
-  for(let k=antesDe-1;k>=0;k--){
-    const t=[...(S.meses[k].txns||[])].reverse().find(t=>t.cat===cat);
-    if(t)return t.monto;
-  }
-  return 0;
-}
 function toggleFijosRapidos(i){
   const el=document.getElementById('fijos-rapidos-'+i);
   if(!el)return;
@@ -3403,65 +3300,6 @@ function toggleFijosRapidos(i){
 // Panel de "fijos rápido": solo ofrece lo que realmente se repite —
 // Caja Jubilaciones (débito automático) y cuotas activas — con monto editable,
 // en vez de copiar a ciegas todos los gastos fijos del mes anterior (que varían).
-function renderFijosRapidos(i){
-  const cajaMonto=ultimoMontoCat('caja_jub',i);
-  const cuotas=cuotasLoad().map((c,ci)=>({...c,ci})).filter(c=>c.pagadas<c.n);
-  let h=`<div class="card" style="background:#FAF7F5;margin-bottom:0">
-    <p class="st">Agregar fijos rápido <span class="stl"></span></p>
-    <p style="font-size:11px;color:var(--lino4);margin-bottom:10px">Tildá lo que corresponda este mes y ajustá el monto si cambió.</p>
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:8px;background:#fff;border-radius:10px">
-      <input type="checkbox" id="fr-caja-${i}" ${cajaMonto?'checked':''}/>
-      <span style="flex:1;font-size:13px">Caja Jubilaciones</span>
-      <input type="number" class="fi fn" id="fr-caja-monto-${i}" value="${cajaMonto||''}" placeholder="Monto" style="width:110px;height:34px"/>
-    </div>`;
-  cuotas.forEach(c=>{
-    h+=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:8px;background:#fff;border-radius:10px">
-      <input type="checkbox" class="fr-cuota" data-ci="${c.ci}" checked/>
-      <span style="flex:1;font-size:13px">${c.desc} (${c.pagadas+1}/${c.n})</span>
-      <input type="number" class="fi fn fr-cuota-monto" value="${c.monto}" style="width:110px;height:34px"/>
-    </div>`;
-  });
-  if(!cajaMonto&&!cuotas.length){
-    h+=`<p style="font-size:12px;color:var(--lino4)">No encontré Caja Jubilaciones en meses anteriores ni cuotas activas.</p>`;
-  }
-  h+=`<button class="btn-p" style="width:100%;margin-top:4px" onclick="agregarFijosRapidos(${i})">+ Agregar seleccionados</button>
-  </div>`;
-  return h;
-}
-function agregarFijosRapidos(i){if(finCerrado(anioVer)){finAvisoCerrado();return;}
-  const cont=document.getElementById('fijos-rapidos-'+i);
-  if(!cont)return;
-  const mesNum=String(i+1).padStart(2,'0');
-  const hoy=String(new Date().getDate()).padStart(2,'0');
-  let n=0;
-  const cajaChk=document.getElementById('fr-caja-'+i);
-  if(cajaChk&&cajaChk.checked){
-    const monto=parseFloat(document.getElementById('fr-caja-monto-'+i)?.value);
-    if(!isNaN(monto)&&monto>0){
-      S.meses[i].txns.push({fecha:`${hoy}/${mesNum}`,monto,cat:'caja_jub',desc:'Caja Jubilaciones'});
-      n++;
-    }
-  }
-  const cuotas=cuotasLoad();
-  let cuotasChanged=false;
-  cont.querySelectorAll('.fr-cuota').forEach(chk=>{
-    if(!chk.checked)return;
-    const ci=parseInt(chk.dataset.ci);
-    const c=cuotas[ci];
-    if(!c)return;
-    const montoInp=chk.closest('div').querySelector('.fr-cuota-monto');
-    const monto=parseFloat(montoInp?.value);
-    if(isNaN(monto)||monto<=0)return;
-    S.meses[i].txns.push({fecha:`${hoy}/${mesNum}`,monto,cat:'personales',desc:c.desc+' ('+(c.pagadas+1)+'/'+c.n+')'});
-    c.pagadas=Math.min(c.pagadas+1,c.n);
-    cuotasChanged=true;
-    n++;
-  });
-  if(cuotasChanged)cuotasSave(cuotas);
-  save();rMonth(i);
-  cont.style.display='none';
-  showToast(n?`✓ ${n} movimiento(s) agregado(s)`:'No se agregó nada');
-}
 function sMeta(i){const v=parseInt(document.getElementById('me-'+i)?.value);if(!isNaN(v)&&v>0&&v<100){S.meta=v;save();rMonth(i);}}
 function cerrar(i){if(finCerrado(anioVer)){finAvisoCerrado();return;}S.meses[i].cerrado=!S.meses[i].cerrado;save();renderAll();}
 // checkNuevaPlataf eliminada — ver addPlataformaInline()
@@ -4279,9 +4117,6 @@ function confirmarAddNut(nombre){
   showToast('✓ '+a.nombre+' agregado');
 }
 
-function addNutItem(a){
-  nutAddByName(a.nombre);
-}
 
 function delNutItem(fecha,idx){
   const data=nutLoad();
@@ -4347,8 +4182,6 @@ function rNutMes(){
 // ═══════════════════════════════════════════════════════
 //  METAS Y AFIRMACIONES
 // ═══════════════════════════════════════════════════════
-function metasLoad(){try{return JSON.parse(localStorage.getItem('hub_metas')||'{}');}catch(e){return{};}}
-function metasSave(d){try{localStorage.setItem('hub_metas',JSON.stringify(d));markUpdated('hub_metas');sbSchedulePush();}catch(e){}}
 // {YYYY-MM: {metas:[{texto,categoria,lograda}], afirmaciones:[texto], cerrado:bool}}
 
 // ═══════════════════════════════════════════════════════
@@ -4497,88 +4330,6 @@ function delMetaAhorro(idx){
 
 // Metas activas: viven mientras están en curso (sin importar el mes), y al marcarlas
 // cumplidas pasan a Historial. Reemplaza el viejo sistema de "metas del mes".
-function renderMetasActivas(data){
-  const metas=data.metasActivas||[];
-  const activas=metas.filter(m=>!m.cumplida);
-
-  return`
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
-      <p class="st" style="margin:0">Metas activas <span class="stl"></span></p>
-      <button class="btn-p" onclick="metaActivaAdd()" style="height:36px;padding:0 14px;font-size:12px;width:auto">+ Nueva meta</button>
-    </div>
-
-    ${activas.length===0?`<div class="card" style="text-align:center;padding:32px;color:#B5A497;font-size:13px">Tocá "+ Nueva meta" para empezar</div>`:''}
-
-    <div style="display:flex;flex-direction:column;gap:10px">
-      ${metas.map((m,i)=>m.cumplida?'':renderMetaActivaCard(m,i)).join('')}
-    </div>`;
-}
-function renderMetaActivaCard(m,i){
-  const area=META_AREAS[m.cat]||META_AREAS.personal;
-  const prio=META_PRIO[m.prio||'media'];
-  const subs=m.subs||[];
-  const subDone=subs.filter(s=>s.done).length;
-  const subPct=subs.length>0?Math.round(subDone/subs.length*100):0;
-
-  return`<div class="card" style="padding:14px">
-    <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:10px">
-      <div style="flex:1;min-width:0">
-        <input class="fi" style="width:100%;height:30px;font-size:14px;font-weight:400;color:#4A362B;background:transparent;border-color:transparent;padding:0 2px"
-          value="${m.texto}" placeholder="Escribí tu meta..."
-          onchange="metaActivaUpdate(${i},'texto',this.value)"/>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;align-items:center">
-          <select style="background:${area.bg};color:${area.tc};border:none;border-radius:20px;padding:2px 8px;font-size:11px;font-weight:400;cursor:pointer;height:22px"
-            onchange="metaActivaUpdate(${i},'cat',this.value)">
-            ${Object.entries(META_AREAS).map(([k,v])=>`<option value="${k}" ${(m.cat||'personal')===k?'selected':''}>${v.emoji} ${v.l}</option>`).join('')}
-          </select>
-          <select style="background:${prio.c}20;color:${prio.c};border:none;border-radius:20px;padding:2px 8px;font-size:11px;font-weight:400;cursor:pointer;height:22px"
-            onchange="metaActivaUpdate(${i},'prio',this.value)">
-            ${Object.entries(META_PRIO).map(([k,v])=>`<option value="${k}" ${(m.prio||'media')===k?'selected':''}>${v.l}</option>`).join('')}
-          </select>
-        </div>
-      </div>
-      <button class="btn-del" onclick="metaActivaDel(${i})">✕</button>
-    </div>
-
-    <div style="border-top:1px solid rgba(201,138,128,0.08);padding-top:10px">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
-        <div>
-          <div style="font-size:11px;font-weight:400;color:#A8968A;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">Inicio</div>
-          <input class="fi" type="text" style="width:100%;height:32px;font-size:12px" placeholder="ej: 01/05"
-            value="${m.fechaInicio||''}" onchange="metaActivaUpdate(${i},'fechaInicio',this.value)"/>
-        </div>
-        <div>
-          <div style="font-size:11px;font-weight:400;color:#A8968A;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">Fin / Deadline</div>
-          <input class="fi" type="text" style="width:100%;height:32px;font-size:12px" placeholder="ej: 31/07"
-            value="${m.fechaFin||''}" onchange="metaActivaUpdate(${i},'fechaFin',this.value)"/>
-        </div>
-      </div>
-
-      <div style="margin-bottom:12px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-          <div style="font-size:11px;font-weight:400;color:#A8968A;text-transform:uppercase;letter-spacing:.06em">Pasos / checklist ${subs.length>0?`(${subDone}/${subs.length})`:''}</div>
-          <button onclick="metaActivaAddSub(${i})" style="font-size:11px;color:#C98A80;background:none;border:1px solid rgba(201,138,128,0.25);border-radius:20px;padding:2px 10px;cursor:pointer">+ Paso</button>
-        </div>
-        ${subs.length>0?`<div style="margin-bottom:8px">
-          <div style="height:6px;background:rgba(201,138,128,0.1);border-radius:3px;overflow:hidden">
-            <div style="height:100%;width:${subPct}%;background:${subPct>=100?'#8AA37F':'#C98A80'};border-radius:3px;transition:width .4s"></div>
-          </div>
-        </div>`:''}
-        ${subs.map((s,si)=>`
-          <div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(201,138,128,0.06)">
-            <div onclick="metaActivaToggleSub(${i},${si})"
-              style="width:18px;height:18px;border-radius:50%;border:1.5px solid ${s.done?'#8AA37F':'rgba(201,138,128,0.3)'};background:${s.done?'#8AA37F':'transparent'};cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff">${s.done?'✓':''}</div>
-            <input style="flex:1;border:none;background:transparent;font-size:12px;color:${s.done?'#B5A497':'#4A362B'};text-decoration:${s.done?'line-through':'none'};outline:none;padding:0"
-              value="${s.texto}" placeholder="Paso..."
-              onchange="metaActivaUpdateSub(${i},${si},this.value)"/>
-            <button onclick="metaActivaDelSub(${i},${si})" style="background:none;border:none;color:#C2B3A8;cursor:pointer;font-size:13px;padding:0 2px">✕</button>
-          </div>`).join('')}
-      </div>
-
-      <button class="btn-p" onclick="metaActivaCumplir(${i})" style="width:100%;background:#8AA37F">✓ Cumplida</button>
-    </div>
-  </div>`;
-}
 function metaActivaAdd(){
   const data=metasLoad();
   if(!data.metasActivas)data.metasActivas=[];
@@ -4892,10 +4643,6 @@ function metaAfirmacion(idx,valor,key){
   data[key].afirmaciones[idx]=valor;
   metasSave(data);
 }
-// Compatibilidad con código viejo
-function updateMeta(idx,campo,valor,key){metaUpdate(idx,campo,valor,key);}
-function addMetaRow(key){addMetaItem(key,'mensual');}
-function updateAfirmacion(idx,valor,key){metaAfirmacion(idx,valor,key);}
 
 Chart.register(ChartDataLabels);
 buildFinViews();
@@ -4972,8 +4719,6 @@ function delCuota(i){
   });
 }
 
-// helper revisión semanal template
-function gratGetTemplateField(texto,idx){if(!texto)return'';return texto.split('|||')[idx]||'';}
 
 // Subir TODOS los datos locales a Supabase de una vez (fuerza el push, sin esperar el debounce)
 async function syncTodo(){
@@ -5224,11 +4969,6 @@ function calOcurre(e,iso){
   return false;
 }
 function calDelDia(iso){return calLoad().filter(function(e){return calOcurre(e,iso)&&(aSection!=='calendario'||areaPasa(e));}).map(function(e){var o=Object.assign({},e);o._dia=iso;return o;}).sort(function(a,b){return(a.horaIni||'99').localeCompare(b.horaIni||'99');});}
-function calProximos(desdeISO,dias,max){
-  var out=[],d=calParse(desdeISO);
-  for(var i=0;i<dias&&out.length<max;i++){var iso=calISO(new Date(d.getFullYear(),d.getMonth(),d.getDate()+i));out=out.concat(calDelDia(iso));}
-  return out.slice(0,max);
-}
 function calRepUI(){
   var r=document.getElementById('cal-ev-rep').value;
   document.getElementById('cal-ev-hasta').style.display=r?'block':'none';document.getElementById('cal-ev-hasta').onchange=calRepUI;
@@ -5408,33 +5148,6 @@ function rCalDia(){
   document.getElementById('cal-body').innerHTML=evs.length?evs.map(function(e){return calFila(e,false);}).join('')+
     '<div style="padding:12px 14px"><button class="nv-btn ghost" onclick="calAgregarEvento(\''+iso+'\')">+ Agregar</button></div>'
     :'<div class="nv-empty">Nada agendado este día.<br><br><button class="nv-btn" onclick="calAgregarEvento(\''+iso+'\')">+ Agregar evento</button></div>';
-}
-function rCalLista(){
-  var el=document.getElementById('cal-lista');if(!el)return;
-  if(cal_view!=='mes'){el.innerHTML='';return;}
-  var h='';
-  if(cal_view==='mes'&&cal_sel){
-    var d=calParse(cal_sel),evs=calDelDia(cal_sel);
-    h+='<div class="nv-sec">'+CAL_DIAS[d.getDay()]+' '+d.getDate()+' de '+CAL_MESES[d.getMonth()]+'</div><div class="nv-card">'+
-      (evs.length?evs.map(function(e){return calFila(e,false);}).join(''):'<div class="nv-empty">Nada agendado. <a onclick="calAgregarEvento(\''+cal_sel+'\')">Agregar</a></div>')+
-      tarDelDia(cal_sel).sort(tarOrden).map(function(t){return tarFila(t,{fecha:false});}).join('')+'</div>';
-  }
-  var hoy=calISO(new Date());
-  var prox=calProximos(hoy,120,8);
-  var _hoy=new Date(),_y=cal_fecha.getFullYear(),_m=cal_fecha.getMonth();
-  if(cal_view==='mes'&&(_y<_hoy.getFullYear()||(_y===_hoy.getFullYear()&&_m<_hoy.getMonth())))h+=trkMesHTML(_y,_m,0,'🏆 Logros de '+CAL_MESES[_m]);
-  else if(cal_view==='mes'&&_y===_hoy.getFullYear()&&_m===_hoy.getMonth())h+=trkMesHTML(_y,_m,_hoy.getDate(),'Tu '+CAL_MESES[_m]+' hasta hoy');
-  h+='<div class="nv-sec">Próximos</div><div class="nv-card">'+(prox.length?prox.map(function(e){return calFila(e,true);}).join(''):'<div class="nv-empty">Todavía no agendaste nada. Tocá <b>+ Evento</b> para empezar.</div>')+'</div>';
-  el.innerHTML=h;
-}
-function rCalendario(){
-  var _ca=document.getElementById('cal-areas');if(_ca)_ca.innerHTML=areaFiltroHTML();
-  gcalPintarChip();
-  ['mes','semana','dia'].forEach(function(t){var b=document.getElementById('cal-tab-'+t);if(b)b.classList.toggle('on',t===cal_view);});
-  var n=calDelDia(calISO(new Date())).length;
-  var sub=document.getElementById('cal-sub');if(sub)sub.textContent=n?('Hoy tenés '+n+' cosa'+(n>1?'s':'')+' agendada'+(n>1?'s':'')):'Hoy no tenés nada agendado';
-  if(cal_view==='mes')rCalMes();else if(cal_view==='semana')rCalSemana();else rCalDia();
-  rCalLista();
 }
 
 // ── NOTAS ──
@@ -5880,24 +5593,7 @@ function tarMover(id,cuando){
   else if(cuando==='sin')t.fecha='';
   tarStore(a);tarRefrescar();
 }
-function tarFila(t,opts){
-  opts=opts||{};var h=tarHoy();var atrasada=!t.done&&t.fecha&&t.fecha<h;
-  var meta=[];
-  if(opts.fecha!==false&&t.fecha)meta.push('<span style="'+(atrasada?'color:#B0675C;font-weight:600':'')+'">'+tarFechaTxt(t.fecha)+'</span>');
-  if(t.hora)meta.push(t.hora);
-  if(t.monto)meta.push('<b style="color:var(--nv-ink);font-weight:600">'+tarMonto(t.monto)+'</b>');
-  if(t.rep)meta.push('↻ '+CAL_REP_TXT[t.rep]);
-  if(t.nota)meta.push(calEsc(t.nota));
-  return '<div class="tr-row'+(t.done?' done':'')+'">'+
-    '<button class="tr-chk" onclick="tarToggleAnim(\''+t.id+'\',this)">'+(t.done?'✓':'')+'</button>'+
-    '<div class="tr-body" onclick="tarAbrir(\''+t.id+'\')"><div class="tr-t">'+calEsc(t.t)+'</div>'+
-      ((meta.length||t.area)?'<div class="tr-m">'+(t.area?areaTag(t.area):'')+meta.join(' · ')+'</div>':'')+'</div>'+
-    (opts.mover&&!t.done?'<div class="tr-mv"><button onclick="tarMover(\''+t.id+'\',\'manana\')">Mañana</button><button onclick="tarMover(\''+t.id+'\',\'lunes\')">Lunes</button></div>':'')+
-    '<button class="tr-star'+(t.prio?' on':'')+'" title="Importante" onclick="tarPrio(\''+t.id+'\')">★</button></div>';
-}
 function tarOrden(a,b){return (b.prio?1:0)-(a.prio?1:0)||((a.fecha||'9999')+(a.hora||'99')).localeCompare((b.fecha||'9999')+(b.hora||'99'));}
-function tarGrupo(titulo,lista,opts,clase){if(!lista.length)return '';
-  return '<div class="nv-sec '+(clase||'')+'">'+titulo+' <span style="opacity:.6">'+lista.length+'</span></div><div class="nv-card">'+lista.sort(tarOrden).map(function(t){return tarFila(t,opts);}).join('')+'</div>';}
 function rTareas(){
   var el=document.getElementById('tar-root');if(!el)return;
   var h=tarHoy(),man=tarSumarDias(h,1),sem=tarSumarDias(h,7);
@@ -5949,15 +5645,6 @@ function tarGuardar(){
 function tarBorrar(){if(!tar_edit||!confirm('¿Borrar esta tarea?'))return;tarStore(tarLoad().filter(function(x){return x.id!==tar_edit;}));tarCerrar();tarRefrescar();}
 function tarDelDia(iso){return tarLoad().filter(function(t){return t.fecha===iso&&(aSection!=='calendario'||areaPasa(t));});}
 function tarChip(t){return '<div class="nv-ev tr-chip'+(t.done?' done':'')+'" onclick="event.stopPropagation();tarAbrir(\''+t.id+'\')">'+'<span class="tr-g">'+(t.done?'✓':'○')+' </span>'+calEsc(t.t)+'</div>';}
-// Hoy: tareas de hoy + atrasadas
-function tarHoyHTML(){
-  var h=tarHoy();var a=tarLoad();
-  var pend=a.filter(function(t){return!t.done&&t.fecha&&t.fecha<=h;}).sort(tarOrden);
-  var hechasHoy=a.filter(function(t){return t.done&&t.doneAt&&calISO(new Date(t.doneAt))===h;}).length;
-  return '<div class="nv-sec">Tareas de hoy'+(hechasHoy?' <span style="opacity:.6;text-transform:none;letter-spacing:0">· '+hechasHoy+' hecha'+(hechasHoy>1?'s':'')+' ✓</span>':'')+'</div><div class="nv-card">'+
-    (pend.length?pend.map(function(t){return tarFila(t,{fecha:t.fecha<h,mover:t.fecha<h});}).join(''):'<div class="nv-empty" style="padding:16px">Nada pendiente para hoy 🙌</div>')+
-    '<div class="tr-add in"><input class="nv-in" id="tar-hoy-in" placeholder="Agregar tarea para hoy…" onkeydown="if(event.key===\'Enter\')tarAgregarRapido(\'tar-hoy-in\',\''+h+'\')"><button class="nv-btn" onclick="tarAgregarRapido(\'tar-hoy-in\',\''+h+'\')">+</button></div></div>';
-}
 
 // ═══════════════════════════════════════
 // REPASO SEMANAL (domingo)
@@ -6805,13 +6492,6 @@ function cieStore(o){localStorage.setItem('hub_cierre',JSON.stringify(o));markUp
 function cieDia(iso){return cieLoad()[iso]||{};}
 function cieSet(iso,k,v){var o=cieLoad();o[iso]=Object.assign({},o[iso]||{},(function(){var x={};x[k]=v;return x;})());cieStore(o);}
 function cieMood(iso,i){var d=cieDia(iso);cieSet(iso,'m',d.m===i?null:i);cieRefrescar();}
-function cieManiana(iso){
-  var inp=document.getElementById('cie-man');var t=(inp.value||'').trim();if(!t){inp.focus();return;}
-  var a=tarLoad();var f=tarSumarDias(iso,1);
-  a.push({id:String(Date.now()),t:t,fecha:f,hora:'',area:'',monto:'',done:false,prio:false,nota:'',rep:''});tarStore(a);
-  var d=cieDia(iso);var l=(d.man||[]).concat([t]);cieSet(iso,'man',l);
-  inp.value='';showToast('✓ "'+t+'" quedó para mañana');cieRefrescar();
-}
 function cieHTML(iso){
   var d=cieDia(iso),h=new Date().getHours();
   var tit=h>=18?'🌙 Cierre del día':'🌙 Cierre del día <span class="cie-hint">para completar a la noche</span>';
@@ -7145,10 +6825,6 @@ var md_editando=false;
 function mdMin(h){if(!h)return null;var p=String(h).split(':');return (+p[0])*60+(+p[1]||0);}
 function mdHora(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
 function mdPlata(n){try{return $m(n);}catch(e){return '$'+Math.round(n).toLocaleString('es-AR');}}
-function mdUnico(hoy){
-  var a=tarLoad().filter(function(t){return !t.done&&t.fecha&&t.fecha<=hoy;});
-  return a.find(function(t){return t.prio;})||null;
-}
 function mdUnicoNuevo(){
   var i=document.getElementById('md-unico-in');var t=(i.value||'').trim();if(!t){i.focus();return;}
   var a=tarLoad();a.push({id:String(Date.now()),t:t,fecha:calISO(new Date()),hora:'',area:'',monto:'',done:false,prio:true,nota:'',rep:''});tarStore(a);rMiDia();

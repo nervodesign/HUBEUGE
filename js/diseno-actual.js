@@ -232,8 +232,6 @@ setInterval(v4Sync,4000);setTimeout(v4Sync,1500);
 
 // ═══ v5 · paleta Fandango · Puce · Xanadu ═══
 var V5_COLORES=[['Fandango','#B53389','entre el rosa y el morado, con carácter'],['Puce','#CC8799','un rosa empolvado, suave y antiguo'],['Xanadu','#77957B','verde de hoja, calmo y natural'],['Glicina','#A48CC8','lila de flor de primavera'],['Moka','#8A6A5A','marrón de café con leche'],['Rosa té','#D9A3A8','rosa tibio de taza de porcelana'],['Salvia','#9DB29A','verde suave de hierba seca']];
-function v5ColorDia(){var d=new Date();var k=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)%V5_COLORES.length;var c=V5_COLORES[k];
-  return '<div class="v5-cd" title="Color de hoy"><span class="sw" style="background:'+c[1]+'"></span><span><b>'+c[0]+'</b> · '+c[2]+'</span><span class="hx">'+c[1]+'</span></div>';}
 
 // ═══ v6 · tareas por fecha: filas finas y limpias ═══
 function v6Dot(c){return '<i class="v6-dot" style="background:'+c+'"></i>';}
