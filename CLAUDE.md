@@ -10,7 +10,7 @@ Este repositorio es **público**, y este archivo también: no escribir acá dato
 - `index.html`: toda la app (HTML, CSS y JS en un solo archivo de unos 1,4 MB).
 - `casa.html`: app "Gastos casa", que usa otra persona. **No se toca.**
 - `sw.js`: service worker, solo para las notificaciones de Gastos casa. No guarda copias de la app.
-- No hay instalación, compilación ni pruebas automáticas.
+- No hay instalación ni compilación. Las pruebas están fuera del repositorio, en la carpeta vecina `HUBEUGE-pruebas` (ver su `LEEME.md`), con datos inventados.
 
 ## Reglas que no se pueden romper
 
@@ -76,6 +76,8 @@ Muchos botones llaman funciones por nombre desde texto (`onclick="..."`): buscar
 - Para guardar algo nuevo: sumarlo a `SB_SYNC_KEYS`, escribir en `localStorage`, llamar `markUpdated(k)` y después `sbSchedulePush()`.
 - Algunas claves se suman a la lista más abajo en el código (`hub_horas`, `hub_casa`, `hub_objetivos`).
 - La comparación es por clave completa: gana la versión con fecha más nueva de **toda** esa clave.
+- `sbPush` nunca pisa una clave más nueva de la nube: la deja y después la trae (`sbTraerCuandoSePueda`, que espera si se está escribiendo). Solo escribe si la fila no cambió desde que la leyó (`updated_at`).
+- `markUpdated(k)` es para cambios de la persona. Si el cambio lo hace la app sola, usar `markUpdated(k,true)` (o `save(true)` en Finanzas), para que nunca le gane a algo cargado de verdad.
 - Gastos casa combina ítem por ítem (`merge`), y lo borrado queda marcado con `del: true`.
 - `csMirror` copia a Finanzas la parte propia de los gastos de casa (`casaId`). Tocar una puede afectar a la otra.
 - Archivos en Storage: `hub-adjuntos` (notas) y `casa-docs` (privado, documentos de departamentos).

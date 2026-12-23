@@ -63,10 +63,14 @@ const SB_SYNC_KEYS=['hub_fin','hub_gym_rutinas','hub_gym_log','hub_gym_weights',
 
 // Marca cuándo se modificó por última vez cada área de datos — la base de la
 // sincronización "gana el más nuevo" entre dispositivos (compu/celu).
-function markUpdated(key){
+// La fecha siempre avanza respecto de la versión que se tenía, aunque el reloj del dispositivo atrase.
+// auto=true: cambio que hizo la app sola (no Euge). Avanza lo mínimo, así nunca le gana
+// a algo que se cargó de verdad en otro dispositivo.
+function markUpdated(key,auto){
   try{
     const meta=JSON.parse(localStorage.getItem('hub_meta')||'{}');
-    meta[key]=Date.now();
+    const antes=Number(meta[key])||0;
+    meta[key]=auto?antes+1:Math.max(Date.now(),antes+1);
     localStorage.setItem('hub_meta',JSON.stringify(meta));
   }catch(e){}
 }
@@ -76,12 +80,14 @@ function markUpdated(key){
 // Si lo local es igual o más nuevo, lo deja intacto (se subirá con el próximo push).
 let sbPulledOnce=false;
 let lastSyncError='';
-async function sbPull(){
+// cancelarSi: función opcional; si da true cuando llega la respuesta, no se aplica nada.
+async function sbPull(cancelarSi){
   try{
     const r=await fetch(SB_URL+'/rest/v1/hub_data?id=eq.euge_2026&select=data',{headers:SB_H});
     if(!r.ok){lastSyncError='Pull HTTP '+r.status+': '+(await r.text()).slice(0,200);return false;}
     const d=await r.json();
     if(!d||!d[0]){lastSyncError='Pull: respuesta vacía de la nube';return false;}
+    if(cancelarSi&&cancelarSi())return false;
     const cloud=d[0].data;
     const cloudMeta=cloud.hub_meta?JSON.parse(cloud.hub_meta):{};
     const localMeta=JSON.parse(localStorage.getItem('hub_meta')||'{}');
@@ -105,11 +111,13 @@ async function sbPull(){
   }catch(e){lastSyncError='Pull: '+(e&&e.message||e);return false;}
 }
 
-async function sbPush(){
+// Sube los cambios de este dispositivo. Clave por clave gana la versión más nueva: si la nube
+// tiene algo más nuevo no se pisa, y al terminar se trae a este dispositivo.
+// forzar=true (solo modo recuperación): este dispositivo gana en todo.
+async function sbPush(forzar){
   // Nunca empujar antes de haber sincronizado con la nube al menos una vez en esta
-  // sesión — evita pisar datos de otros dispositivos con un estado local todavía no reconciliado.
-  // Si el pull inicial falló (ej. un bache de red al abrir la app), se reintenta acá mismo
-  // en vez de bloquear el resto de la sesión en silencio.
+  // sesión. Si el pull inicial falló (ej. un bache de red al abrir la app), se reintenta acá
+  // mismo en vez de bloquear el resto de la sesión en silencio.
   if(!sbPulledOnce){
     const ok=await sbPull();
     if(!ok){
@@ -117,37 +125,62 @@ async function sbPush(){
       return;
     }
   }
+  const avisar=()=>{if(typeof showToast==='function')showToast('⚠️ No se pudo sincronizar ('+lastSyncError+'). Tus cambios quedaron guardados en este dispositivo.');};
   try{
-    // Merge sobre el estado ACTUAL de la nube — nunca se reemplaza la fila entera a ciegas.
-    // Así, un dispositivo con storage vacío o parcial (recién instalado, pestaña privada,
-    // cache borrado) jamás puede borrar áreas de datos que no tiene localmente: solo
-    // pisa las claves que sí existen en este dispositivo, y deja el resto tal cual está.
-    const r0=await fetch(SB_URL+'/rest/v1/hub_data?id=eq.euge_2026&select=data',{headers:SB_H});
-    if(!r0.ok){
-      lastSyncError='Push (lectura previa) HTTP '+r0.status;
-      if(typeof showToast==='function')showToast('⚠️ No se pudo sincronizar ('+lastSyncError+'). Tus cambios quedaron guardados en este dispositivo.');
+    let versionAnterior=null;
+    for(let intento=0;intento<4;intento++){
+      const r0=await fetch(SB_URL+'/rest/v1/hub_data?id=eq.euge_2026&select=data,updated_at',{headers:SB_H,cache:'no-store'});
+      if(!r0.ok){lastSyncError='Push (lectura previa) HTTP '+r0.status;avisar();return;}
+      const d0=await r0.json();
+      if(!d0||!d0[0]){lastSyncError='Push: respuesta vacía de la nube';avisar();return;}
+      const version=d0[0].updated_at||'';
+      const {data,cambio,nubeNueva}=sbCombinar(d0[0].data||{},forzar);
+      if(cambio){
+        // Solo escribe si nadie guardó entre la lectura y este momento. Si alguien guardó,
+        // vuelve a leer y combina de nuevo.
+        const cuidar=version&&version!==versionAnterior;
+        const r=await fetch(SB_URL+'/rest/v1/hub_data?id=eq.euge_2026&select=id'+(cuidar?'&updated_at=eq.'+encodeURIComponent(version):''),{
+          method:'PATCH',
+          headers:{...SB_H,'Prefer':'return=representation'},
+          body:JSON.stringify({data,updated_at:new Date().toISOString()})
+        });
+        if(!r.ok){lastSyncError='Push HTTP '+r.status+': '+(await r.text()).slice(0,200);avisar();return;}
+        const filas=await r.json().catch(()=>null);
+        if(Array.isArray(filas)&&!filas.length){
+          if(!cuidar){lastSyncError='Push: la nube no aceptó el cambio';avisar();return;}
+          versionAnterior=version;continue;
+        }
+      }
+      lastSyncError='';
+      if(nubeNueva)sbTraerCuandoSePueda();
       return;
     }
-    const d0=await r0.json();
-    const cloud=(d0&&d0[0]&&d0[0].data)?d0[0].data:{};
-    const data={...cloud};
-    SB_SYNC_KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data[k]=v;});
-    data['hub_meta']=localStorage.getItem('hub_meta')||cloud['hub_meta']||'{}';
-    const r=await fetch(SB_URL+'/rest/v1/hub_data?id=eq.euge_2026',{
-      method:'PATCH',
-      headers:{...SB_H,'Prefer':'return=minimal'},
-      body:JSON.stringify({data,updated_at:new Date().toISOString()})
-    });
-    if(!r.ok){
-      lastSyncError='Push HTTP '+r.status+': '+(await r.text()).slice(0,200);
-      if(typeof showToast==='function')showToast('⚠️ No se pudo sincronizar ('+lastSyncError+'). Tus cambios quedaron guardados en este dispositivo.');
-    }else{
-      lastSyncError='';
-    }
+    lastSyncError='Push: la nube estaba ocupada';avisar();
+    sbSchedulePush();
   }catch(e){
     lastSyncError='Push: '+(e&&e.message||e);
     if(typeof showToast==='function')showToast('⚠️ Sin conexión ('+lastSyncError+') — tus cambios quedaron guardados en este dispositivo.');
   }
+}
+
+// Combina la nube con este dispositivo. Lo que este dispositivo no tiene queda tal cual está
+// en la nube: uno recién instalado o vacío nunca puede borrar nada.
+function sbCombinar(cloud,forzar){
+  const leer=t=>{try{return JSON.parse(t||'{}')||{};}catch(e){return {};}};
+  const nube=leer(cloud.hub_meta),local=leer(localStorage.getItem('hub_meta'));
+  const data={...cloud},meta={...nube};
+  let cambio=false,nubeNueva=false;
+  SB_SYNC_KEYS.forEach(k=>{
+    const v=localStorage.getItem(k);
+    if(v===null)return;
+    const tn=Number(nube[k])||0,tl=Number(local[k])||0;
+    if(!forzar&&k in cloud&&tn>tl){nubeNueva=true;return;}
+    if(cloud[k]!==v){data[k]=v;cambio=true;}
+    const t=forzar?Math.max(tl,tn+1):tl;
+    if(t>tn){meta[k]=t;cambio=true;}
+  });
+  data.hub_meta=JSON.stringify(meta);
+  return {data,cambio,nubeNueva};
 }
 
 let sbTimer=null;
@@ -156,19 +189,39 @@ function sbSchedulePush(){clearTimeout(sbTimer);sbTimer=setTimeout(sbPush,2000);
 // Al volver a primer plano (ej: se cambia de app en el celu y se vuelve), traer
 // cambios de otros dispositivos y re-renderizar con lo más nuevo.
 document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='visible'){
-    sbPull().then(()=>{
-      GYM_RUTINAS=gLoad('rutinas',DEF_RUTINAS);
-      GYM_LOG=gLoad('log',{});
-      GYM_WEIGHTS=gLoad('weights',{});
-      HAB_LIST=hLoad('list',DEF_HABITS);
-      HAB_LOG=hLoad('log',{});
-      GRAT_LOG=gratLoad();
-      finLoad();
-      renderAll();
-    });
-  }
+  if(document.visibilityState==='visible')sbPull().then(hubReleer);
 });
+
+// Vuelve a leer lo guardado y redibuja la pantalla.
+function hubReleer(){
+  GYM_RUTINAS=gLoad('rutinas',DEF_RUTINAS);
+  GYM_LOG=gLoad('log',{});
+  GYM_WEIGHTS=gLoad('weights',{});
+  HAB_LIST=hLoad('list',DEF_HABITS);
+  HAB_LOG=hLoad('log',{});
+  GRAT_LOG=gratLoad();
+  finLoad();
+  renderAll();
+}
+
+// Trae lo más nuevo de la nube sin interrumpir: si Euge está escribiendo o tiene una
+// ventana abierta, espera a que termine.
+let sbTraerTimer=null,hubUltimoToque=0;
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{hubUltimoToque=Date.now();},true));
+function hubOcupado(){
+  if(document.querySelector('.nv-modal.on,.cs-ov.on,.modal-overlay.on,.pdf-overlay.on'))return true;
+  const a=document.activeElement;
+  if(!a||!(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||/^(checkbox|radio|button)$/.test(a.type))return false;
+  return !!(a.value||a.textContent)||Date.now()-hubUltimoToque<20000;
+}
+function sbTraerCuandoSePueda(){
+  clearTimeout(sbTraerTimer);
+  if(hubOcupado()){sbTraerTimer=setTimeout(sbTraerCuandoSePueda,3000);return;}
+  sbPull(hubOcupado).then(ok=>{
+    if(!ok){sbTraerTimer=setTimeout(sbTraerCuandoSePueda,30000);return;}
+    const y=window.scrollY;hubReleer();window.scrollTo(0,y);
+  });
+}
 </script>
 <style>
 /* Fuentes con fallback seguro para uso offline */
@@ -4793,11 +4846,11 @@ function finLoad(){
   try{if(S.cerrados&&S.cerrados[anioVer]){var _ny=anioVer;while(S.cerrados[_ny])_ny++;anioVer=_ny;}}catch(e){}
   anioAplicar();
 }
-function save(){
+function save(auto){
   try{
     const v=JSON.stringify(finParaGuardar());
     localStorage.setItem('hub_fin',v);
-    markUpdated('hub_fin');
+    markUpdated('hub_fin',auto===true);
     sbSchedulePush();
   }catch(e){}
 }
@@ -5742,6 +5795,7 @@ function saveLimits(){
     if(v>0)limits[inp.dataset.cat]=v;
   });
   localStorage.setItem('hub_limits',JSON.stringify(limits));
+  markUpdated('hub_limits');sbSchedulePush();
   showToast('Límites guardados ✓');
 }
 function slugifyCat(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');}
@@ -6748,6 +6802,7 @@ function getPlanInicio(){
 }
 function setPlanInicio(fecha){
   localStorage.setItem('hub_plan_inicio',fecha);
+  markUpdated('hub_plan_inicio');sbSchedulePush();
 }
 function getPlanDiaActual(){
   const inicio=getPlanInicio();
@@ -7870,7 +7925,7 @@ function showForcePushBanner(){
     b.innerHTML='<div>Subiendo…</div>';
     SB_SYNC_KEYS.forEach(k=>markUpdated(k));
     sbPulledOnce=true;
-    await sbPush();
+    await sbPush(true);
     b.style.background='#3B6D11';
     b.innerHTML='<div>✓ Subido a la nube.</div>';
     setTimeout(()=>b.remove(),3000);
@@ -12336,7 +12391,7 @@ window.csMirror=function(){if(typeof S==='undefined'||!S.meses)return;var d=csLo
     var dest=(typeof mesesDe==='function')?mesesDe(y):(y===2026?S.meses:null);if(!dest||!dest[mi])return;var MD=dest[mi];
     if(esta&&mEsta===MD){var dif=['fecha','desc','monto','cat','mp'].some(function(k){return esta[k]!==txn[k];});if(dif){Object.assign(esta,txn);cambio=true;}}
     else{if(esta)mEsta.txns=mEsta.txns.filter(function(t){return t.casaId!==g.id;});MD.txns.push(txn);cambio=true;}});
-  if(cambio){try{save();}catch(e){}}};
+  if(cambio){try{save(true);}catch(e){}}};
 // ── vista ──
 var csTab='gastos',csMes=null;
 function hoyISO(){return calISO(new Date());}
