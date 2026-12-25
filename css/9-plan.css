@@ -117,3 +117,16 @@ html body .pl-opc .e{display:flex;align-items:center;justify-content:center;gap:
 body.theme-dark .pl-opc.on .e{color:#33271F!important}
 @media(min-width:900px){.pl-car{display:grid;grid-template-columns:repeat(6,1fr);margin:0;padding:2px}.pl-opc{flex:none}}
 html body .pl-dcom{display:block;width:100%;padding:16px 0;border-top:1px solid var(--li)}.pl-dcom>b{display:block;font-weight:500;font-size:16px;margin-bottom:8px}.pl-dcom>span{display:grid;grid-template-columns:80px 1fr;gap:8px;padding:2px 0}.pl-dcom small{line-height:20px}.pl-dcom em{font-style:normal;font-size:12px;color:var(--su)}
+/* guías extra */
+html body .pl-sumar{position:relative;display:grid;place-items:center;cursor:pointer}.pl-sumar input{position:absolute;width:1px;height:1px;opacity:0}
+.pl-ing>svg{flex:none;color:var(--su);transition:transform .2s}.ab>.pl-ing>svg{transform:rotate(90deg)}
+.pl-capa .pl-fila .t{flex:1;min-width:0}.pl-capa .pl-fila .t b{display:block;font-weight:500}
+/* mi ciclo */
+.ci-mes{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.ci-mes small{padding:4px 0}
+html body .ci-mes button{position:relative;height:44px;min-width:44px;display:grid;place-items:center;text-align:center;border-radius:12px;justify-self:center;width:100%}
+.ci-mes b{font-weight:400;font-size:16px}.ci-mes .hoy b{font-weight:600;color:var(--fa)}html body .ci-mes button:disabled{color:var(--su);cursor:default;opacity:1}
+html body .ci-mes button.est{box-shadow:inset 0 0 0 1.5px #CC8799}html body .ci-mes button.si{background:var(--fa);color:#fff}html body .ci-mes button.si b{color:#fff}body.theme-dark .ci-mes button.si b{color:#33271F!important}
+html body .ci-mes button.on{outline:2px solid var(--tx);outline-offset:1px}.ci-mes i{position:absolute;bottom:5px;width:5px;height:5px;border-radius:5px;background:var(--ve)}.ci-mes .si i{background:#fff}
+.ci-ref{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0 0;font-size:12px;color:var(--su)}.ci-ref span{display:flex;align-items:center;gap:6px}.ci-ref i{width:12px;height:12px;border-radius:4px}.ci-ref .si{background:var(--fa)}.ci-ref .est{box-shadow:inset 0 0 0 1.5px #CC8799}.ci-ref .pt{width:6px;height:6px;border-radius:6px;background:var(--ve)}
+.ci-sin{display:flex;flex-wrap:wrap;gap:8px}html body .ci-sin button{min-height:44px;padding:8px 16px;border-radius:22px;border:1px solid var(--li);background:var(--ca)}html body .ci-sin button.on{background:var(--fl);border-color:var(--fa);color:var(--fa);font-weight:500}
+.ci-h{padding:12px 16px;border-top:1px solid var(--li)}.ci-h:first-child{border:0}.ci-h b{display:block;font-weight:500;font-size:14px}.ci-nota{margin:16px 0 0;font-size:12px;color:var(--su)}

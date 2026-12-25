@@ -2,8 +2,8 @@
 // El contenido del plan es privado: se carga una vez desde un archivo y queda en hub_plan (nunca en el repositorio).
 // hub_plan_log: fecha de inicio, entrenamientos hechos, comidas elegidas y controles.
 // hub_plan_curso: entrenamiento a medio hacer; queda solo en este dispositivo.
-['hub_plan','hub_plan_log'].forEach(function(k){if(SB_SYNC_KEYS.indexOf(k)<0)SB_SYNC_KEYS.push(k);});
-var pl_tab='hoy',pl_dia='',pl_hoja=null,pl_vista='',pl_txt=null,pl_obj=null;
+['hub_plan','hub_plan_log','hub_guias'].forEach(function(k){if(SB_SYNC_KEYS.indexOf(k)<0)SB_SYNC_KEYS.push(k);});
+var pl_tab='hoy',pl_dia='',pl_hoja=null,pl_vista='',pl_ult=null,pl_txt=null,pl_obj=null;
 var PL_COM=[['des','Desayuno'],['com','Comida'],['mer','Merienda'],['cen','Cena']];
 var PL_DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
 var PL_MED=[['peso','Peso (kg)'],['cinA','Cintura alta (cm)'],['cinB','Cintura baja (cm)'],['cad','Cadera (cm)'],['pie','Pierna (cm)'],['bra','Brazo (cm)']];
@@ -15,6 +15,7 @@ function plL(){var l={};try{l=JSON.parse(localStorage.getItem('hub_plan_log')||'
 function plGuardar(l){localStorage.setItem('hub_plan_log',JSON.stringify(l));markUpdated('hub_plan_log');sbSchedulePush();}
 function plCargar(f){if(!f)return;f.text().then(function(t){
     var p=null;try{p=JSON.parse(t);}catch(e){}
+    if(p&&p.tipo==='guias-salud'&&Array.isArray(p.guias)){plSumarGuias(p.guias);return;}
     if(!p||p.tipo!=='plan-salud'||!Array.isArray(p.dias)||!p.comidas){showToast('Ese archivo no es el del plan');return;}
     localStorage.setItem('hub_plan',JSON.stringify(p));markUpdated('hub_plan');sbSchedulePush();pl_tab='hoy';rObjetivo();showToast('Tu plan ya está en la app');
   }).catch(function(){showToast('No se pudo leer el archivo. Probá de nuevo');});}
@@ -51,8 +52,8 @@ function plSalud(){
   var p=plP(),l=plL(),c='';
   if(!pl_dia||(!el.querySelector('.pl-dias')&&pl_dia<plHoy()))pl_dia=plHoy();
   if(pl_tab==='prog'){c='<div id="pl-ctrl">'+(p?plControles(p,l):'')+'</div><div id="obj-prog"></div>'+
-      '<div class="pl-lt">También en Salud</div><div class="pl-card">'+plFila('Mis metas','Pasos, días de gym y comidas','objAjustes()','abajo')+plFila('Hábitos','Lo que querés sostener cada día',"goSection('habits')",'abajo')+plFila('Turnos y registro','Turnos médicos y comidas que anotaste',"goSection('nutricion')",'abajo')+'</div>';}
-  else if(!p)c='<div class="pl-vacio"><h2>Sumá tu plan</h2><p>Elegí el archivo de tu plan una sola vez. Queda guardado en tus datos privados y lo ves en todos tus dispositivos.</p><label class="pl-btn">Elegir archivo<input type="file" accept=".json,application/json" onchange="plCargar(this.files[0]);this.value=\'\'"></label></div>';
+      '<div class="pl-lt">También en Salud</div><div class="pl-card">'+plFila('Mi ciclo','Menstruación, síntomas y próxima fecha','ciAbrir()','abajo')+plFila('Mis metas','Pasos, días de gym y comidas','objAjustes()','abajo')+plFila('Hábitos','Lo que querés sostener cada día',"goSection('habits')",'abajo')+plFila('Turnos y registro','Turnos médicos y comidas que anotaste',"goSection('nutricion')",'abajo')+'</div>';}
+  else if(!p)c='<div class="pl-vacio"><h2>Sumá tu plan</h2><p>Elegí el archivo de tu plan una sola vez. Queda guardado en tus datos privados y lo ves en todos tus dispositivos.</p><label class="pl-btn">Elegir archivo<input type="file" accept=".json,application/json" onchange="plCargar(this.files[0]);this.value=\'\'"></label></div>'+(pl_tab==='hoy'?ciFila():'')+(plLibros().length?plLibrosHTML():'');
   else if(pl_tab==='comer')c=plComer(p,l);
   else if(!l.ini)c=plInicio(p);
   else c=pl_tab==='entrenar'?plEntrenar(p,l):plHoyHTML(p,l);
@@ -113,7 +114,7 @@ function plHoyHTML(p,l){
   pend.forEach(function(x){a+=plClase(p,x,cu,esHoy?'Hoy':plFecha(x.f));});
   // al completar la clase del día (o si hay descanso) aparece la que sigue
   if(!pend.length&&sg&&d>=plHoy())a+=plClase(p,sg,cu,'Próxima clase');
-  return h+'<div class="pl-cols"><div>'+a+'</div><div>'+plPasos(p,l,ses,n)+'</div></div>';
+  return h+'<div class="pl-cols"><div>'+a+'</div><div>'+plPasos(p,l,ses,n)+ciFila()+'</div></div>';
 }
 function plComHecha(k){var l=plL(),d=pl_dia,x=l.com[d]||(l.com[d]={});x.ok=x.ok||{};
   if(x.ok[k])delete x.ok[k];else{x[k]=plComida(d,k);x.ok[k]=1;}
@@ -142,18 +143,33 @@ function plComer(p,l){
         p.comidas[k[0]].map(function(c,i){
           if(k[0]==='mer'&&(i<3)!==!!ent&&i!==act)return ''; // la merienda depende de si ese día se entrena
           var on=i===act;return '<div class="pl-opc'+(on&&el?' on':'')+'"><button class="v" onclick="plReceta(\''+k[0]+'\','+i+')">'+plFoto(c)+(on&&!el?'<em>Sugerida</em>':'')+'<b>'+calEsc(c.n)+'</b></button><button class="e" aria-pressed="'+(on&&el)+'" aria-label="Elegir '+calEsc(c.n)+'" onclick="plElegir(\''+k[0]+'\','+i+')">'+(on&&el?plIc('chk',16)+'Elegida':'Elegir')+'</button></div>';}).join('')+'</div>';}).join('')+
-    '<div class="pl-lt" style="margin-top:32px"><span>Guía de alimentación</span></div><div class="pl-card">'+plFila('Reemplazos de alimentos','',"plReemplazos()")+plGuias(p,false)+'</div>';}
+    '<div class="pl-lt" style="margin-top:32px"><span>Guía de alimentación</span></div><div class="pl-card">'+plFila('Reemplazos de alimentos','',"plReemplazos()")+plGuias(p,false)+'</div>'+plLibrosHTML();}
 function plGuias(p,ent){return p.guia.map(function(g,i){return /entrenar/i.test(g.t)===ent?plFila(calEsc(g.t),'','plGuia('+i+')'):'';}).join('');}
 function plSemanaCom(){var p=plP(),lu=plLunes(pl_dia),l=plL();plAbrir('<h2 class="g">Comidas de la semana</h2><p class="pl-p">Tocá un día para cambiar sus comidas.</p>'+PL_DIAS.map(function(x,i){var f=plMas(lu,i),e=l.com[f]||{};
   return '<button class="pl-dcom" onclick="plCerrar();plIrDia(\''+f+'\')"><b>'+plFecha(f)+(f===plHoy()?' · hoy':'')+'</b>'+PL_COM.map(function(k){var el=typeof e[k[0]]==='number';return '<span><small>'+k[1]+'</small><span>'+calEsc(p.comidas[k[0]][plComida(f,k[0])].n)+(el?'':' <em>sugerida</em>')+'</span></span>';}).join('')+'</button>';}).join(''));}
 
+// ── guías extra: se suman desde un archivo privado; si se vuelve a cargar una, se actualiza ──
+function plLibros(){try{var a=JSON.parse(localStorage.getItem('hub_guias')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+function plSumarGuias(ns){
+  ns=ns.filter(function(g){return g&&g.id&&g.t&&Array.isArray(g.guia);});if(!ns.length){showToast('Ese archivo no tiene guías');return;}
+  var a=plLibros();ns.forEach(function(g){var i=a.findIndex(function(x){return x.id===g.id;});if(i<0)a.push(g);else a[i]=g;});
+  localStorage.setItem('hub_guias',JSON.stringify(a));markUpdated('hub_guias');sbSchedulePush();pl_tab='comer';rObjetivo();showToast(ns.length>1?'Tus guías ya están en la app':'Tu guía ya está en la app');}
+function plLibrosHTML(){var a=plLibros();return '<div class="pl-lt" style="margin-top:32px"><span>Tus guías</span></div>'+(a.length?'<div class="pl-card">'+a.map(function(g,i){return plFila(calEsc(g.t),'','plLibro('+i+')');}).join('')+'</div>':'')+
+  '<label class="pl-link pl-sumar">Sumar guías desde un archivo<input type="file" accept=".json,application/json" onchange="plCargar(this.files[0]);this.value=\'\'"></label>';}
+function plLibro(i){var b=plLibros()[i];plAbrir('<h2 class="g">'+calEsc(b.t)+'</h2><div class="pl-card" style="margin-top:16px">'+b.guia.map(function(g,j){return plFila(calEsc(g.t),'','plTema('+i+','+j+')');}).join('')+'</div>');plArriba();pl_ult=['plLibro',i];}
+function plTema(i,j){var g=plLibros()[i].guia[j];
+  plAbrir('<h2 class="g">'+calEsc(g.t)+'</h2>'+(g.p?'<ol class="pl-ol">'+g.l.map(function(x){return '<li>'+calEsc(x)+'</li>';}).join('')+'</ol>':'<ul class="pl-ul">'+(g.l||[]).map(function(x){return '<li><span class="pl-ing">'+calEsc(x)+'</span></li>';}).join('')+
+    (g.r||[]).map(function(x){return '<li><button class="pl-ing" aria-expanded="false" onclick="this.setAttribute(\'aria-expanded\',this.parentNode.classList.toggle(\'ab\'))"><span>'+calEsc(x[0])+'</span>'+plIc('chev',16)+'</button><div class="pl-re">'+x[1].map(function(o){return '<span>'+calEsc(o)+'</span>';}).join('')+'</div></li>';}).join('')+'</ul>'),
+    '<button class="pl-btn g" onclick="plLibro('+i+')">Volver a la guía</button>');plArriba();pl_ult=['plTema',i,j];}
+function plArriba(){var e=document.querySelector('#pl-hoja .pl-in');if(e)e.scrollTop=0;}
+
 // ── hojas (ventanas) ──
 function plCapa(id){var e=document.getElementById(id);if(!e){e=document.createElement('div');e.id=id;e.className='pl-capa';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');document.body.appendChild(e);}return e;}
-function plAbrir(h,pie,img){var e=plCapa('pl-hoja'),ya=e.classList.contains('on'),y=0;if(ya)y=e.querySelector('.pl-in').scrollTop;else pl_foco=document.activeElement;
+function plAbrir(h,pie,img){pl_ult=null;var e=plCapa('pl-hoja'),ya=e.classList.contains('on'),y=0;if(ya)y=e.querySelector('.pl-in').scrollTop;else pl_foco=document.activeElement;
   e.innerHTML='<div class="pl-caja"><div class="pl-in">'+(img||'')+'<button class="pl-x'+(img?' f':'')+'" aria-label="Cerrar" onclick="plCerrar()">'+plIc('x',22)+'</button><div class="pl-cu">'+h+'</div></div>'+(pie?'<div class="pl-pie">'+pie+'</div>':'')+'</div>';
   e.onclick=function(v){if(v.target===e)plCerrar();};e.classList.add('on');if(ya)e.querySelector('.pl-in').scrollTop=y;else e.querySelector('.pl-x').focus({preventScroll:true});}
 var pl_foco=null;
-function plCerrar(){var e=document.getElementById('pl-hoja');if(e){e.classList.remove('on');e.innerHTML='';}try{pl_foco.focus({preventScroll:true});}catch(x){}}
+function plCerrar(){pl_ult=null;var e=document.getElementById('pl-hoja');if(e){e.classList.remove('on');e.innerHTML='';}try{pl_foco.focus({preventScroll:true});}catch(x){}}
 document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var h=document.getElementById('pl-hoja');if(h&&h.classList.contains('on'))plCerrar();else if(pl_e)plSalir();});
 var pl_rv='ing';
 function plReceta(k,i,v){
@@ -163,11 +179,11 @@ function plReceta(k,i,v){
     (c.p?plSegm([['ing','Ingredientes'],['pre','Preparación']],pl_rv,'void'):'')+
     (pl_rv==='pre'?'<ol class="pl-ol">'+c.p.map(function(x){return '<li>'+calEsc(x)+'</li>';}).join('')+'</ol>':'<ul class="pl-ul">'+ing+'</ul>'),
     act?'<button class="pl-btn g" onclick="plCerrar()">Ya está elegida</button>':'<button class="pl-btn" onclick="plElegir(\''+k+'\','+i+')">Elegir para '+(pl_dia===plHoy()?'hoy':'ese día')+'</button>','<div class="pl-img">'+plFoto(c)+'</div>');
-  document.querySelectorAll('#pl-hoja .pl-seg button').forEach(function(b,n){b.onclick=function(){plReceta(k,i,n?'pre':'ing');};});}
+  document.querySelectorAll('#pl-hoja .pl-seg button').forEach(function(b,n){b.onclick=function(){plReceta(k,i,n?'pre':'ing');};});pl_ult=['plReceta',k,i,pl_rv];}
 function plReemplazoDe(t){return plP().reemplazos.filter(function(r){try{return new RegExp(r[1],'i').test(t);}catch(e){return false;}}).slice(0,2);}
 function plElegir(k,i){var l=plL(),x=l.com[pl_dia]||(l.com[pl_dia]={});x[k]=i;plGuardar(l);plCerrar();rObjetivo();showToast('Elegida para '+(pl_dia===plHoy()?'hoy':'el '+plFecha(pl_dia).toLowerCase()));}
 function plReemplazos(){plAbrir('<h2 class="g">Reemplazos</h2><p class="pl-p">Si algo no te gusta o no lo conseguís.</p><ul class="pl-ul">'+plP().reemplazos.map(function(r){return '<li class="ab"><b class="pl-ing">'+calEsc(r[0])+'</b><div class="pl-re">'+r[2].map(function(o){return '<span>'+calEsc(o)+'</span>';}).join('')+'</div></li>';}).join('')+'</ul>');}
-function plGuia(i){var g=plP().guia[i];plAbrir('<h2 class="g">'+calEsc(g.t)+'</h2>'+(g.v?'<div class="pl-vid suelto">'+plVideo(g.v)+'</div>':'')+'<ul class="pl-ul">'+(g.l||[]).map(function(x){return '<li><span class="pl-ing">'+calEsc(x)+'</span></li>';}).join('')+(g.r||[]).map(function(x){return '<li class="ab"><b class="pl-ing">'+calEsc(x[0])+'</b><div class="pl-re"><span>'+calEsc(x[1])+'</span></div></li>';}).join('')+'</ul>');}
+function plGuia(i){var g=plP().guia[i];plAbrir('<h2 class="g">'+calEsc(g.t)+'</h2>'+(g.v?'<div class="pl-vid suelto">'+plVideo(g.v)+'</div>':'')+'<ul class="pl-ul">'+(g.l||[]).map(function(x){return '<li><span class="pl-ing">'+calEsc(x)+'</span></li>';}).join('')+(g.r||[]).map(function(x){return '<li class="ab"><b class="pl-ing">'+calEsc(x[0])+'</b><div class="pl-re"><span>'+calEsc(x[1])+'</span></div></li>';}).join('')+'</ul>');pl_ult=['plGuia',i];}
 function plVerSesion(id){
   var p=plP(),l=plL(),x=plSesion(id),d=p.dias[x.d],cu=plCurso();
   plAbrir('<h2 class="g">'+calEsc(d.n)+'</h2><p class="pl-p">Semana '+(x.s+1)+' · '+calEsc(d.d)+'</p>'+
@@ -175,7 +191,7 @@ function plVerSesion(id){
     d.bl.map(function(b,i){var s=b.m==='amrap'?plVal(b.min,x.s)+' minutos':plVal(b.s,x.s)+' series';return '<div class="pl-lt" style="margin-top:24px"><span>Circuito '+(i+1)+'</span><span>'+s+'</span></div><div class="pl-card">'+plEjs(b,x.s,l,i)+'</div>';}).join('')+
     (x.h?'':'<label class="pl-cam" style="margin-top:24px">Hacerlo otro día<input type="date" value="'+x.f+'" onchange="plMover(\''+id+'\',this.value)"></label>'),
     x.h?'<button class="pl-btn g" onclick="plDeshacer(\''+id+'\')">Marcar como pendiente</button><button class="pl-btn" onclick="plEmpezar(\''+id+'\')">Repetir</button>':'<button class="pl-btn" onclick="plEmpezar(\''+id+'\')">'+(cu&&cu.id===id?'Seguir entrenando':'Empezar')+'</button>');
-  pl_hoja=id;}
+  pl_hoja=id;pl_ult=['plVerSesion',id];}
 function plEjs(b,s,l,i){return b.e.map(function(e,j){return '<div class="pl-ej"><small>'+(i+1)+String.fromCharCode(65+j)+'</small><b>'+calEsc(plEjN(e,l))+'</b><em>'+plRep(e,s,b)+'</em></div>';}).join('');}
 function plLugar(v){var l=plL();l.casa=v==='casa'?1:0;plGuardar(l);plVerSesion(pl_hoja);}
 function plImpacto(v){var l=plL();l.si=v==='sin'?1:0;plGuardar(l);plVerSesion(pl_hoja);}
@@ -292,3 +308,20 @@ function plPinta(){
   }
   G('pl-e-lat').innerHTML=lat;G('pl-e-des').innerHTML=des;G('pl-e-lis').innerHTML=lis;G('pl-e-pie').innerHTML=pie;}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible'||!pl_e)return;plDespierta();plTic();if(pl_ac&&pl_ac.state!=='running')plAudio();else plSonar();});
+document.addEventListener('pointerdown',function(){if(pl_e&&pl_ac&&pl_ac.state!=='running')plAudio();},true);
+
+// ── volver al mismo lugar ──
+// Si salís (por ejemplo a poner música) y el celular cierra la app, al volver abre donde estabas. Pasadas 4 horas arranca en Hoy.
+function plDonde(){try{var m=document.querySelector('.main'),h=document.querySelector('#pl-hoja.on .pl-in');
+  localStorage.setItem('hub_donde',JSON.stringify({t:Date.now(),s:aSection,tab:pl_tab,d:pl_dia,ent:pl_e&&pl_e.fase!=='fin'?pl_e.id:'',h:pl_ult,y:window.scrollY,m:m?m.scrollTop:0,hy:h?h.scrollTop:0}));}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){if(pl_e)plAnotar();plDonde();}});
+window.addEventListener('pagehide',plDonde);
+window.addEventListener('load',function(){try{
+  var x=JSON.parse(localStorage.getItem('hub_donde')||'null');if(!x||Date.now()-x.t>4*36e5||!x.s||x.s==='dashboard'||(!document.getElementById('view-'+x.s)&&x.s!=='fin'))return;
+  if(['hoy','entrenar','comer','prog'].indexOf(x.tab)>=0)pl_tab=x.tab;if(x.d)pl_dia=x.d;
+  if(x.s!==aSection||x.s==='objetivo'){aSection=x.s;renderAll();}
+  if(x.s==='objetivo'){
+    if(x.ent&&plP()&&plCurso()&&plCurso().id===x.ent){plEmpezar(x.ent);plTic();}
+    else if(x.h&&['plReceta','plLibro','plTema','plGuia','plVerSesion','ciAbrir'].indexOf(x.h[0])>=0){window[x.h[0]].apply(null,x.h.slice(1));var h=document.querySelector('#pl-hoja .pl-in');if(h)h.scrollTop=x.hy||0;}}
+  setTimeout(function(){window.scrollTo(0,x.y||0);var m=document.querySelector('.main');if(m)m.scrollTop=x.m||0;},60);
+}catch(e){}});
