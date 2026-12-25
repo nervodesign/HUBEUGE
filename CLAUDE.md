@@ -36,6 +36,7 @@ Este repositorio es **público**, y este archivo también: no escribir acá dato
 | `js/app.js` | Casi todas las funciones |
 | `js/fijos.js` | Fijos de Finanzas |
 | `js/casa.js` | Gastos casa, casi igual al código de `casa.html` |
+| `js/plan.js` y `css/9-plan.css` | Sección Salud: plan, entrenamiento guiado, timer con sonido, comidas y controles |
 | `js/diseno-actual.js` | Aviso de actualización y capas `v3` a `v6` |
 | `css/1-base.css` a `css/7-relieve.css` | Estilos originales y capas de tema |
 | `css/8-diseno-actual.css` | Diseño actual, `v2` a `v6` |
@@ -84,6 +85,8 @@ Muchos botones llaman funciones por nombre desde texto (`onclick="..."`): buscar
 - `csSync` pregunta primero por `updated_at` y baja todo solo si cambió algo (o cada 10 minutos). Si falla la lectura, no sube nada. Es **el mismo código** en `js/casa.js` y `casa.html`: si cambia uno, cambia el otro, siempre con permiso.
 - `csMirror` copia a Finanzas la parte propia de los gastos de casa (`casaId`). Tocar una puede afectar a la otra.
 - Archivos en Storage: `hub-adjuntos` (notas) y `casa-docs` (privado, documentos de departamentos).
+- `hub_plan` (contenido del plan de Salud): es material pago. **Nunca escribirlo en el repositorio**; se carga desde un archivo privado con "Elegir archivo". `hub_plan_log` guarda lo hecho y `hub_plan_curso` el entrenamiento a medias (solo en el dispositivo).
+- `hub_gym_*` (viejo Gym): no tiene pantalla, la reemplaza el plan, pero **sus datos se conservan** y siguen contando en Progreso.
 - `hub_horas` (vieja sección Horas/Toggl): no está en el menú, pero **sus datos se conservan**.
 - `?forcepush=1` y `?resync=1` son modos de recuperación: no usarlos sin explicarlo y tener el OK.
 

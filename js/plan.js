@@ -1,0 +1,294 @@
+// ═══ SALUD: plan de entrenamiento y alimentación ═══
+// El contenido del plan es privado: se carga una vez desde un archivo y queda en hub_plan (nunca en el repositorio).
+// hub_plan_log: fecha de inicio, entrenamientos hechos, comidas elegidas y controles.
+// hub_plan_curso: entrenamiento a medio hacer; queda solo en este dispositivo.
+['hub_plan','hub_plan_log'].forEach(function(k){if(SB_SYNC_KEYS.indexOf(k)<0)SB_SYNC_KEYS.push(k);});
+var pl_tab='hoy',pl_dia='',pl_hoja=null,pl_vista='',pl_txt=null,pl_obj=null;
+var PL_COM=[['des','Desayuno'],['com','Comida'],['mer','Merienda'],['cen','Cena']];
+var PL_DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+var PL_MED=[['peso','Peso (kg)'],['cinA','Cintura alta (cm)'],['cinB','Cintura baja (cm)'],['cad','Cadera (cm)'],['pie','Pierna (cm)'],['bra','Brazo (cm)']];
+var PL_CTRL=['Inicio','Día 13','Día 28'];
+
+// ── datos ──
+function plP(){var t=localStorage.getItem('hub_plan')||'';if(t!==pl_txt){pl_txt=t;try{pl_obj=t?JSON.parse(t):null;}catch(e){pl_obj=null;}if(!pl_obj||pl_obj.tipo!=='plan-salud')pl_obj=null;}return pl_obj;}
+function plL(){var l={};try{l=JSON.parse(localStorage.getItem('hub_plan_log')||'{}')||{};}catch(e){}['ses','com','mov','ctrl','cam'].forEach(function(k){if(!l[k]||typeof l[k]!=='object')l[k]={};});return l;}
+function plGuardar(l){localStorage.setItem('hub_plan_log',JSON.stringify(l));markUpdated('hub_plan_log');sbSchedulePush();}
+function plCargar(f){if(!f)return;f.text().then(function(t){
+    var p=null;try{p=JSON.parse(t);}catch(e){}
+    if(!p||p.tipo!=='plan-salud'||!Array.isArray(p.dias)||!p.comidas){showToast('Ese archivo no es el del plan');return;}
+    localStorage.setItem('hub_plan',JSON.stringify(p));markUpdated('hub_plan');sbSchedulePush();pl_tab='hoy';rObjetivo();showToast('Tu plan ya está en la app');
+  }).catch(function(){showToast('No se pudo leer el archivo. Probá de nuevo');});}
+function plMas(iso,n){var d=calParse(iso);return calISO(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n));}
+function plLunes(iso){return plMas(iso,-((calParse(iso).getDay()+6)%7));}
+function plHoy(){return calISO(new Date());}
+function plDif(a,b){return Math.round((calParse(b)-calParse(a))/864e5);}
+function plSesiones(){var p=plP(),l=plL(),o=[];if(!p||!l.ini)return o;
+  p.semanas.forEach(function(s,i){p.dias.forEach(function(d,j){var id=i+'-'+j;o.push({id:id,s:i,d:j,f:l.mov[id]||plMas(l.ini,i*7+j),h:l.ses[id]});});});return o;}
+function plSesion(id){return plSesiones().find(function(x){return x.id===id;});}
+function plDelDia(iso){return plSesiones().filter(function(x){return x.h?x.h.f===iso:x.f===iso;});}
+function plHecho(iso){var s=plL().ses;return Object.keys(s).some(function(k){return s[k]&&s[k].f===iso;});}
+function plVal(v,s){return Array.isArray(v)?v[Math.min(s,v.length-1)]:v;}
+function plEjN(e,l){return (l.casa&&e.casa)||(l.si&&e.si)||e.n;}
+function plRep(e,s,b){if(b&&b.m==='min')return plSeg(b.seg);if(e.seg)return e.seg+' s'+(e.lado?' por lado':'');return plVal(e.r,s)+' '+(e.u||(e.lado?'por lado':'rep.'));}
+function plSeg(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function plComida(iso,k){var p=plP(),l=plL(),g=(l.com[iso]||{})[k],n=p.comidas[k].length;
+  if(typeof g==='number'&&p.comidas[k][g])return g;
+  var d=((plDif('2026-01-05',iso)%6)+6)%6;return k==='mer'?(plDelDia(iso).length?0:3)+d%3:d%n;}
+function plComOk(iso,k){return !!((plL().com[iso]||{}).ok||{})[k];}
+
+// ── piezas ──
+var PL_SVG={x:'<path d="M6 6l12 12M18 6L6 18"/>',chk:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',son:'<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>',mudo:'<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',chev:'<path d="M9 5l7 7-7 7"/>'};
+function plIc(k,z){return '<svg width="'+(z||20)+'" height="'+(z||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+PL_SVG[k]+'</svg>';}
+function plSegm(ops,act,fn){return '<div class="pl-seg">'+ops.map(function(o){return '<button class="'+(o[0]===act?'on':'')+'" aria-pressed="'+(o[0]===act)+'" onclick="'+fn+'(\''+o[0]+'\')">'+o[1]+'</button>';}).join('')+'</div>';}
+function plFoto(c){return '<img src="'+calEsc(c.f)+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">';}
+function plFila(t,s,on,ext){return '<button class="pl-fila" onclick="'+on+'"><span class="t">'+(s&&ext!=='abajo'?'<small>'+s+'</small>':'')+'<b>'+t+'</b>'+(s&&ext==='abajo'?'<small>'+s+'</small>':'')+'</span>'+plIc('chev',16)+'</button>';}
+function plTab(t){pl_tab=t;rObjetivo();var m=document.querySelector('.main');if(m)m.scrollTop=0;window.scrollTo(0,0);}
+function plIrDia(iso){pl_dia=iso;rObjetivo();}
+
+// ── pantalla Salud ──
+function plSalud(){
+  var el=document.getElementById('obj-root');if(!el)return;
+  var p=plP(),l=plL(),c='';
+  if(!pl_dia||(!el.querySelector('.pl-dias')&&pl_dia<plHoy()))pl_dia=plHoy();
+  if(pl_tab==='prog'){c='<div id="pl-ctrl">'+(p?plControles(p,l):'')+'</div><div id="obj-prog"></div>'+
+      '<div class="pl-lt">También en Salud</div><div class="pl-card">'+plFila('Mis metas','Pasos, días de gym y comidas','objAjustes()','abajo')+plFila('Hábitos','Lo que querés sostener cada día',"goSection('habits')",'abajo')+plFila('Turnos y registro','Turnos médicos y comidas que anotaste',"goSection('nutricion')",'abajo')+'</div>';}
+  else if(!p)c='<div class="pl-vacio"><h2>Sumá tu plan</h2><p>Elegí el archivo de tu plan una sola vez. Queda guardado en tus datos privados y lo ves en todos tus dispositivos.</p><label class="pl-btn">Elegir archivo<input type="file" accept=".json,application/json" onchange="plCargar(this.files[0]);this.value=\'\'"></label></div>';
+  else if(pl_tab==='comer')c=plComer(p,l);
+  else if(!l.ini)c=plInicio(p);
+  else c=pl_tab==='entrenar'?plEntrenar(p,l):plHoyHTML(p,l);
+  var cl=pl_tab+pl_dia,xs=[].map.call(el.querySelectorAll('.pl-car'),function(e){return e.scrollLeft;}),ig=cl===pl_vista;pl_vista=cl;
+  el.innerHTML='<div class="pl"><div class="pl-cab"><h1>Salud</h1>'+(p?'<p>'+calEsc(p.nombre)+'</p>':'')+'</div>'+plSegm([['hoy','Hoy'],['entrenar','Entrenar'],['comer','Comer'],['prog','Progreso']],pl_tab,'plTab')+c+'</div>';
+  el.querySelectorAll('.pl-car').forEach(function(e,i){var s=e.querySelector('.on')||e.querySelector('em');e.scrollLeft=ig?xs[i]:s?s.closest('.pl-opc').offsetLeft-e.offsetLeft:0;});
+  if(pl_tab==='prog')rObjProgreso();
+}
+function plInicio(p){
+  var a=plLunes(plHoy()),ops=[0,7,14].map(function(n){return plMas(a,n);});
+  if(plDif(a,plHoy())>1)ops.shift();
+  return '<div class="pl-vacio"><h2>¿Qué lunes empezás?</h2><p>Son '+p.semanas.length+' semanas, de lunes a viernes. Después podés pasar cualquier entrenamiento a otro día.</p><div class="pl-ops">'+
+    ops.map(function(d,i){return '<button class="pl-btn'+(i?' g':'')+'" onclick="plEmpezarPlan(\''+d+'\')">'+plFecha(d)+'</button>';}).join('')+'</div></div>';}
+function plFecha(iso){var d=calParse(iso);return PL_DIAS[(d.getDay()+6)%7]+' '+d.getDate()+' de '+CAL_MESES[d.getMonth()].toLowerCase();}
+function plEmpezarPlan(iso){var l=plL();l.ini=plLunes(iso);plGuardar(l);pl_dia=plHoy();rObjetivo();}
+function plCurso(){try{return JSON.parse(localStorage.getItem('hub_plan_curso')||'null');}catch(e){return null;}}
+function plSigue(){return plSesiones().find(function(x){return !x.h;});}
+function plAvance(){var s=plSesiones(),h=s.filter(function(x){return x.h;}).length;return {h:h,n:s.length,pc:s.length?Math.round(h/s.length*100):0};}
+function plAnillo(pc){return '<span class="pl-ani"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/>'+(pc?'<circle class="v" cx="32" cy="32" r="28" stroke-dasharray="'+(175.9*pc/100).toFixed(1)+' 176"/>':'')+'</svg><b>'+pc+'%</b></span>';}
+function plTarjeta(p,l,x){var v=plAvance(),y=x||plSigue();
+  return '<button class="pl-plan" onclick="plTab(\'entrenar\')"><span class="t"><b>'+calEsc(p.nombre)+plIc('chev',16)+'</b><small>'+(y?'Semana '+(y.s+1)+' · Día '+(y.d+1):'Plan completo')+'</small><small>'+v.h+' de '+v.n+' clases</small></span>'+plAnillo(v.pc)+'</button>';}
+function plClaseFoto(d){var f=d.foto||{v:d.bl[0].v,x:0,y:0,w:1};return /^[\w-]{11}$/.test(f.v)?'<img src="https://i.ytimg.com/vi/'+f.v+'/oardefault.jpg" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'" style="width:'+100/f.w+'%;left:'+(-f.x/f.w*100)+'%;transform:translateY('+(-f.y*100)+'%)">':'';}
+function plClase(p,x,cu,tag){
+  var d=p.dias[x.d],cam=p.semanas[x.s].cam[x.d],med=cu&&cu.id===x.id,av=med?(cu.b+1)/(d.bl.length+1)*100:0;
+  return '<div class="pl-clase">'+plClaseFoto(d)+
+    '<span class="tag">'+tag+'</span><div class="b"><h2>'+calEsc(d.n)+'</h2><p>'+d.bl.length+' circuitos · '+calEsc(d.d)+(cam?'<br>Además, '+cam+' minutos de caminata':'')+'</p><span class="pl-av" role="img" aria-label="Avance de la clase: '+Math.round(av)+'%"><i style="width:'+Math.max(2,av)+'%"></i></span><button class="pl-btn" onclick="plEmpezar(\''+x.id+'\')">'+(med?'Seguir entrenando':'Empezar')+'</button></div></div><button class="pl-link" style="margin:0 0 16px" onclick="plVerSesion(\''+x.id+'\')">Ver ejercicios u otro día</button>';}
+// Semana con sus 7 días; marca(f) devuelve el punto de cada día: 'ok' (hecho), 'si' (pendiente) o ''.
+function plTira(p,l,marca){
+  var d=pl_dia,lu=plLunes(d),n=l.ini?Math.floor(plDif(l.ini,d)/7):-1,s=p.semanas[n];
+  return '<div class="pl-sem"><button aria-label="Semana anterior" onclick="plIrDia(\''+plMas(lu,-7)+'\')">'+plIc('chev',18)+'</button><span>'+(s?'Semana '+(n+1)+' de '+p.semanas.length+' · '+calEsc(s.n):!l.ini?plFecha(lu):n<0?'Empezás el '+plFecha(l.ini).toLowerCase():'Terminaste las '+p.semanas.length+' semanas')+'</span><button aria-label="Semana siguiente" onclick="plIrDia(\''+plMas(lu,7)+'\')">'+plIc('chev',18)+'</button></div><div class="pl-dias">'+
+    PL_DIAS.map(function(x,i){var f=plMas(lu,i);
+      return '<button class="'+(f===d?'on':'')+(f===plHoy()?' hoy':'')+'" aria-label="'+plFecha(f)+'" onclick="plIrDia(\''+f+'\')">'+x.charAt(0)+'<b>'+calParse(f).getDate()+'</b><i class="'+marca(f)+'"></i></button>';}).join('')+'</div>';}
+// Un paso de "Tu día": t=título, c=aclaración, ver=qué abre, ok=hecho, til=qué hace al tildar (sin til, se marca solo)
+function plPaso(o){var ic='<i>'+plIc('chk',14)+'</i>';
+  return '<div class="pl-com'+(o.ok?' ok':'')+'"><button class="v" onclick="'+o.ver+'">'+(o.img||'')+'<span class="t"><small>'+o.c+'</small><b>'+o.t+'</b></span></button>'+
+    (o.til?'<button class="pl-ck'+(o.ok?' on':'')+'" aria-pressed="'+!!o.ok+'" aria-label="'+o.a+' hecho" onclick="'+o.til+'"><i>'+plIc('chk',14)+'</i></button>':'<span class="pl-ck'+(o.ok?' on':'')+'">'+ic+'</span>')+'</div>';}
+function plPasos(p,l,ses,n){
+  var d=pl_dia,o=[],ct=d===l.ini?0:n===1&&d===plMas(l.ini,12)?1:n===3&&d===plMas(l.ini,26)?2:-1;
+  if(ct>=0)o.push({c:'Para comparar tu progreso',t:ct?'Hacer el control':'Anotar tus medidas de inicio',ver:'plControl('+ct+')',ok:!!l.ctrl[ct]});
+  var com=PL_COM.map(function(k){var i=plComida(d,k[0]),c=p.comidas[k[0]][i];return {a:k[1],c:k[1],t:calEsc(c.n),img:plFoto(c),ver:"plReceta('"+k[0]+"',"+i+")",ok:plComOk(d,k[0]),til:"plComHecha('"+k[0]+"')"};});
+  o.push(com[0]);
+  ses.forEach(function(x){var y=p.dias[x.d];o.push({a:'Clase',c:'Clase: '+p.mov.min+' min de movilidad y '+y.bl.length+' circuitos',t:calEsc(y.n),img:'<span class="pl-mini">'+plClaseFoto(y)+'</span>',ver:"plVerSesion('"+x.id+"')",ok:!!x.h,til:"plClaseHecha('"+x.id+"')"});});
+  o.push(com[1],com[2],com[3]);
+  ses.forEach(function(x){var m=p.semanas[x.s].cam[x.d];if(m)o.push({a:'Caminata',c:'Cuando te quede cómodo',t:'Caminata de '+m+' minutos',ver:'plCaminata()',ok:!!l.cam[d],til:'plCaminata()'});});
+  var ps=pasosDe(d),me=objCfg().pasos;
+  o.push({c:'Meta: '+fmtN(me),t:ps?fmtN(ps)+' pasos':'Anotar tus pasos',ver:"pasosManual('"+d+"')",ok:ps>=me});
+  return '<div class="pl-lt"><span>'+(d===plHoy()?'Tu día, paso a paso':'Ese día, paso a paso')+'</span><span>'+o.filter(function(x){return x.ok;}).length+' de '+o.length+'</span></div><div class="pl-card">'+o.map(plPaso).join('')+'</div>'+
+    '<button class="pl-link" onclick="plTab(\'comer\')">Elegir otras comidas</button><button class="pl-link" onclick="plComo()">Cómo funciona el plan</button>';}
+function plCaminata(){var l=plL();if(l.cam[pl_dia])delete l.cam[pl_dia];else l.cam[pl_dia]=1;plGuardar(l);rObjetivo();}
+function plClaseHecha(id){var l=plL();if(l.ses[id])delete l.ses[id];else l.ses[id]={f:pl_dia<plHoy()?pl_dia:plHoy()};plGuardar(l);rObjetivo();if(l.ses[id])showToast('Clase hecha: vas '+plAvance().h+' de '+plAvance().n);}
+function plComo(){var p=plP();plAbrir('<h2 class="g">Cómo funciona</h2><ol class="pl-ol"><li><b>Mirá Hoy.</b> Tenés la clase, las comidas y los pasos del día. Tildá cada cosa cuando la hacés.</li><li><b>Tocá Empezar para entrenar.</b> Ves el video y la app te marca cada ejercicio y cada descanso, con sonido.</li><li><b>Elegí tus comidas en Comer.</b> Tocá un día y una opción para cada comida. Si no elegís, te queda la sugerida.</li><li><b>Terminá la clase y avanzás.</b> Sube tu porcentaje y aparece la clase que sigue. Son '+plAvance().n+' en '+p.semanas.length+' semanas.</li><li><b>¿No pudiste un día?</b> Abrí la clase y pasala a otra fecha.</li></ol>');}
+function plHoyHTML(p,l){
+  var d=pl_dia,n=Math.floor(plDif(l.ini,d)/7),ses=plDelDia(d),cu=plCurso(),esHoy=d===plHoy();
+  var h=plTira(p,l,function(f){var q=plDelDia(f);return q.length&&q.every(function(y){return y.h;})?'ok':q.length?'si':'';});
+  var a=plTarjeta(p,l,ses[0]),pend=ses.filter(function(x){return !x.h;}),hec=ses.filter(function(x){return x.h;}),sg=plSigue();
+  hec.forEach(function(x){a+='<button class="pl-hecha" onclick="plVerSesion(\''+x.id+'\')"><span class="pl-pto on">'+plIc('chk',14)+'</span><span class="t"><b>'+calEsc(p.dias[x.d].n)+'</b><small>Clase hecha'+(x.h.min?' en '+x.h.min+' minutos':'')+'</small></span>'+plIc('chev',16)+'</button>';});
+  if(!ses.length)a+='<div class="pl-hecha"><span class="t"><b>Día de descanso</b><small>'+(sg?'Movete a tu ritmo. Tus pasos también suman.':'Completaste todas las clases del plan.')+'</small></span></div>';
+  pend.forEach(function(x){a+=plClase(p,x,cu,esHoy?'Hoy':plFecha(x.f));});
+  // al completar la clase del día (o si hay descanso) aparece la que sigue
+  if(!pend.length&&sg&&d>=plHoy())a+=plClase(p,sg,cu,'Próxima clase');
+  return h+'<div class="pl-cols"><div>'+a+'</div><div>'+plPasos(p,l,ses,n)+'</div></div>';
+}
+function plComHecha(k){var l=plL(),d=pl_dia,x=l.com[d]||(l.com[d]={});x.ok=x.ok||{};
+  if(x.ok[k])delete x.ok[k];else{x[k]=plComida(d,k);x.ok[k]=1;}
+  plGuardar(l);
+  // Desayuno, comida y cena también cuentan en Hábitos ("3 comidas bien").
+  var i=['des','com','cen'].indexOf(k);if(i>=0){if(!HAB_LOG[d])HAB_LOG[d]={};var a=trkComidas(d).slice();a[i]=!!x.ok[k];HAB_LOG[d].trk_com=a;hSave('log',HAB_LOG);}
+  rObjetivo();}
+
+function plEntrenar(p,l){
+  var ss=plSesiones(),he=ss.filter(function(x){return x.h;}).length;
+  return '<div class="pl-lt"><span>'+(he?he+' de '+ss.length+' entrenamientos hechos':'Tus '+ss.length+' entrenamientos')+'</span></div><span class="pl-barra" style="margin-bottom:8px"><i style="width:'+he/ss.length*100+'%"></i></span>'+
+    p.semanas.map(function(s,i){return '<div class="pl-sh"><h2>Semana '+(i+1)+' · '+calEsc(s.n)+'</h2><p>'+calEsc(s.d)+'</p></div><div class="pl-card">'+ss.filter(function(x){return x.s===i;}).map(function(x){var f=x.h?x.h.f:x.f,cam=s.cam[x.d];
+      return '<button class="pl-fila" onclick="plVerSesion(\''+x.id+'\')"><span class="pl-pto'+(x.h?' on':'')+'">'+(x.h?plIc('chk',14):'')+'</span><span class="t"><b>'+calEsc(p.dias[x.d].n)+'</b><small>'+plFecha(f)+(cam?' · caminata de '+cam+' min':'')+'</small></span>'+plIc('chev',16)+'</button>';}).join('')+'</div>';}).join('')+
+    '<div class="pl-card" style="margin-top:32px">'+plGuias(p,true)+'</div><button class="pl-link" onclick="plReiniciar()">Cambiar la fecha de inicio</button>';}
+function plReiniciar(){var l=plL();plAbrir('<h2>Cambiar la fecha de inicio</h2><p class="pl-p">Lo que ya marcaste como hecho se conserva.</p><label class="pl-cam">Lunes de inicio<input type="date" id="pl-ini" value="'+l.ini+'"></label>',
+  '<button class="pl-btn" onclick="var v=document.getElementById(\'pl-ini\').value;if(v){var l=plL();l.mov={};plGuardar(l);plCerrar();plEmpezarPlan(v);}">Guardar</button>');}
+
+function plElegidas(iso){var x=plL().com[iso]||{};return PL_COM.filter(function(k){return typeof x[k[0]]==='number';}).length;}
+function plComer(p,l){
+  var d=pl_dia,ent=plDelDia(d).length,n=plElegidas(d);
+  return plTira(p,l,function(f){var e=plElegidas(f);return e===4?'ok':e?'si':'';})+
+    '<div class="pl-sh" style="margin-top:8px"><h2>'+(d===plHoy()?'Hoy, ':'')+(d===plHoy()?plFecha(d).toLowerCase():plFecha(d))+'</h2><p>'+(n===4?'Ya elegiste las 4 comidas.':'Elegiste '+n+' de 4 comidas. Si no elegís, te queda la sugerida.')+'</p></div>'+
+    '<button class="pl-link iz" onclick="plSemanaCom()">Ver toda la semana</button>'+
+    PL_COM.map(function(k){var act=plComida(d,k[0]),el=typeof (l.com[d]||{})[k[0]]==='number';
+      return '<div class="pl-lt" style="margin-top:24px"><span>'+k[1]+'</span>'+(k[0]==='mer'?'<span>'+(ent?'Día de entrenamiento':'Día de descanso')+'</span>':'')+'</div><div class="pl-car">'+
+        p.comidas[k[0]].map(function(c,i){
+          if(k[0]==='mer'&&(i<3)!==!!ent&&i!==act)return ''; // la merienda depende de si ese día se entrena
+          var on=i===act;return '<div class="pl-opc'+(on&&el?' on':'')+'"><button class="v" onclick="plReceta(\''+k[0]+'\','+i+')">'+plFoto(c)+(on&&!el?'<em>Sugerida</em>':'')+'<b>'+calEsc(c.n)+'</b></button><button class="e" aria-pressed="'+(on&&el)+'" aria-label="Elegir '+calEsc(c.n)+'" onclick="plElegir(\''+k[0]+'\','+i+')">'+(on&&el?plIc('chk',16)+'Elegida':'Elegir')+'</button></div>';}).join('')+'</div>';}).join('')+
+    '<div class="pl-lt" style="margin-top:32px"><span>Guía de alimentación</span></div><div class="pl-card">'+plFila('Reemplazos de alimentos','',"plReemplazos()")+plGuias(p,false)+'</div>';}
+function plGuias(p,ent){return p.guia.map(function(g,i){return /entrenar/i.test(g.t)===ent?plFila(calEsc(g.t),'','plGuia('+i+')'):'';}).join('');}
+function plSemanaCom(){var p=plP(),lu=plLunes(pl_dia),l=plL();plAbrir('<h2 class="g">Comidas de la semana</h2><p class="pl-p">Tocá un día para cambiar sus comidas.</p>'+PL_DIAS.map(function(x,i){var f=plMas(lu,i),e=l.com[f]||{};
+  return '<button class="pl-dcom" onclick="plCerrar();plIrDia(\''+f+'\')"><b>'+plFecha(f)+(f===plHoy()?' · hoy':'')+'</b>'+PL_COM.map(function(k){var el=typeof e[k[0]]==='number';return '<span><small>'+k[1]+'</small><span>'+calEsc(p.comidas[k[0]][plComida(f,k[0])].n)+(el?'':' <em>sugerida</em>')+'</span></span>';}).join('')+'</button>';}).join(''));}
+
+// ── hojas (ventanas) ──
+function plCapa(id){var e=document.getElementById(id);if(!e){e=document.createElement('div');e.id=id;e.className='pl-capa';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');document.body.appendChild(e);}return e;}
+function plAbrir(h,pie,img){var e=plCapa('pl-hoja'),ya=e.classList.contains('on'),y=0;if(ya)y=e.querySelector('.pl-in').scrollTop;else pl_foco=document.activeElement;
+  e.innerHTML='<div class="pl-caja"><div class="pl-in">'+(img||'')+'<button class="pl-x'+(img?' f':'')+'" aria-label="Cerrar" onclick="plCerrar()">'+plIc('x',22)+'</button><div class="pl-cu">'+h+'</div></div>'+(pie?'<div class="pl-pie">'+pie+'</div>':'')+'</div>';
+  e.onclick=function(v){if(v.target===e)plCerrar();};e.classList.add('on');if(ya)e.querySelector('.pl-in').scrollTop=y;else e.querySelector('.pl-x').focus({preventScroll:true});}
+var pl_foco=null;
+function plCerrar(){var e=document.getElementById('pl-hoja');if(e){e.classList.remove('on');e.innerHTML='';}try{pl_foco.focus({preventScroll:true});}catch(x){}}
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var h=document.getElementById('pl-hoja');if(h&&h.classList.contains('on'))plCerrar();else if(pl_e)plSalir();});
+var pl_rv='ing';
+function plReceta(k,i,v){
+  var c=plP().comidas[k][i];pl_rv=v||'ing';var act=plComida(pl_dia,k)===i;
+  var ing=c.i.map(function(t,j){var r=plReemplazoDe(t);return '<li>'+(r.length?'<button class="pl-ing" aria-expanded="false" onclick="this.setAttribute(\'aria-expanded\',this.parentNode.classList.toggle(\'ab\'))"><span>'+calEsc(t)+'</span><em>Reemplazar</em></button><div class="pl-re">'+r.map(function(x){return '<b>'+calEsc(x[0])+' por:</b>'+x[2].map(function(o){return '<span>'+calEsc(o)+'</span>';}).join('');}).join('')+'</div>':'<span class="pl-ing">'+calEsc(t)+'</span>')+'</li>';}).join('');
+  plAbrir('<h2 class="g">'+calEsc(c.n)+'</h2>'+(c.nota?'<p class="pl-p">'+calEsc(c.nota)+'</p>':'')+
+    (c.p?plSegm([['ing','Ingredientes'],['pre','Preparación']],pl_rv,'void'):'')+
+    (pl_rv==='pre'?'<ol class="pl-ol">'+c.p.map(function(x){return '<li>'+calEsc(x)+'</li>';}).join('')+'</ol>':'<ul class="pl-ul">'+ing+'</ul>'),
+    act?'<button class="pl-btn g" onclick="plCerrar()">Ya está elegida</button>':'<button class="pl-btn" onclick="plElegir(\''+k+'\','+i+')">Elegir para '+(pl_dia===plHoy()?'hoy':'ese día')+'</button>','<div class="pl-img">'+plFoto(c)+'</div>');
+  document.querySelectorAll('#pl-hoja .pl-seg button').forEach(function(b,n){b.onclick=function(){plReceta(k,i,n?'pre':'ing');};});}
+function plReemplazoDe(t){return plP().reemplazos.filter(function(r){try{return new RegExp(r[1],'i').test(t);}catch(e){return false;}}).slice(0,2);}
+function plElegir(k,i){var l=plL(),x=l.com[pl_dia]||(l.com[pl_dia]={});x[k]=i;plGuardar(l);plCerrar();rObjetivo();showToast('Elegida para '+(pl_dia===plHoy()?'hoy':'el '+plFecha(pl_dia).toLowerCase()));}
+function plReemplazos(){plAbrir('<h2 class="g">Reemplazos</h2><p class="pl-p">Si algo no te gusta o no lo conseguís.</p><ul class="pl-ul">'+plP().reemplazos.map(function(r){return '<li class="ab"><b class="pl-ing">'+calEsc(r[0])+'</b><div class="pl-re">'+r[2].map(function(o){return '<span>'+calEsc(o)+'</span>';}).join('')+'</div></li>';}).join('')+'</ul>');}
+function plGuia(i){var g=plP().guia[i];plAbrir('<h2 class="g">'+calEsc(g.t)+'</h2>'+(g.v?'<div class="pl-vid suelto">'+plVideo(g.v)+'</div>':'')+'<ul class="pl-ul">'+(g.l||[]).map(function(x){return '<li><span class="pl-ing">'+calEsc(x)+'</span></li>';}).join('')+(g.r||[]).map(function(x){return '<li class="ab"><b class="pl-ing">'+calEsc(x[0])+'</b><div class="pl-re"><span>'+calEsc(x[1])+'</span></div></li>';}).join('')+'</ul>');}
+function plVerSesion(id){
+  var p=plP(),l=plL(),x=plSesion(id),d=p.dias[x.d],cu=plCurso();
+  plAbrir('<h2 class="g">'+calEsc(d.n)+'</h2><p class="pl-p">Semana '+(x.s+1)+' · '+calEsc(d.d)+'</p>'+
+    '<p class="pl-nota">Primero, '+p.mov.min+' minutos de movilidad. Después, los circuitos en orden: hacés los ejercicios uno detrás del otro y repetís las series. La app te marca los descansos.</p><div class="pl-dos">'+plSegm([['gym','Gym'],['casa','Casa']],l.casa?'casa':'gym','plLugar')+plSegm([['con','Con impacto'],['sin','Sin impacto']],l.si?'sin':'con','plImpacto')+'</div>'+
+    d.bl.map(function(b,i){var s=b.m==='amrap'?plVal(b.min,x.s)+' minutos':plVal(b.s,x.s)+' series';return '<div class="pl-lt" style="margin-top:24px"><span>Circuito '+(i+1)+'</span><span>'+s+'</span></div><div class="pl-card">'+plEjs(b,x.s,l,i)+'</div>';}).join('')+
+    (x.h?'':'<label class="pl-cam" style="margin-top:24px">Hacerlo otro día<input type="date" value="'+x.f+'" onchange="plMover(\''+id+'\',this.value)"></label>'),
+    x.h?'<button class="pl-btn g" onclick="plDeshacer(\''+id+'\')">Marcar como pendiente</button><button class="pl-btn" onclick="plEmpezar(\''+id+'\')">Repetir</button>':'<button class="pl-btn" onclick="plEmpezar(\''+id+'\')">'+(cu&&cu.id===id?'Seguir entrenando':'Empezar')+'</button>');
+  pl_hoja=id;}
+function plEjs(b,s,l,i){return b.e.map(function(e,j){return '<div class="pl-ej"><small>'+(i+1)+String.fromCharCode(65+j)+'</small><b>'+calEsc(plEjN(e,l))+'</b><em>'+plRep(e,s,b)+'</em></div>';}).join('');}
+function plLugar(v){var l=plL();l.casa=v==='casa'?1:0;plGuardar(l);plVerSesion(pl_hoja);}
+function plImpacto(v){var l=plL();l.si=v==='sin'?1:0;plGuardar(l);plVerSesion(pl_hoja);}
+function plMover(id,v){if(!v)return;var l=plL();l.mov[id]=v;plGuardar(l);rObjetivo();showToast('Pasado al '+plFecha(v).toLowerCase());}
+function plDeshacer(id){var l=plL();delete l.ses[id];plGuardar(l);plCerrar();rObjetivo();}
+
+// ── controles ──
+function plControles(p,l){
+  return '<div class="pl-lt"><span>Controles del plan</span></div><div class="pl-card pl-tabla"><table><thead><tr><th></th>'+PL_CTRL.map(function(c,i){return '<th><button onclick="plControl('+i+')">'+c+'<em>'+(l.ctrl[i]?'Editar':'Anotar')+'</em></button></th>';}).join('')+'</tr></thead><tbody>'+
+    PL_MED.map(function(m){return '<tr><th>'+m[1]+'</th>'+PL_CTRL.map(function(c,i){var v=(l.ctrl[i]||{})[m[0]];return '<td>'+(v?Number(v).toLocaleString('es-AR'):'–')+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>'+
+    '<button class="pl-link" onclick="plGuia('+Math.max(0,p.guia.findIndex(function(g){return g.v;}))+')">Ver cómo medirte</button>';}
+function plControl(i){var v=plL().ctrl[i]||{};plAbrir('<h2 class="g">'+PL_CTRL[i]+'</h2><p class="pl-p">Completá lo que quieras. El peso es opcional.</p>'+PL_MED.map(function(m){return '<label class="pl-cam">'+m[1]+'<input inputmode="decimal" id="pl-m-'+m[0]+'" value="'+(v[m[0]]?String(v[m[0]]).replace('.',','):'')+'"></label>';}).join(''),'<button class="pl-btn" onclick="plControlOk('+i+')">Guardar</button>');}
+function plControlOk(i){var l=plL(),o={f:(l.ctrl[i]||{}).f||plHoy()},mal=false;
+  PL_MED.forEach(function(m){var t=document.getElementById('pl-m-'+m[0]).value.trim().replace(',','.');if(!t)return;var n=Number(t);if(!(n>0&&n<400))mal=true;else o[m[0]]=n;});
+  if(mal){showToast('Revisá los números: hay uno que no parece correcto');return;}
+  if(Object.keys(o).length>1)l.ctrl[i]=o;else delete l.ctrl[i];plGuardar(l);
+  if(o.peso){var p=pesoLoad();p[o.f]=Object.assign({},p[o.f]||{},{peso:o.peso});pesoStore(p);}
+  plCerrar();rObjetivo();showToast('Guardado');}
+
+// ═══ ENTRENAMIENTO GUIADO ═══
+// pl_e: {id, b: circuito (-1 = movilidad), serie, hechos, fase: 'hacer'|'descanso'|'fin', t: reloj, vueltas, ini}
+// t: {k, dur, fin (hora en que termina), queda (segundos, solo en pausa)}
+var pl_e=null,pl_int=null,pl_ac=null,pl_osc=[],pl_lock=null,pl_vact='';
+function plVideo(id){return /^[\w-]{11}$/.test(id)?'<iframe title="Video del ejercicio" src="https://www.youtube.com/embed/'+id+'?autoplay=1&mute=1&loop=1&playlist='+id+'&playsinline=1&rel=0&controls=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>':'';}
+function plB(){return pl_e.b<0?null:plP().dias[pl_e.d].bl[pl_e.b];}
+function plSeries(b){return b.m==='amrap'?1:plVal(b.s,pl_e.s);}
+function plEmpezar(id){
+  var x=plSesion(id),c=plCurso();if(!x)return;plAudio();plCerrar();
+  if(c&&c.id===id&&plP().dias[x.d].bl[Math.max(0,c.b)]){pl_e=c;
+    // si la app se cerró a mitad de un circuito por tiempo, se arranca esa vuelta de nuevo
+    if(c.t&&c.t.queda==null&&c.t.fin<Date.now()&&/min|amrap/.test(c.t.k)){c.t=null;c.ej=0;}}
+  else pl_e={id:id,s:x.s,d:x.d,b:-1,serie:1,hechos:[],ej:0,fase:'hacer',t:null,vueltas:0,ini:Date.now(),act:0};
+  pl_vact='';pl_e.gr=false;var o=plCapa('pl-ent');o.innerHTML='<div class="pl-e"><header id="pl-e-top"></header><div class="pl-e-c" id="pl-e-c"><div class="pl-vid" id="pl-vid"></div><div id="pl-e-lat"></div><div id="pl-e-des"></div><div id="pl-e-lis"></div></div><footer class="pl-pie" id="pl-e-pie"></footer></div>';
+  o.classList.add('on');clearInterval(pl_int);pl_int=setInterval(plTic,200);plDespierta();plPinta();}
+function plSalir(){if(!pl_e)return;if(pl_e.fase!=='fin'){if(pl_e.t&&pl_e.t.queda==null)plPausa(true);plAnotar();}
+  clearInterval(pl_int);plCallar();try{pl_lock&&pl_lock.release();}catch(e){}pl_lock=null;pl_e=null;var o=plCapa('pl-ent');o.classList.remove('on');o.innerHTML='';rObjetivo();}
+function plAnotar(){if(pl_e&&pl_e.fase!=='fin')localStorage.setItem('hub_plan_curso',JSON.stringify(pl_e));}
+function plDespierta(){try{if(navigator.wakeLock&&!pl_lock)navigator.wakeLock.request('screen').then(function(w){if(!pl_e){w.release();return;}pl_lock=w;w.addEventListener('release',function(){pl_lock=null;});}).catch(function(){});}catch(e){}}
+
+// ── sonido ──
+function plAudio(){try{if(!pl_ac){var A=window.AudioContext||window.webkitAudioContext;pl_ac=new A();try{navigator.audioSession.type='transient';}catch(e){}}
+  if(pl_ac.state!=='running')pl_ac.resume().then(plSonar).catch(function(){});}catch(e){}}
+function plBip(cu,hz,du){var o=pl_ac.createOscillator(),g=pl_ac.createGain();o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(0.0001,cu);g.gain.exponentialRampToValueAtTime(0.9,cu+0.015);g.gain.setValueAtTime(0.9,cu+du*0.6);g.gain.exponentialRampToValueAtTime(0.0001,cu+du);o.connect(g);g.connect(pl_ac.destination);o.start(cu);o.stop(cu+du+0.03);pl_osc.push(o);}
+function plCallar(){pl_osc.forEach(function(o){try{o.stop();}catch(e){}});pl_osc=[];}
+// Programa los pitidos en el reloj del audio: así salen a tiempo aunque la pantalla esté ocupada.
+function plSonar(){plCallar();if(!pl_ac||pl_ac.state!=='running'||!pl_e||!pl_e.t||pl_e.t.queda!=null||plL().mudo)return;
+  var q=plQueda(),n=pl_ac.currentTime;[3,2,1].forEach(function(i){if(q>i-0.05)plBip(n+Math.max(0,q-i),660,0.16);});if(q>0)plBip(n+q,990,0.7);}
+function plMudo(){var l=plL();l.mudo=l.mudo?0:1;plGuardar(l);if(l.mudo)plCallar();else{plAudio();if(pl_ac&&pl_ac.state==='running'){plSonar();plBip(pl_ac.currentTime,990,0.3);}}plPinta();}
+
+// ── reloj ──
+function plQueda(){var t=pl_e.t;return t.queda!=null?t.queda:(t.fin-Date.now())/1000;}
+function plReloj(k,s,desde){pl_e.t={k:k,dur:s,fin:(desde||Date.now())+s*1000,queda:null};if(Math.abs((desde||Date.now())-Date.now())<900){plAudio();}plSonar();}
+function plPausa(si){var t=pl_e.t;if(!t)return;if(t.queda==null){t.queda=Math.max(0,plQueda());plCallar();}else if(!si){t.fin=Date.now()+t.queda*1000;t.queda=null;plAudio();plSonar();}plAnotar();plPinta();}
+function plSumar(){var t=pl_e.t;if(!t)return;t.dur+=15;if(t.queda!=null)t.queda+=15;else t.fin+=15000;plSonar();plAnotar();plPinta();}
+function plTic(){if(!pl_e||!pl_e.t||pl_e.t.queda!=null)return;var n=0,v=false;
+  while(pl_e&&pl_e.t&&pl_e.t.queda==null&&plQueda()<=0&&n++<60){v=true;var t=pl_e.t;if(Date.now()-t.fin<1500)try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}plVence(t);}
+  if(v){plAnotar();plPinta();}else plNumero();}
+function plNumero(){var t=pl_e&&pl_e.t;if(!t)return;var q=plQueda();document.querySelectorAll('#pl-ent .pl-num').forEach(function(e){var x=plSeg(q);if(e.textContent!==x)e.textContent=x;});var r=document.getElementById('pl-aro');if(r)r.style.strokeDashoffset=289*(1-Math.min(1,q/t.dur));}
+function plVence(t){var b=plB();pl_osc=[];pl_e.t=null; // el pitido final ya está sonando: que termine
+  if(t.k==='mov')plBloque(0);
+  else if(t.k==='serie'||t.k==='bloque'){pl_e.fase='hacer';if(t.k==='serie'&&b.m==='min')plReloj('min',b.seg,t.fin);}
+  else if(t.k==='min'){pl_e.ej++;if(pl_e.ej<b.e.length)plReloj('min',b.seg,t.fin);else plFinSerie(t.fin);}
+  else if(t.k==='amrap')plFinBloque(t.fin);}
+function plBloque(i){pl_e.b=i;pl_e.serie=1;pl_e.hechos=[];pl_e.ej=0;pl_e.fase='hacer';pl_e.t=null;}
+function plFinSerie(desde){var b=plB(),q=plP().desc;if(pl_e.serie<plSeries(b)){pl_e.serie++;pl_e.hechos=[];pl_e.ej=0;pl_e.fase='descanso';plReloj('serie',q.serie,desde);}else plFinBloque(desde);}
+function plFinBloque(desde){var ds=plP().dias[pl_e.d].bl;if(pl_e.b<ds.length-1){plBloque(pl_e.b+1);pl_e.fase='descanso';plReloj('bloque',plP().desc.bloque,desde);}else plTerminar();}
+function plTerminar(){pl_e.t=null;pl_e.fase='fin';plCallar();var l=plL(),m=Math.round((Date.now()-pl_e.ini)/60000);
+  l.ses[pl_e.id]={f:plHoy()};if(m>=5&&m<240)l.ses[pl_e.id].min=m;if(pl_e.vueltas)l.ses[pl_e.id].v=pl_e.vueltas;plGuardar(l);localStorage.removeItem('hub_plan_curso');}
+// acciones
+function plA(a,i){if(!pl_e)return;plAudio();var b=plB();
+  if(a==='mov')plReloj('mov',plP().mov.min*60);
+  else if(a==='movfin'){plCallar();plBloque(0);}
+  else if(a==='vid')pl_e.mv=i;
+  else if(a==='ej'){var k=pl_e.hechos.indexOf(i);if(pl_e.t)plCallar();pl_e.t=null;if(k>=0)pl_e.hechos.splice(k,1);else{pl_e.hechos.push(i);if(pl_e.hechos.length>=b.e.length)plFinSerie();else plReloj('ej',plP().desc.ej);}}
+  else if(a==='seg')plReloj('seg',b.e[i].seg);
+  else if(a==='serie')plFinSerie();
+  else if(a==='min')plReloj('min',b.seg);
+  else if(a==='amrap')plReloj('amrap',plVal(b.min,pl_e.s)*60);
+  else if(a==='vuelta')pl_e.vueltas=Math.max(0,pl_e.vueltas+i);
+  else if(a==='seguir'){var t=pl_e.t;plCallar();if(t){t.fin=Date.now();plVence(t);}}
+  else if(a==='ir'){plCallar();var n=plP().dias[pl_e.d].bl.length;if(pl_e.b+i>=n)plTerminar();else{plBloque(Math.max(-1,pl_e.b+i));}}
+  else if(a==='gr')pl_e.gr=!pl_e.gr;
+  plAnotar();plPinta();}
+function plPinta(){
+  if(!pl_e)return;var p=plP(),l=plL(),d=p.dias[pl_e.d],b=plB(),t=pl_e.t,G=function(i){return document.getElementById(i);},f=pl_e.fase,pau=t&&t.queda!=null;
+  var btn=function(tx,a,g,i){return '<button class="pl-btn'+(g?' g':'')+'" onclick="'+(a==='pausa'?'plPausa()':a==='sumar'?'plSumar()':a==='salir'?'plSalir()':"plA('"+a+"'"+(i!=null?','+i:'')+')')+'">'+tx+'</button>';};
+  var tit=f==='fin'?'':b?'Circuito '+(pl_e.b+1)+' de '+d.bl.length:'Movilidad';
+  G('pl-e-top').innerHTML='<div class="pl-e-t"><button class="pl-x" aria-label="Salir" onclick="plSalir()">'+plIc('x',22)+'</button><span>'+tit+'</span><button class="pl-x" aria-label="'+(l.mudo?'Activar sonido':'Silenciar')+'" aria-pressed="'+!l.mudo+'" onclick="plMudo()">'+plIc(l.mudo?'mudo':'son',22)+'</button></div><div class="pl-prog">'+[-1].concat(d.bl.map(function(x,i){return i;})).map(function(i){return '<i class="'+(f==='fin'||i<pl_e.b?'h':i===pl_e.b?'a':'')+'"></i>';}).join('')+'</div>';
+  G('pl-e-c').className='pl-e-c '+f+(pl_e.gr&&f==='hacer'?' gr':'')+(b?'':' mov');
+  var vid=f==='fin'?'':b?b.v:p.mov.v[pl_e.mv||0];
+  if(vid!==pl_vact){pl_vact=vid;G('pl-vid').innerHTML=vid?plVideo(vid):'';}
+  var lat='',des='',lis='',pie='',gran='<button class="pl-link iz" onclick="plA(\'gr\')">'+(pl_e.gr?'Achicar video':'Agrandar video')+'</button>',num=function(tx){return '<div><small>'+tx+(pau?' · en pausa':'')+'</small><div class="pl-n pl-num" role="timer">'+plSeg(plQueda())+'</div></div>';};
+  if(f==='fin'){var h=l.ses[pl_e.id]||{},ca=p.semanas[pl_e.s].cam[pl_e.d];
+    des='<div class="pl-fin">'+plAnillo(plAvance().pc)+'<h2 class="g">Entrenamiento listo</h2><p>Ya hiciste '+plAvance().h+' de '+plAvance().n+' clases.<br>'+calEsc(d.n)+(h.min?', '+h.min+' minutos':'')+(h.v?' y '+h.v+(h.v===1?' vuelta':' vueltas'):'')+'.'+(ca?'<br>Te queda la caminata de '+ca+' minutos, cuando quieras.':'')+(plSigue()?'<br>Sigue '+calEsc(p.dias[plSigue().d].n)+'.':'<br>¡Completaste el plan!')+'</p></div>';pie=btn('Volver a Salud','salir');}
+  else if(!b){lat=(t?num('Quedan'):'<div><small>Movilidad</small><div class="pl-n">'+p.mov.min+'<span> min</span></div></div>')+'<p>Rotá entre los ejercicios hasta que termine el tiempo.</p>'+gran;
+    if(p.mov.v.length>1)lis='<div class="pl-seg">'+p.mov.v.map(function(v,i){return '<button class="'+(i===(pl_e.mv||0)?'on':'')+'" onclick="plA(\'vid\','+i+')">Video '+(i+1)+'</button>';}).join('')+'</div>';
+    pie=t?btn(pau?'Seguir':'Pausar','pausa',1)+btn('Ya terminé','movfin'):btn('Saltear','movfin',1)+btn('Empezar','mov');}
+  else{
+    var ns=plSeries(b),am=b.m==='amrap',mi=b.m==='min';
+    if(f==='descanso'){var q=plQueda();
+      des='<div class="pl-des"><small>'+(pau?'En pausa':t.k==='serie'?'Descansá':'Descansá antes del próximo circuito')+'</small><div class="pl-aro"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle id="pl-aro" class="v" cx="50" cy="50" r="46" stroke-dasharray="289" style="stroke-dashoffset:'+289*(1-Math.min(1,q/t.dur))+'"/></svg><div class="pl-n pl-num" role="timer">'+plSeg(q)+'</div></div><button class="pl-link" onclick="plPausa()">'+(pau?'Seguir contando':'Pausar')+'</button></div>';
+      lis='<div class="pl-lt"><span>Después: '+(t.k==='serie'?(mi?'vuelta ':'serie ')+pl_e.serie+' de '+ns:'circuito '+(pl_e.b+1))+'</span></div>';pie=btn('+15 s','sumar',1)+btn('Seguir','seguir');}
+    else{
+      if(am)lat=(t?num('Quedan'):'<div><small>Tiempo</small><div class="pl-n">'+plVal(b.min,pl_e.s)+'<span> min</span></div></div>')+'<div><small>Vueltas</small><div class="pl-n">'+pl_e.vueltas+'</div>'+(pl_e.vueltas?'<button class="pl-link iz" onclick="plA(\'vuelta\',-1)">Restar una</button>':'')+'</div>';
+      else lat='<div><small>'+(mi?'Vuelta':'Serie')+'</small><div class="pl-n">'+pl_e.serie+'<span> de '+ns+'</span></div></div>'+(t?num(t.k==='ej'?'Próximo ejercicio en':t.k==='seg'?'Sostené':'Quedan'):mi?'<p>El reloj pasa solo al ejercicio que sigue.</p>':'<p>Tocá cada ejercicio cuando lo terminás.</p>');
+      lat+=gran;
+      pie=am?(t?btn(pau?'Seguir':'Pausar','pausa',1)+btn('Sumar vuelta','vuelta',0,1):btn('Empezar','amrap')):mi?(t?btn(pau?'Seguir':'Pausar','pausa'):btn('Empezar','min')):btn('Terminé la serie','serie');}
+    if(b.nota)lis+='<p class="pl-nota">'+calEsc(b.nota)+'</p>';
+    var sig=mi?pl_e.ej:b.e.findIndex(function(x,i){return pl_e.hechos.indexOf(i)<0;});
+    lis+='<div class="pl-card">'+b.e.map(function(e,i){var he=mi?(t&&i<pl_e.ej):pl_e.hechos.indexOf(i)>=0,ac=f==='hacer'&&!am&&i===sig&&(!mi||t),toca=f==='hacer'&&!am&&!mi;
+      var cu='<small>'+(he?plIc('chk',14):(pl_e.b+1)+String.fromCharCode(65+i))+'</small><b>'+calEsc(plEjN(e,l))+'</b><em>'+plRep(e,pl_e.s,b)+'</em>',k='pl-ej'+(he?' he':'')+(ac?' ac':'');
+      return toca?'<div class="pl-ej-f"><button class="'+k+'" aria-pressed="'+he+'" onclick="plA(\'ej\','+i+')">'+cu+'</button>'+(e.seg&&!he?'<button class="pl-btn g ch" onclick="plA(\'seg\','+i+')">Iniciar '+e.seg+' s</button>':'')+'</div>':'<div class="'+k+'">'+cu+'</div>';}).join('')+'</div>';
+    if(f==='hacer')lis+='<div class="pl-nav"><button class="pl-link" onclick="plA(\'ir\',-1)">'+(pl_e.b?'Circuito anterior':'Movilidad')+'</button><button class="pl-link" onclick="plA(\'ir\',1)">'+(pl_e.b<d.bl.length-1?'Circuito siguiente':'Terminar')+'</button></div>';
+  }
+  G('pl-e-lat').innerHTML=lat;G('pl-e-des').innerHTML=des;G('pl-e-lis').innerHTML=lis;G('pl-e-pie').innerHTML=pie;}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible'||!pl_e)return;plDespierta();plTic();if(pl_ac&&pl_ac.state!=='running')plAudio();else plSonar();});

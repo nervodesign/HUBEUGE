@@ -77,8 +77,6 @@ body.theme-dark .tr-prio.on{background:#4c3427;border-color:#d4ae3e;color:#e3d1a
 body.theme-dark .rp-dots i{background:#51382c}
 body.theme-dark .rp-dots i.ok{background:#7bb37a}
 body.theme-dark .rp-dots i.fut{border:1px dashed #74594c}
-body.theme-dark #grp-tabs button{background:#3f312a}
-body.theme-dark #grp-tabs button.on{color:#ffffff}
 @media(max-width:768px){body.theme-dark #nv-tabbar{background:rgba(63,49,42,.96)}body.theme-dark #nv-tabbar button{color:#b2aba5}}
 body.theme-dark .ob-tip{background:#452f23;color:#dbbca3}
 body.theme-dark .ob-tip.big{border:1px solid #754f3c}
@@ -302,21 +300,6 @@ body.theme-dark #sidebar nav a.active svg{stroke:#EFAFBF}
 .log-x{border:none;background:none;color:#B9A79A;cursor:pointer;font-size:14px;opacity:.6}.log-x:hover{opacity:1;color:#B0675C}
 body.theme-dark .cie-ok{color:#A9CFA0}
 
-/* sub-pestañas como carpetitas (Bienestar / Personal) — versión suave */
-#grp-tabs{gap:10px!important;padding:24px 16px 4px!important;align-items:flex-end}
-#grp-tabs button{position:relative;border:none!important;border-radius:3px 12px 12px 12px!important;min-width:104px;height:46px;padding:14px 14px 9px!important;
-  font:500 10.5px 'DM Sans',sans-serif!important;letter-spacing:.18em;text-transform:uppercase;color:#6B5242!important;display:flex;align-items:flex-end;justify-content:flex-start;
-  box-shadow:0 2px 6px rgba(107,82,66,.07);transition:transform .25s,box-shadow .25s;background-color:#F4EEE6!important}
-#grp-tabs button::before{content:'';position:absolute;left:0;top:-9px;width:46%;height:11px;border-radius:7px 10px 0 0;background:inherit;clip-path:polygon(0 0,80% 0,100% 100%,0 100%)}
-#grp-tabs button:hover{transform:translateY(-2px)}
-#grp-tabs button.on{transform:translateY(-5px);box-shadow:0 8px 14px rgba(107,82,66,.12);color:#4A3326!important}
-#grp-tabs button:nth-child(5n+1){background-color:#F7F2EB!important;background-image:linear-gradient(90deg,rgba(201,180,152,.30) 50%,transparent 50%),linear-gradient(rgba(201,180,152,.30) 50%,transparent 50%)!important;background-size:14px 14px!important}
-#grp-tabs button:nth-child(5n+2){background:#F3E1DD!important}
-#grp-tabs button:nth-child(5n+3){background-color:#E7DDD3!important;background-image:radial-gradient(#FBF7F2 1.3px,transparent 1.5px)!important;background-size:12px 12px!important}
-#grp-tabs button:nth-child(5n+4){background:#DFE8F0!important}
-#grp-tabs button:nth-child(5n+5){background:#EDE5D8!important}
-body.theme-dark #grp-tabs button{box-shadow:0 3px 10px rgba(0,0,0,.3)}
-@media(max-width:768px){#grp-tabs{padding:22px 10px 4px!important;gap:8px!important}#grp-tabs button{min-width:92px;height:42px}}
 /* emojis más suaves en general (tracker, hábitos, ideas) */
 .insight-icon,.hero-emo{display:none!important}
 .trk-e,.he-ideas .trk-sug button,.trk-sug button,.cie-moods button,.lg-b b,.kpi b,.he-emo{filter:grayscale(.85) sepia(.25) opacity(.85)}

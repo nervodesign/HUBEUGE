@@ -155,7 +155,7 @@ function hubReleer(){
 let sbTraerTimer=null,hubUltimoToque=0;
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{hubUltimoToque=Date.now();},true));
 function hubOcupado(){
-  if(document.querySelector('.nv-modal.on,.cs-ov.on,.modal-overlay.on,.pdf-overlay.on'))return true;
+  if(document.querySelector('.nv-modal.on,.pl-capa.on,.cs-ov.on,.modal-overlay.on,.pdf-overlay.on'))return true;
   const a=document.activeElement;
   if(!a||!(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||/^(checkbox|radio|button)$/.test(a.type))return false;
   return !!(a.value||a.textContent)||Date.now()-hubUltimoToque<20000;

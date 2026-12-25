@@ -318,6 +318,7 @@ function goFin(v,m){
 
 function renderAll(){
   if(aSection==='dashboard')aSection='midia'; // la vieja pantalla Hoy abre la actual
+  if(aSection==='gym')aSection='objetivo'; // el Gym viejo ahora es el plan de Salud (sus datos hub_gym_* se conservan)
   // Aplicar clase de tema al body (preservando theme-dark si está activo)
   const isDark=document.body.classList.contains('theme-dark');
   document.body.className='s-'+aSection+(isDark?' theme-dark':'');
@@ -5171,7 +5172,7 @@ function trkIdeasHTML(){
 }
 var TRK_COMIDAS=['Desayuno','Almuerzo','Cena'];
 function trkLog(iso){return(typeof HAB_LOG!=='undefined'&&HAB_LOG[iso])||{};}
-function trkGym(iso){var l=trkLog(iso);return !!(l.trk_gym||(typeof GYM_LOG!=='undefined'&&GYM_LOG[iso]));}
+function trkGym(iso){var l=trkLog(iso);return !!(l.trk_gym||(typeof GYM_LOG!=='undefined'&&GYM_LOG[iso])||(typeof plHecho==='function'&&plHecho(iso)));}
 function trkComidas(iso){var a=trkLog(iso).trk_com;return Array.isArray(a)?a:[false,false,false];}
 function trkItems(){
   var base=[{id:'trk_com',e:'🥗',n:'3 comidas bien'},{id:'trk_gym',e:'🏋️',n:'Gym'},{id:'trk_pasos',e:'👟',n:'Pasos ('+fmtN(objCfg().pasos)+')'}].filter(function(x){return!trkOculto(x.id);});
@@ -5190,6 +5191,7 @@ function trkToggle(id,iso){
   if(id==='trk_pasos'){pasosManual(iso);return;}
   if(!HAB_LOG[iso])HAB_LOG[iso]={};
   if(id==='trk_gym'){
+    if(typeof plHecho==='function'&&plHecho(iso)&&!HAB_LOG[iso].trk_gym){showToast('Ese día ya hiciste un entrenamiento de tu plan');return;}
     if(typeof GYM_LOG!=='undefined'&&GYM_LOG[iso]&&!HAB_LOG[iso].trk_gym){showToast('Ese día ya tiene un entrenamiento registrado en Gym 💪');return;}
     HAB_LOG[iso].trk_gym=!HAB_LOG[iso].trk_gym;
   }else if(id==='trk_com'){
@@ -5528,14 +5530,14 @@ function masAbrir(){document.getElementById('mas-modal').classList.add('on');}
 function masIr(s){document.getElementById('mas-modal').classList.remove('on');goSection(s);}
 
 // sub-pestañas de Bienestar / Personal
-var MENU_GRUPOS={bienestar:[['objetivo','🎯 Objetivo'],['habits','✅ Hábitos'],['gym','🏋️ Gym'],['nutricion','🩺 Salud']],personal:[['metas','🎯 Metas'],['gratitud','✍️ Escritura']]};
+var MENU_GRUPOS={bienestar:[['objetivo','Salud'],['habits','Hábitos'],['nutricion','Turnos']],personal:[['metas','Metas'],['gratitud','Escritura']]};
 function grpDe(s){for(var g in MENU_GRUPOS){if(MENU_GRUPOS[g].some(function(x){return x[0]===s;}))return g;}return null;}
 function grpActualizar(){
   var g=grpDe(aSection);var el=document.getElementById('grp-tabs');
-  if(!g){if(el)el.remove();return;}
+  document.querySelectorAll('#main-nav a[data-grp]').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-grp')===g);});
+  if(!g||aSection==='objetivo'){if(el)el.remove();return;} // Salud tiene sus propias pestañas
   if(!el){el=document.createElement('div');el.id='grp-tabs';var ca=document.getElementById('content-area');if(ca)ca.prepend(el);}
   el.innerHTML=MENU_GRUPOS[g].map(function(x){return '<button class="'+(x[0]===aSection?'on':'')+'" onclick="goSection(\''+x[0]+'\')">'+x[1]+'</button>';}).join('');
-  document.querySelectorAll('#main-nav a[data-grp]').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-grp')===g);});
 }
 
 // ═══════════════════════════════════════
@@ -5686,8 +5688,10 @@ var OBJ_BASES=[
   ['😴','Dormir 7–8 horas','El mal descanso aumenta el hambre y las ganas de dulce.'],
   ['📈','Constancia, no perfección','Lo que cuenta es la tendencia de semanas, no un día puntual.']
 ];
-function rObjetivo(){
-  var el=document.getElementById('obj-root');if(!el)return;
+// La sección Salud se arma en js/plan.js; esto dibuja su pestaña Progreso.
+function rObjetivo(){plSalud();}
+function rObjProgreso(){
+  var el=document.getElementById('obj-prog');if(!el)return;
   if(window.__prevSec!=='objetivo'){el.classList.add('obj-anim');setTimeout(function(){el.classList.remove('obj-anim');},1600);}
   pasosSync();
   var c=objCfg(),h=calISO(new Date()),p=pasosDe(h);

@@ -286,9 +286,6 @@ body.s-calendario .nv-fab{display:block}
 .rp-dia div{display:flex;flex-wrap:wrap;gap:6px}
 .rp-it{background:var(--nv-soft);border-radius:8px;padding:2px 8px;color:var(--nv-ink)}
 /* ═══ MENÚ AGRUPADO (sub-pestañas) ═══ */
-#grp-tabs{display:flex;gap:6px;padding:14px 16px 0;max-width:100%;overflow-x:auto;scrollbar-width:none}
-#grp-tabs button{border:1px solid var(--nv-line);background:#fff;border-radius:999px;padding:8px 16px;font:500 13px 'DM Sans',sans-serif;color:var(--nv-ink);cursor:pointer;white-space:nowrap}
-#grp-tabs button.on{background:var(--nv-ink);border-color:var(--nv-ink);color:#fff}
 /* ═══ MENÚ ABAJO (celu) ═══ */
 #nv-tabbar{display:none}
 .mas-item{display:flex;align-items:center;gap:14px;padding:14px 6px;border-bottom:1px solid var(--nv-line);font:500 15px 'DM Sans',sans-serif;color:var(--nv-ink);cursor:pointer;background:none;border-left:none;border-right:none;border-top:none;width:100%;text-align:left}
