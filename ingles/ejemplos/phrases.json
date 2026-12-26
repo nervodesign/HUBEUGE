@@ -1,0 +1,19 @@
+{
+ "schema": "hubeuge-english",
+ "version": "1.0",
+ "kind": "phrases",
+ "sample": true,
+ "items": [
+  {
+   "id": "start-meeting",
+   "title": "Empezar una reunión",
+   "items": [
+    [
+     "Let's start.",
+     "Shall we get started?",
+     "¿Empezamos?"
+    ]
+   ]
+  }
+ ]
+}

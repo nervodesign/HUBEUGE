@@ -1,0 +1,32 @@
+{
+ "schema": "hubeuge-english",
+ "version": "1.0",
+ "kind": "verbs",
+ "sample": true,
+ "items": [
+  {
+   "id": "go",
+   "en": "go",
+   "past": "went",
+   "pp": "gone",
+   "es": "ir",
+   "ipa": [
+    "/ɡoʊ/",
+    "/went/",
+    "/ɡɔːn/"
+   ],
+   "group": "Los tres distintos",
+   "rank": 1,
+   "examples": [
+    [
+     "I went home.",
+     "Fui a casa."
+    ],
+    [
+     "She has gone home.",
+     "Se fue a su casa."
+    ]
+   ]
+  }
+ ]
+}

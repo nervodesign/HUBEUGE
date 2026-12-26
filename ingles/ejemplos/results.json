@@ -1,0 +1,24 @@
+{
+ "schema": "hubeuge-english",
+ "version": "1.0",
+ "kind": "results",
+ "sample": true,
+ "items": [
+  {
+   "id": "speaking-sample",
+   "title": "Charla de prueba",
+   "date": "2027-01-04",
+   "skills": {
+    "speaking": {
+     "score": 6,
+     "max": 10
+    },
+    "writing": {
+     "score": 7,
+     "max": 10
+    }
+   },
+   "feedback": "Comentario del profesor."
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "schema": "hubeuge-english",
+ "version": "1.0",
+ "kind": "mistakes",
+ "sample": true,
+ "items": [
+  {
+   "id": "err-agree",
+   "wrong": "I am agree.",
+   "right": "I agree.",
+   "explanation": "_Agree_ ya es un verbo.",
+   "topic": "sentence-structure",
+   "lesson": "w01d1",
+   "count": 2,
+   "examples": [
+    [
+     "We agree.",
+     "Estamos de acuerdo."
+    ]
+   ]
+  }
+ ]
+}

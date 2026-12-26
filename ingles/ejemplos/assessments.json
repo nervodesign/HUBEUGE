@@ -1,0 +1,106 @@
+{
+ "schema": "hubeuge-english",
+ "version": "1.0",
+ "kind": "assessments",
+ "sample": true,
+ "items": [
+  {
+   "id": "week-1",
+   "kind": "weekly",
+   "week": 1,
+   "title": "Evaluación de prueba",
+   "description": "Dos minutos",
+   "intro": "Para probar el motor de evaluaciones.",
+   "minutes": 2,
+   "parts": [
+    {
+     "skill": "grammar",
+     "exercises": [
+      {
+       "id": "week-1-g1",
+       "type": "error_correction",
+       "question": "Is my house.",
+       "answer": [
+        "It is my house."
+       ],
+       "why": "Falta el sujeto.",
+       "topic": "sentence-structure"
+      }
+     ]
+    },
+    {
+     "skill": "reading",
+     "passage": {
+      "title": "A note",
+      "text": "The meeting is at ten."
+     },
+     "exercises": [
+      {
+       "id": "week-1-r1",
+       "type": "multiple_choice",
+       "question": "What time is the meeting?",
+       "options": [
+        "9:00",
+        "10:00"
+       ],
+       "answer": 1,
+       "why": "_At ten._"
+      }
+     ]
+    },
+    {
+     "skill": "listening",
+     "audio": {
+      "lines": [
+       [
+        "Ana",
+        "The box is red.",
+        "La caja es roja."
+       ]
+      ]
+     },
+     "exercises": [
+      {
+       "id": "week-1-l1",
+       "type": "dictation",
+       "answer": [
+        "The box is red."
+       ],
+       "why": "Se escucha completo."
+      }
+     ]
+    },
+    {
+     "skill": "writing",
+     "exercises": [
+      {
+       "id": "week-1-w1",
+       "type": "writing",
+       "question": "Write one sentence about your home.",
+       "model": "My home is small.",
+       "model_es": "Mi casa es chica.",
+       "check": [
+        "¿Tiene verbo?"
+       ],
+       "words_target": 6
+      }
+     ]
+    },
+    {
+     "skill": "speaking",
+     "exercises": [
+      {
+       "id": "week-1-s1",
+       "type": "speaking",
+       "question": "Say your name and your city.",
+       "model": "I'm Ana, and I live in Rosario.",
+       "check": [
+        "¿Usaste _I_?"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

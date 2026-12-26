@@ -1,0 +1,44 @@
+{
+ "schema": "hubeuge-english",
+ "version": "1.0",
+ "kind": "vocabulary",
+ "sample": true,
+ "items": [
+  {
+   "id": "lamp",
+   "en": "lamp",
+   "es": "lámpara",
+   "type": "sustantivo",
+   "ipa": "/læmp/",
+   "level": "A1",
+   "categories": [
+    "lighting",
+    "furniture"
+   ],
+   "example": "The lamp is on the table.",
+   "example_es": "La lámpara está en la mesa.",
+   "collocations": [
+    "table lamp",
+    "turn on the lamp"
+   ],
+   "note": "Nota opcional."
+  },
+  {
+   "id": "deadline",
+   "en": "deadline",
+   "es": "fecha límite",
+   "type": "sustantivo",
+   "ipa": "/ˈdedlaɪn/",
+   "level": "B1",
+   "categories": [
+    "projects",
+    "tasks"
+   ],
+   "example": "The deadline is on Friday.",
+   "example_es": "La fecha límite es el viernes.",
+   "collocations": [
+    "meet a deadline"
+   ]
+  }
+ ]
+}

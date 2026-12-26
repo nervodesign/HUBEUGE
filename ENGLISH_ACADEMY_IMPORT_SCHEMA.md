@@ -1,0 +1,1078 @@
+# English Academy: formato de importación 1.0
+
+Este documento explica cómo armar el contenido de un curso de inglés para importarlo en la app.
+Está pensado para pegarlo entero en ChatGPT. El esquema formal está en `ingles/esquema.json` y hay un archivo de ejemplo por tipo en `ingles/ejemplos/`.
+
+## Instrucciones para ChatGPT
+
+1. Entregá **solo JSON válido**: comillas dobles rectas, sin comentarios, sin comas al final y sin texto antes o después. Si es largo, dalo como archivo `.json` para descargar.
+2. Cada archivo lleva este sobre:
+
+```json
+{"schema": "hubeuge-english", "version": "1.0", "kind": "lesson", "items": []}
+```
+
+3. Para mandar varios tipos juntos usá `"kind": "bundle"` y en `items` un objeto con una lista por tipo. **Lo más cómodo es un bundle por semana**: sus 5 clases, sus temas, su vocabulario y su evaluación.
+
+```json
+{"schema": "hubeuge-english", "version": "1.0", "kind": "bundle", "items": {"lesson": [], "grammar": [], "vocabulary": [], "assessments": []}}
+```
+
+   En un bundle poné solo los tipos que traigan algo: una lista vacía se marca como error.
+4. Las explicaciones van en español; los ejemplos y ejercicios, en inglés. Nada de textos provisorios ni campos vacíos: si un campo opcional no aplica, no lo pongas.
+5. **Los `id` no se cambian nunca.** Son la llave del avance: si volvés a mandar algo con el mismo `id`, lo reemplaza entero y el progreso se conserva. Si cambiás el `id`, se cuenta como algo nuevo.
+   - Solo letras sin acento, números, `-`, `_`, `.` y `:`, de 2 a 80 caracteres.
+   - Los ejercicios tienen `id` único en todo el curso, no solo en la clase. Ejemplo: `w03d2-e4`.
+6. No incluyas datos personales, nombres de clientes ni información confidencial.
+
+## Tipos (`kind`)
+
+| `kind` | Qué es | Si se repite el `id` |
+|---|---|---|
+| `lesson` | Clases completas | Reemplaza |
+| `grammar` | Temas de la biblioteca de gramática | Reemplaza |
+| `vocabulary` | Palabras | Reemplaza y junta las categorías. La misma palabra con otro `id` no se duplica |
+| `exercises` | Ejercicios sueltos, que se suman a su tema | Reemplaza |
+| `verbs` | Verbos irregulares | Reemplaza |
+| `phrases` | Frases de trabajo por situación | Reemplaza |
+| `practice` | Prácticas de speaking y listening | Reemplaza |
+| `assessments` | Diagnóstico y evaluaciones | Reemplaza. Los resultados anteriores quedan |
+| `notes` | Notas de clase | Reemplaza |
+| `mistakes` | Errores reales de la alumna | Actualiza la explicación y conserva el seguimiento |
+| `results` | Notas puestas por el profesor | Reemplaza |
+| `program` | Título, temas y clases de cada semana | Reemplaza esa semana |
+| `categories` | Categorías nuevas de vocabulario | Reemplaza |
+| `bundle` | Varios tipos juntos | Según cada uno |
+
+## Semanas y clases
+
+Las clases van de lunes a viernes: lunes, miércoles y viernes de 40 minutos; martes y jueves de 20.
+El `id` de la clase la ubica sola en el calendario: `w` + semana con dos cifras + `d` + día (1 a 5). Una clase con otro `id` aparece aparte, en “Clases importadas”.
+
+| Semana | Tema | `id` de las clases |
+|---|---|---|
+| 1 | Sentence Structure | `w01d1` a `w01d5` |
+| 2 | Present Tenses | `w02d1` a `w02d5` |
+| 3 | Past Tenses | `w03d1` a `w03d5` |
+| 4 | Present Perfect | `w04d1` a `w04d5` |
+| 5 | Future Tenses | `w05d1` a `w05d5` |
+| 6 | Questions & Modal Verbs | `w06d1` a `w06d5` |
+| 7 | Prepositions & Pronouns | `w07d1` a `w07d5` |
+| 8 | Conditionals | `w08d1` a `w08d5` |
+| 9 | Connecting Ideas | `w09d1` a `w09d5` |
+| 10 | Business English | `w10d1` a `w10d5` |
+| 11 | Real-life Communication | `w11d1` a `w11d5` |
+| 12 | Consolidation | `w12d1` a `w12d5` |
+
+Para cambiar los nombres o sumar semanas, usá `program`.
+
+## Texto y bloques
+
+En los textos en español sirven `**negrita**`, `_inglés en itálica_` y `\n` para saltar de línea. No uses HTML.
+
+`explain[].blocks`, `notes.content` y casi todos los campos de `grammar` aceptan un texto o una lista de estos bloques:
+
+| Bloque | Para qué |
+|---|---|
+| `"Un texto"` | Párrafo |
+| `{"h": "Subtítulo"}` | Subtítulo |
+| `{"list": ["a", "b"]}` | Lista |
+| `{"formula": "Sujeto + verbo"}` | Fórmula destacada |
+| `{"table": {"head": ["A", "B"], "rows": [["1", "2"]]}}` | Tabla: cada fila con las mismas columnas que `head` |
+| `{"parts": [[[["s","I"],["v","work"]], "Trabajo."]]}` | Oración con colores. Claves: `s` sujeto, `x` auxiliar, `v` verbo, `c` complemento, `n` negación, `q` palabra de pregunta |
+| `{"vs": [["mal", "bien", "por qué"]]}` | Incorrecto y correcto |
+| `{"examples": [["English", "Español"]]}` | Ejemplos con audio |
+| `{"timeline": {"points": [[20, "yesterday"]], "spans": [[30, 70, "now"]], "caption": "…", "alt": "…"}}` | Línea de tiempo: 0 es pasado, 50 es ahora y 100 es futuro. `alt` la describe para quien no la ve |
+| `{"tip": "…"}` | Recuadro “Por qué” |
+
+Dentro de `grammar`, una lista de solo textos se muestra como puntos.
+
+## Ejercicios
+
+El mismo formato sirve en clases, temas, evaluaciones y ejercicios sueltos.
+
+| `type` | Campos propios |
+|---|---|
+| `multiple_choice`, `choose_tense` | `question`, `options` (2 o más), `answer`: posición de la correcta, **desde 0** |
+| `true_false` | `question`, `answer`: `true` o `false` |
+| `fill_blank`, `verb_conjugation` | `question` con `____`, `answer`: lista de lo que va en el espacio |
+| `error_correction` | `question`: la oración con error, `answer`: lista de oraciones correctas |
+| `translation` | `question` en español, `answer`: lista de traducciones válidas |
+| `sentence_order` | `words`: partes desordenadas, `answer`: lista de oraciones válidas. Tienen que usar exactamente esas partes |
+| `match_pairs` | `pairs`: `[["house", "casa"]]`, 2 o más |
+| `dictation` | `answer`: lista con lo que se dicta. `say` si el audio es distinto |
+| `writing`, `speaking` | `question`, `model` (respuesta modelo), `model_es`, `check` (lista para autoevaluarse), `useful`, `words_target` |
+
+Comprensión lectora y auditiva: van en `reading` o `listening` de la clase, o en `passage` / `audio` de una evaluación, con cualquiera de los tipos de arriba.
+
+Campos para todos:
+
+- `why` (**obligatorio**, salvo en `writing` y `speaking`): por qué la respuesta es correcta.
+- `rule`: la regla. `example`: `["English", "Español"]`, un ejemplo más.
+- `wrong`: por qué está mal cada error probable. En opciones, la clave es la posición (`{"0": "…"}`); en verdadero o falso, lo que se eligió (`{"true": "…"}`); en respuestas escritas, el texto equivocado.
+- `topic`: `id` del tema de gramática. Con eso se arman la precisión por tema y Mis errores: ponelo siempre.
+- `skill`: `grammar`, `vocabulary`, `reading`, `listening`, `writing` o `speaking`. Si falta, se deduce.
+- `context` y `hint`: se ven antes de responder, así que no pongas ahí la solución.
+
+La corrección no distingue mayúsculas, puntuación ni contracciones (`it's` vale igual que `it is`). En `answer` poné **todas las variantes válidas**; la primera es la que se muestra.
+
+## Un ejemplo de cada tipo
+
+Cada ejemplo es un elemento de `items`. Son ejemplos de formato, no contenido del curso.
+
+### `lesson`
+
+Obligatorios: `id`, `title`, `goal`, `minutes`, `explain` y `exercises`. Una clase completa lleva además `review`, `examples`, `vocabulary` (ids de palabras), `reading`, `listening`, `speaking`, `writing`, `summary`, `quiz` y `homework`. Cada parte que está suma un paso.
+El ejemplo usa todos los tipos de bloque y de ejercicio.
+
+```json
+{
+ "id": "w01d1",
+ "title": "Clase de prueba",
+ "minutes": 5,
+ "goal": "Probar cómo funciona una clase. Se reemplaza por la definitiva.",
+ "goals": [
+  "Recorrer todos los pasos"
+ ],
+ "topics": [
+  "sentence-structure"
+ ],
+ "review": {
+  "intro": "Un repaso corto.",
+  "exercises": [
+   {
+    "id": "w01d1-r1",
+    "type": "fill_blank",
+    "question": "My name ____ Ana.",
+    "answer": [
+     "is"
+    ],
+    "why": "_My name_ es singular.",
+    "topic": "sentence-structure"
+   }
+  ]
+ },
+ "explain": [
+  {
+   "title": "Todos los bloques posibles",
+   "blocks": [
+    "Un párrafo común, con **negrita** e _inglés en itálica_.",
+    {
+     "h": "Un subtítulo"
+    },
+    {
+     "formula": "Sujeto + verbo + complemento"
+    },
+    {
+     "parts": [
+      [
+       [
+        [
+         "s",
+         "I"
+        ],
+        [
+         "v",
+         "drink"
+        ],
+        [
+         "c",
+         "coffee"
+        ]
+       ],
+       "Tomo café."
+      ],
+      [
+       [
+        [
+         "x",
+         "Do"
+        ],
+        [
+         "s",
+         "you"
+        ],
+        [
+         "v",
+         "drink"
+        ],
+        [
+         "c",
+         "coffee"
+        ]
+       ],
+       "¿Tomás café?"
+      ]
+     ]
+    },
+    {
+     "list": [
+      "Primer punto",
+      "Segundo punto"
+     ]
+    },
+    {
+     "table": {
+      "head": [
+       "Español",
+       "English"
+      ],
+      "rows": [
+       [
+        "Es tarde.",
+        "It is late."
+       ]
+      ]
+     }
+    },
+    {
+     "vs": [
+      [
+       "Is late.",
+       "It is late.",
+       "Falta el sujeto."
+      ]
+     ]
+    },
+    {
+     "examples": [
+      [
+       "I drink tea.",
+       "Tomo té."
+      ]
+     ]
+    },
+    {
+     "timeline": {
+      "points": [
+       [
+        20,
+        "yesterday"
+       ]
+      ],
+      "spans": [
+       [
+        35,
+        65,
+        "now"
+       ]
+      ],
+      "caption": "0 es pasado, 50 es ahora y 100 es futuro.",
+      "alt": "Un punto en el pasado y un tramo alrededor de ahora"
+     }
+    },
+    {
+     "tip": "Acá va el porqué de una regla."
+    }
+   ]
+  }
+ ],
+ "examples": [
+  [
+   "I live here.",
+   "Vivo acá."
+  ],
+  [
+   "We need a table.",
+   "Necesitamos una mesa."
+  ]
+ ],
+ "vocabulary": [
+  "lamp",
+  "deadline"
+ ],
+ "exercises": [
+  {
+   "id": "w01d1-e1",
+   "type": "multiple_choice",
+   "question": "Which sentence is correct?",
+   "options": [
+    "Is a test.",
+    "It is a test.",
+    "It a test."
+   ],
+   "answer": 1,
+   "why": "Toda oración necesita sujeto y verbo.",
+   "rule": "Sujeto + verbo + complemento.",
+   "wrong": {
+    "0": "Falta el sujeto.",
+    "2": "Falta el verbo."
+   },
+   "example": [
+    "It is a book.",
+    "Es un libro."
+   ],
+   "topic": "sentence-structure"
+  },
+  {
+   "id": "w01d1-e2",
+   "type": "choose_tense",
+   "question": "I ____ here every day.",
+   "options": [
+    "work",
+    "worked",
+    "am working"
+   ],
+   "answer": 0,
+   "why": "“Every day” indica una rutina.",
+   "topic": "sentence-structure"
+  },
+  {
+   "id": "w01d1-e3",
+   "type": "fill_blank",
+   "question": "She ____ a teacher.",
+   "answer": [
+    "is",
+    "'s"
+   ],
+   "hint": "Verbo to be.",
+   "why": "Con _she_ se usa _is_.",
+   "topic": "sentence-structure"
+  },
+  {
+   "id": "w01d1-e4",
+   "type": "verb_conjugation",
+   "question": "go → ____ (past simple)",
+   "answer": [
+    "went"
+   ],
+   "why": "_Go_ es irregular.",
+   "topic": "sentence-structure"
+  },
+  {
+   "id": "w01d1-e5",
+   "type": "true_false",
+   "question": "In English, the subject is optional.",
+   "answer": false,
+   "why": "El sujeto es obligatorio.",
+   "topic": "sentence-structure"
+  },
+  {
+   "id": "w01d1-e6",
+   "type": "match_pairs",
+   "pairs": [
+    [
+     "house",
+     "casa"
+    ],
+    [
+     "table",
+     "mesa"
+    ],
+    [
+     "lamp",
+     "lámpara"
+    ]
+   ],
+   "why": "Son sus traducciones.",
+   "topic": "sentence-structure"
+  },
+  {
+   "id": "w01d1-e7",
+   "type": "sentence_order",
+   "words": [
+    "coffee",
+    "I",
+    "drink"
+   ],
+   "answer": [
+    "I drink coffee"
+   ],
+   "why": "Sujeto, verbo y complemento.",
+   "topic": "sentence-structure"
+  },
+  {
+   "id": "w01d1-e8",
+   "type": "error_correction",
+   "question": "Is late.",
+   "answer": [
+    "It is late."
+   ],
+   "wrong": {
+    "He is late.": "Hablamos de la hora, no de una persona."
+   },
+   "why": "Falta el sujeto _it_.",
+   "rule": "El sujeto no se omite.",
+   "example": [
+    "It is early.",
+    "Es temprano."
+   ],
+   "topic": "sentence-structure"
+  },
+  {
+   "id": "w01d1-e9",
+   "type": "translation",
+   "question": "Necesito ayuda.",
+   "answer": [
+    "I need help.",
+    "I need some help."
+   ],
+   "why": "_Necesito_ incluye el _yo_: en inglés se dice.",
+   "topic": "sentence-structure"
+  },
+  {
+   "id": "w01d1-e10",
+   "type": "dictation",
+   "answer": [
+    "This is a test."
+   ],
+   "why": "Las palabras se unen al hablar: _this‿is‿a_.",
+   "topic": "sentence-structure"
+  }
+ ],
+ "reading": {
+  "title": "A short text",
+  "text": "Tom has a lamp. The lamp is blue.\n\nHe likes it.",
+  "translation": "Tom tiene una lámpara. La lámpara es azul.\n\nLe gusta.",
+  "questions": [
+   {
+    "id": "w01d1-l1",
+    "type": "multiple_choice",
+    "question": "What color is the lamp?",
+    "options": [
+     "Red",
+     "Blue"
+    ],
+    "answer": 1,
+    "why": "El texto dice _The lamp is blue._"
+   }
+  ]
+ },
+ "listening": {
+  "title": "A short dialogue",
+  "intro": "Escuchalo dos veces.",
+  "lines": [
+   [
+    "Ana",
+    "Hi, are you ready?",
+    "Hola, ¿estás lista?"
+   ],
+   [
+    "Ben",
+    "Yes, I am.",
+    "Sí."
+   ]
+  ],
+  "questions": [
+   {
+    "id": "w01d1-a1",
+    "type": "true_false",
+    "question": "Ben is ready.",
+    "answer": true,
+    "why": "Dice _Yes, I am._"
+   }
+  ]
+ },
+ "speaking": {
+  "question": "Introduce yourself.",
+  "context": "Conocés a alguien nuevo.",
+  "useful": [
+   [
+    "Nice to meet you.",
+    "Mucho gusto."
+   ]
+  ],
+  "model": "Hi, I'm Ana. Nice to meet you.",
+  "model_es": "Hola, soy Ana. Mucho gusto.",
+  "check": [
+   "¿Dijiste el sujeto?"
+  ],
+  "topic": "sentence-structure"
+ },
+ "writing": {
+  "question": "Write two sentences about your day.",
+  "model": "I work in the morning. I read at night.",
+  "model_es": "Trabajo a la mañana. Leo a la noche.",
+  "check": [
+   "¿Cada oración tiene sujeto?"
+  ],
+  "words_target": 15,
+  "topic": "sentence-structure"
+ },
+ "summary": [
+  "El sujeto va siempre."
+ ],
+ "quiz": [
+  {
+   "id": "w01d1-q1",
+   "type": "error_correction",
+   "question": "Is cold.",
+   "answer": [
+    "It is cold."
+   ],
+   "why": "Falta _it_.",
+   "topic": "sentence-structure"
+  },
+  {
+   "id": "w01d1-q2",
+   "type": "multiple_choice",
+   "question": "____ is my friend.",
+   "options": [
+    "She",
+    "Her"
+   ],
+   "answer": 0,
+   "why": "El sujeto es _she_.",
+   "topic": "sentence-structure"
+  }
+ ],
+ "homework": "Escribí una oración sobre tu mañana."
+}
+```
+
+### `grammar`
+
+Obligatorios: `id`, `title`, `category`, `what` y `examples` (10 o más). Un tema completo usa todos los campos.
+`category`: `sentences`, `tenses`, `verbs`, `auxiliaries`, `modals`, `articles`, `nouns`, `adjectives`, `adverbs`, `pronouns`, `prepositions`, `connectors`, `questions`, `conditionals`, `comparatives`, `gerunds`, `passive`, `reported`.
+`formulas`: `[forma, fórmula, ejemplo]`. `errors`: `[mal, bien, por qué]`.
+
+```json
+{
+ "id": "sentence-structure",
+ "title": "Tema de prueba: orden de la oración",
+ "category": "sentences",
+ "level": "A2",
+ "keywords": "orden sujeto verbo",
+ "what": [
+  "El orden básico de una oración."
+ ],
+ "purpose": [
+  "Para que se entienda quién hace qué."
+ ],
+ "use": [
+  "En afirmaciones."
+ ],
+ "not_use": [
+  "En preguntas el orden cambia."
+ ],
+ "timeline": {
+  "spans": [
+   [
+    10,
+    90,
+    "every day"
+   ]
+  ],
+  "caption": "Una rutina."
+ },
+ "structure": [
+  {
+   "formula": "Sujeto + verbo + complemento"
+  }
+ ],
+ "formulas": [
+  [
+   "Afirmativa",
+   "S + V + C",
+   "I drink tea."
+  ],
+  [
+   "Negativa",
+   "S + don't + V",
+   "I don't drink tea."
+  ],
+  [
+   "Pregunta",
+   "Do + S + V?",
+   "Do you drink tea?"
+  ]
+ ],
+ "affirmative": [
+  "_I drink tea._"
+ ],
+ "negative": [
+  "_I don't drink tea._"
+ ],
+ "question": [
+  "_Do you drink tea?_"
+ ],
+ "short_answers": [
+  "_Yes, I do._"
+ ],
+ "rules": [
+  "El sujeto va siempre, porque el verbo solo no dice quién."
+ ],
+ "exceptions": [
+  "En órdenes no va: _Sit down._"
+ ],
+ "signals": [
+  "every day"
+ ],
+ "comparison": [
+  {
+   "table": {
+    "head": [
+     "Español",
+     "English"
+    ],
+    "rows": [
+     [
+      "Trabajo.",
+      "I work."
+     ]
+    ]
+   }
+  }
+ ],
+ "errors": [
+  [
+   "Is good.",
+   "It is good.",
+   "Falta el sujeto."
+  ]
+ ],
+ "examples": [
+  [
+   "I need water.",
+   "Necesito agua."
+  ],
+  [
+   "I need time.",
+   "Necesito tiempo."
+  ],
+  [
+   "I need help.",
+   "Necesito ayuda."
+  ],
+  [
+   "I need a pen.",
+   "Necesito una lapicera."
+  ],
+  [
+   "I need a chair.",
+   "Necesito una silla."
+  ],
+  [
+   "I need more light.",
+   "Necesito más luz."
+  ],
+  [
+   "I need a break.",
+   "Necesito un descanso."
+  ],
+  [
+   "I need a table.",
+   "Necesito una mesa."
+  ],
+  [
+   "I need an idea.",
+   "Necesito una idea."
+  ],
+  [
+   "I need coffee.",
+   "Necesito café."
+  ]
+ ],
+ "summary": [
+  "Sujeto, verbo y complemento."
+ ],
+ "exercises": [
+  {
+   "id": "ss-1",
+   "type": "sentence_order",
+   "words": [
+    "tea",
+    "likes",
+    "Ana"
+   ],
+   "answer": [
+    "Ana likes tea"
+   ],
+   "why": "Primero quién, después qué hace.",
+   "topic": "sentence-structure"
+  }
+ ]
+}
+```
+
+### `vocabulary`
+
+Obligatorios: `id`, `en`, `es`, `categories`, `example` y `example_es`. No repitas palabras: si sirve para varias categorías, ponelas todas.
+
+```json
+{
+ "id": "lamp",
+ "en": "lamp",
+ "es": "lámpara",
+ "type": "sustantivo",
+ "ipa": "/læmp/",
+ "level": "A1",
+ "categories": [
+  "lighting",
+  "furniture"
+ ],
+ "example": "The lamp is on the table.",
+ "example_es": "La lámpara está en la mesa.",
+ "collocations": [
+  "table lamp",
+  "turn on the lamp"
+ ],
+ "note": "Nota opcional."
+}
+```
+
+Categorías disponibles:
+
+- **Personal & Daily Life**: `family` (Familia y relaciones), `personality` (Personalidad), `emotions` (Emociones), `routine` (Rutina diaria), `home` (Casa y habitaciones), `furniture` (Muebles y objetos), `clothes` (Ropa), `food` (Comidas y bebidas), `cooking` (Cocina), `shopping` (Compras), `health` (Salud), `sports` (Deportes y gimnasio), `travel` (Viajes y transporte), `weather` (Tiempo y clima), `money` (Dinero y finanzas), `leisure` (Ocio), `organization` (Organización personal)
+- **Professional English**: `jobs` (Trabajo y profesiones), `meetings` (Reuniones), `projects` (Project management), `tasks` (Task management), `software` (Tecnología y software), `appdev` (Desarrollo de aplicaciones), `crm` (CRM), `automation` (Automatizaciones), `support` (Atención al cliente), `marketing` (Marketing), `ecommerce` (E-commerce), `sales` (Ventas), `email` (Email communication), `presentations` (Presentaciones), `negotiation` (Negociaciones), `feedback` (Feedback), `problems` (Resolución de problemas), `goals` (Objetivos y planificación)
+- **Lighting & Interior Design**: `lighting` (Iluminación), `materials` (Materiales), `textures` (Texturas), `dimensions` (Dimensiones), `colors` (Colores), `decor` (Decoración de interiores), `production` (Producción), `inventory` (Inventario), `shipping` (Envíos), `wholesale` (Ventas minoristas y mayoristas), `clients` (Atención al cliente en diseño)
+- **English Building Blocks**: `verbs` (Verbos frecuentes), `irregular` (Verbos irregulares), `phrasal` (Phrasal verbs), `adjectives` (Adjetivos), `adverbs` (Adverbios), `nouns` (Sustantivos), `connectors` (Conectores), `collocations` (Collocations), `everyday` (Expresiones cotidianas), `professional` (Expresiones profesionales), `synonyms` (Sinónimos y antónimos), `families` (Word families), `falsefriends` (False friends), `similar` (Palabras que se confunden)
+
+### `exercises`
+
+```json
+{
+ "id": "ss-extra-1",
+ "type": "translation",
+ "question": "Trabajo acá.",
+ "answer": [
+  "I work here."
+ ],
+ "why": "El sujeto no se omite.",
+ "topic": "sentence-structure"
+}
+```
+
+### `verbs`
+
+`group` es el patrón, por ejemplo “Las tres formas iguales”. `rank` ordena por frecuencia: 1 es el más usado. `examples`: primero en pasado, después con participio.
+
+```json
+{
+ "id": "go",
+ "en": "go",
+ "past": "went",
+ "pp": "gone",
+ "es": "ir",
+ "ipa": [
+  "/ɡoʊ/",
+  "/went/",
+  "/ɡɔːn/"
+ ],
+ "group": "Los tres distintos",
+ "rank": 1,
+ "examples": [
+  [
+   "I went home.",
+   "Fui a casa."
+  ],
+  [
+   "She has gone home.",
+   "Se fue a su casa."
+  ]
+ ]
+}
+```
+
+### `phrases`
+
+Cada frase va `[versión simple, versión natural, español]`.
+
+```json
+{
+ "id": "start-meeting",
+ "title": "Empezar una reunión",
+ "items": [
+  [
+   "Let's start.",
+   "Shall we get started?",
+   "¿Empezamos?"
+  ]
+ ]
+}
+```
+
+### `practice`
+
+De speaking:
+
+```json
+{
+ "id": "sp-hello",
+ "kind": "speaking",
+ "group": "Daily conversations",
+ "question": "Say hello to a neighbor.",
+ "context": "Lo cruzás en la puerta.",
+ "useful": [
+  [
+   "How are you?",
+   "¿Cómo estás?"
+  ]
+ ],
+ "model": "Hi! How are you?",
+ "model_es": "¡Hola! ¿Cómo estás?",
+ "check": [
+  "¿Hiciste una pregunta?"
+ ]
+}
+```
+
+De listening. Cada línea va `[quién, inglés, español]`; las voces se alternan por persona. No hacen falta archivos de audio: lee el navegador.
+
+```json
+{
+ "id": "li-cafe",
+ "kind": "listening",
+ "group": "Vida diaria",
+ "level": "A2",
+ "title": "At the café",
+ "intro": "Escuchá qué pide.",
+ "lines": [
+  [
+   "Waiter",
+   "What would you like?",
+   "¿Qué te gustaría?"
+  ],
+  [
+   "Customer",
+   "A coffee, please.",
+   "Un café, por favor."
+  ]
+ ],
+ "questions": [
+  {
+   "id": "li-cafe-1",
+   "type": "multiple_choice",
+   "question": "What does the customer want?",
+   "options": [
+    "Tea",
+    "Coffee"
+   ],
+   "answer": 1,
+   "why": "Dice _A coffee, please._"
+  }
+ ]
+}
+```
+
+Grupos de speaking sugeridos: Daily conversations, Work meetings, Daily updates, Job interviews, Explaining projects, Giving opinions, Problem solving, Client communication.
+
+### `assessments`
+
+`kind`: `diagnostic` (inicial), `weekly` (con `week`) o `integrative` (semanas 4, 8 y 12). Writing y speaking se autoevalúan y se muestran aparte de lo que corrige la app.
+
+```json
+{
+ "id": "week-1",
+ "kind": "weekly",
+ "week": 1,
+ "title": "Evaluación de prueba",
+ "description": "Dos minutos",
+ "intro": "Para probar el motor de evaluaciones.",
+ "minutes": 2,
+ "parts": [
+  {
+   "skill": "grammar",
+   "exercises": [
+    {
+     "id": "week-1-g1",
+     "type": "error_correction",
+     "question": "Is my house.",
+     "answer": [
+      "It is my house."
+     ],
+     "why": "Falta el sujeto.",
+     "topic": "sentence-structure"
+    }
+   ]
+  },
+  {
+   "skill": "reading",
+   "passage": {
+    "title": "A note",
+    "text": "The meeting is at ten."
+   },
+   "exercises": [
+    {
+     "id": "week-1-r1",
+     "type": "multiple_choice",
+     "question": "What time is the meeting?",
+     "options": [
+      "9:00",
+      "10:00"
+     ],
+     "answer": 1,
+     "why": "_At ten._"
+    }
+   ]
+  },
+  {
+   "skill": "listening",
+   "audio": {
+    "lines": [
+     [
+      "Ana",
+      "The box is red.",
+      "La caja es roja."
+     ]
+    ]
+   },
+   "exercises": [
+    {
+     "id": "week-1-l1",
+     "type": "dictation",
+     "answer": [
+      "The box is red."
+     ],
+     "why": "Se escucha completo."
+    }
+   ]
+  },
+  {
+   "skill": "writing",
+   "exercises": [
+    {
+     "id": "week-1-w1",
+     "type": "writing",
+     "question": "Write one sentence about your home.",
+     "model": "My home is small.",
+     "model_es": "Mi casa es chica.",
+     "check": [
+      "¿Tiene verbo?"
+     ],
+     "words_target": 6
+    }
+   ]
+  },
+  {
+   "skill": "speaking",
+   "exercises": [
+    {
+     "id": "week-1-s1",
+     "type": "speaking",
+     "question": "Say your name and your city.",
+     "model": "I'm Ana, and I live in Rosario.",
+     "check": [
+      "¿Usaste _I_?"
+     ]
+    }
+   ]
+  }
+ ]
+}
+```
+
+### `notes`
+
+```json
+{
+ "id": "nota-1",
+ "title": "Nota de prueba",
+ "content": [
+  "Un párrafo.",
+  {
+   "tip": "Acepta los mismos bloques que las explicaciones."
+  }
+ ]
+}
+```
+
+### `mistakes`
+
+```json
+{
+ "id": "err-agree",
+ "wrong": "I am agree.",
+ "right": "I agree.",
+ "explanation": "_Agree_ ya es un verbo.",
+ "topic": "sentence-structure",
+ "lesson": "w01d1",
+ "count": 2,
+ "examples": [
+  [
+   "We agree.",
+   "Estamos de acuerdo."
+  ]
+ ]
+}
+```
+
+### `results`
+
+Notas que pone el profesor, por ejemplo después de una charla. Se muestran aparte, como “Evaluado por tu profesor”.
+
+```json
+{
+ "id": "speaking-sample",
+ "title": "Charla de prueba",
+ "date": "2027-01-04",
+ "skills": {
+  "speaking": {
+   "score": 6,
+   "max": 10
+  },
+  "writing": {
+   "score": 7,
+   "max": 10
+  }
+ },
+ "feedback": "Comentario del profesor."
+}
+```
+
+### `program`
+
+```json
+{
+ "id": "week-01",
+ "week": 1,
+ "title": "Sentence Structure",
+ "topics": [
+  "Sujeto, verbo y complemento",
+  "Verbo to be"
+ ],
+ "lessons": [
+  {
+   "id": "w01d1",
+   "title": "Clase 1",
+   "minutes": 40
+  },
+  {
+   "id": "w01d2",
+   "title": "Clase 2",
+   "minutes": 20
+  },
+  {
+   "id": "w01d3",
+   "title": "Clase 3",
+   "minutes": 40
+  },
+  {
+   "id": "w01d4",
+   "title": "Clase 4",
+   "minutes": 20
+  },
+  {
+   "id": "w01d5",
+   "title": "Clase 5",
+   "minutes": 40
+  }
+ ]
+}
+```
+
+### `categories`
+
+```json
+{
+ "id": "garden",
+ "name": "Jardín",
+ "group": "Personal & Daily Life"
+}
+```
+
+## Lo que la app le devuelve a ChatGPT
+
+Desde Mi progreso, “Compartir avance con ChatGPT” genera un JSON con `"kind": "progress"`: clases hechas, próxima clase, precisión por tema (`first_try_accuracy`, en porcentaje), errores pendientes, vocabulario difícil y evaluaciones separadas en `auto_corrected`, `self_assessed` y `teacher_assessed`. Los textos de writing van solo si la alumna lo elige. Sirve para personalizar las clases siguientes; no se importa.
+
+## Qué pasa al importar
+
+1. La app revisa cada elemento y muestra qué es nuevo, qué se actualiza y qué ya estaba igual.
+2. Lo que tiene errores queda afuera, con el motivo, y el resto se puede importar igual.
+3. Se pueden elegir varios archivos a la vez, hasta 30 MB en total.
+4. La última importación se puede deshacer.
+5. Con `"sample": true` en el sobre, el contenido queda marcado como muestra. Al importar el definitivo con el mismo `id` se reemplaza, y lo practicado con la muestra no cuenta.
+
+## Versiones
+
+`version` es `mayor.menor`. La app acepta cualquier `1.x`. Un cambio que rompa el formato pasaría a `2.0`.

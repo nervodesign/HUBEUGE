@@ -1,0 +1,18 @@
+{
+ "schema": "hubeuge-english",
+ "version": "1.0",
+ "kind": "notes",
+ "sample": true,
+ "items": [
+  {
+   "id": "nota-1",
+   "title": "Nota de prueba",
+   "content": [
+    "Un párrafo.",
+    {
+     "tip": "Acepta los mismos bloques que las explicaciones."
+    }
+   ]
+  }
+ ]
+}

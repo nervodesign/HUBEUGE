@@ -1,0 +1,164 @@
+{
+ "schema": "hubeuge-english",
+ "version": "1.0",
+ "kind": "grammar",
+ "sample": true,
+ "items": [
+  {
+   "id": "sentence-structure",
+   "title": "Tema de prueba: orden de la oración",
+   "category": "sentences",
+   "level": "A2",
+   "keywords": "orden sujeto verbo",
+   "what": [
+    "El orden básico de una oración."
+   ],
+   "purpose": [
+    "Para que se entienda quién hace qué."
+   ],
+   "use": [
+    "En afirmaciones."
+   ],
+   "not_use": [
+    "En preguntas el orden cambia."
+   ],
+   "timeline": {
+    "spans": [
+     [
+      10,
+      90,
+      "every day"
+     ]
+    ],
+    "caption": "Una rutina."
+   },
+   "structure": [
+    {
+     "formula": "Sujeto + verbo + complemento"
+    }
+   ],
+   "formulas": [
+    [
+     "Afirmativa",
+     "S + V + C",
+     "I drink tea."
+    ],
+    [
+     "Negativa",
+     "S + don't + V",
+     "I don't drink tea."
+    ],
+    [
+     "Pregunta",
+     "Do + S + V?",
+     "Do you drink tea?"
+    ]
+   ],
+   "affirmative": [
+    "_I drink tea._"
+   ],
+   "negative": [
+    "_I don't drink tea._"
+   ],
+   "question": [
+    "_Do you drink tea?_"
+   ],
+   "short_answers": [
+    "_Yes, I do._"
+   ],
+   "rules": [
+    "El sujeto va siempre, porque el verbo solo no dice quién."
+   ],
+   "exceptions": [
+    "En órdenes no va: _Sit down._"
+   ],
+   "signals": [
+    "every day"
+   ],
+   "comparison": [
+    {
+     "table": {
+      "head": [
+       "Español",
+       "English"
+      ],
+      "rows": [
+       [
+        "Trabajo.",
+        "I work."
+       ]
+      ]
+     }
+    }
+   ],
+   "errors": [
+    [
+     "Is good.",
+     "It is good.",
+     "Falta el sujeto."
+    ]
+   ],
+   "examples": [
+    [
+     "I need water.",
+     "Necesito agua."
+    ],
+    [
+     "I need time.",
+     "Necesito tiempo."
+    ],
+    [
+     "I need help.",
+     "Necesito ayuda."
+    ],
+    [
+     "I need a pen.",
+     "Necesito una lapicera."
+    ],
+    [
+     "I need a chair.",
+     "Necesito una silla."
+    ],
+    [
+     "I need more light.",
+     "Necesito más luz."
+    ],
+    [
+     "I need a break.",
+     "Necesito un descanso."
+    ],
+    [
+     "I need a table.",
+     "Necesito una mesa."
+    ],
+    [
+     "I need an idea.",
+     "Necesito una idea."
+    ],
+    [
+     "I need coffee.",
+     "Necesito café."
+    ]
+   ],
+   "summary": [
+    "Sujeto, verbo y complemento."
+   ],
+   "exercises": [
+    {
+     "id": "ss-1",
+     "type": "sentence_order",
+     "words": [
+      "tea",
+      "likes",
+      "Ana"
+     ],
+     "answer": [
+      "Ana likes tea"
+     ],
+     "why": "Primero quién, después qué hace.",
+     "topic": "sentence-structure"
+    }
+   ]
+  }
+ ]
+}

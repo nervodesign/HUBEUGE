@@ -1,0 +1,59 @@
+{
+ "schema": "hubeuge-english",
+ "version": "1.0",
+ "kind": "practice",
+ "sample": true,
+ "items": [
+  {
+   "id": "sp-hello",
+   "kind": "speaking",
+   "group": "Daily conversations",
+   "question": "Say hello to a neighbor.",
+   "context": "Lo cruzás en la puerta.",
+   "useful": [
+    [
+     "How are you?",
+     "¿Cómo estás?"
+    ]
+   ],
+   "model": "Hi! How are you?",
+   "model_es": "¡Hola! ¿Cómo estás?",
+   "check": [
+    "¿Hiciste una pregunta?"
+   ]
+  },
+  {
+   "id": "li-cafe",
+   "kind": "listening",
+   "group": "Vida diaria",
+   "level": "A2",
+   "title": "At the café",
+   "intro": "Escuchá qué pide.",
+   "lines": [
+    [
+     "Waiter",
+     "What would you like?",
+     "¿Qué te gustaría?"
+    ],
+    [
+     "Customer",
+     "A coffee, please.",
+     "Un café, por favor."
+    ]
+   ],
+   "questions": [
+    {
+     "id": "li-cafe-1",
+     "type": "multiple_choice",
+     "question": "What does the customer want?",
+     "options": [
+      "Tea",
+      "Coffee"
+     ],
+     "answer": 1,
+     "why": "Dice _A coffee, please._"
+    }
+   ]
+  }
+ ]
+}

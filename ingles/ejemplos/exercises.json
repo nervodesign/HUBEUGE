@@ -1,0 +1,18 @@
+{
+ "schema": "hubeuge-english",
+ "version": "1.0",
+ "kind": "exercises",
+ "sample": true,
+ "items": [
+  {
+   "id": "ss-extra-1",
+   "type": "translation",
+   "question": "Trabajo acá.",
+   "answer": [
+    "I work here."
+   ],
+   "why": "El sujeto no se omite.",
+   "topic": "sentence-structure"
+  }
+ ]
+}

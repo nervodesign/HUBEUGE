@@ -1,0 +1,814 @@
+{
+ "schema": "hubeuge-english",
+ "version": "1.0",
+ "kind": "bundle",
+ "sample": true,
+ "items": {
+  "lesson": [
+   {
+    "id": "w01d1",
+    "title": "Clase de prueba",
+    "minutes": 5,
+    "goal": "Probar cómo funciona una clase. Se reemplaza por la definitiva.",
+    "goals": [
+     "Recorrer todos los pasos"
+    ],
+    "topics": [
+     "sentence-structure"
+    ],
+    "review": {
+     "intro": "Un repaso corto.",
+     "exercises": [
+      {
+       "id": "w01d1-r1",
+       "type": "fill_blank",
+       "question": "My name ____ Ana.",
+       "answer": [
+        "is"
+       ],
+       "why": "_My name_ es singular.",
+       "topic": "sentence-structure"
+      }
+     ]
+    },
+    "explain": [
+     {
+      "title": "Todos los bloques posibles",
+      "blocks": [
+       "Un párrafo común, con **negrita** e _inglés en itálica_.",
+       {
+        "h": "Un subtítulo"
+       },
+       {
+        "formula": "Sujeto + verbo + complemento"
+       },
+       {
+        "parts": [
+         [
+          [
+           [
+            "s",
+            "I"
+           ],
+           [
+            "v",
+            "drink"
+           ],
+           [
+            "c",
+            "coffee"
+           ]
+          ],
+          "Tomo café."
+         ],
+         [
+          [
+           [
+            "x",
+            "Do"
+           ],
+           [
+            "s",
+            "you"
+           ],
+           [
+            "v",
+            "drink"
+           ],
+           [
+            "c",
+            "coffee"
+           ]
+          ],
+          "¿Tomás café?"
+         ]
+        ]
+       },
+       {
+        "list": [
+         "Primer punto",
+         "Segundo punto"
+        ]
+       },
+       {
+        "table": {
+         "head": [
+          "Español",
+          "English"
+         ],
+         "rows": [
+          [
+           "Es tarde.",
+           "It is late."
+          ]
+         ]
+        }
+       },
+       {
+        "vs": [
+         [
+          "Is late.",
+          "It is late.",
+          "Falta el sujeto."
+         ]
+        ]
+       },
+       {
+        "examples": [
+         [
+          "I drink tea.",
+          "Tomo té."
+         ]
+        ]
+       },
+       {
+        "timeline": {
+         "points": [
+          [
+           20,
+           "yesterday"
+          ]
+         ],
+         "spans": [
+          [
+           35,
+           65,
+           "now"
+          ]
+         ],
+         "caption": "0 es pasado, 50 es ahora y 100 es futuro.",
+         "alt": "Un punto en el pasado y un tramo alrededor de ahora"
+        }
+       },
+       {
+        "tip": "Acá va el porqué de una regla."
+       }
+      ]
+     }
+    ],
+    "examples": [
+     [
+      "I live here.",
+      "Vivo acá."
+     ],
+     [
+      "We need a table.",
+      "Necesitamos una mesa."
+     ]
+    ],
+    "vocabulary": [
+     "lamp",
+     "deadline"
+    ],
+    "exercises": [
+     {
+      "id": "w01d1-e1",
+      "type": "multiple_choice",
+      "question": "Which sentence is correct?",
+      "options": [
+       "Is a test.",
+       "It is a test.",
+       "It a test."
+      ],
+      "answer": 1,
+      "why": "Toda oración necesita sujeto y verbo.",
+      "rule": "Sujeto + verbo + complemento.",
+      "wrong": {
+       "0": "Falta el sujeto.",
+       "2": "Falta el verbo."
+      },
+      "example": [
+       "It is a book.",
+       "Es un libro."
+      ],
+      "topic": "sentence-structure"
+     },
+     {
+      "id": "w01d1-e2",
+      "type": "choose_tense",
+      "question": "I ____ here every day.",
+      "options": [
+       "work",
+       "worked",
+       "am working"
+      ],
+      "answer": 0,
+      "why": "“Every day” indica una rutina.",
+      "topic": "sentence-structure"
+     },
+     {
+      "id": "w01d1-e3",
+      "type": "fill_blank",
+      "question": "She ____ a teacher.",
+      "answer": [
+       "is",
+       "'s"
+      ],
+      "hint": "Verbo to be.",
+      "why": "Con _she_ se usa _is_.",
+      "topic": "sentence-structure"
+     },
+     {
+      "id": "w01d1-e4",
+      "type": "verb_conjugation",
+      "question": "go → ____ (past simple)",
+      "answer": [
+       "went"
+      ],
+      "why": "_Go_ es irregular.",
+      "topic": "sentence-structure"
+     },
+     {
+      "id": "w01d1-e5",
+      "type": "true_false",
+      "question": "In English, the subject is optional.",
+      "answer": false,
+      "why": "El sujeto es obligatorio.",
+      "topic": "sentence-structure"
+     },
+     {
+      "id": "w01d1-e6",
+      "type": "match_pairs",
+      "pairs": [
+       [
+        "house",
+        "casa"
+       ],
+       [
+        "table",
+        "mesa"
+       ],
+       [
+        "lamp",
+        "lámpara"
+       ]
+      ],
+      "why": "Son sus traducciones.",
+      "topic": "sentence-structure"
+     },
+     {
+      "id": "w01d1-e7",
+      "type": "sentence_order",
+      "words": [
+       "coffee",
+       "I",
+       "drink"
+      ],
+      "answer": [
+       "I drink coffee"
+      ],
+      "why": "Sujeto, verbo y complemento.",
+      "topic": "sentence-structure"
+     },
+     {
+      "id": "w01d1-e8",
+      "type": "error_correction",
+      "question": "Is late.",
+      "answer": [
+       "It is late."
+      ],
+      "wrong": {
+       "He is late.": "Hablamos de la hora, no de una persona."
+      },
+      "why": "Falta el sujeto _it_.",
+      "rule": "El sujeto no se omite.",
+      "example": [
+       "It is early.",
+       "Es temprano."
+      ],
+      "topic": "sentence-structure"
+     },
+     {
+      "id": "w01d1-e9",
+      "type": "translation",
+      "question": "Necesito ayuda.",
+      "answer": [
+       "I need help.",
+       "I need some help."
+      ],
+      "why": "_Necesito_ incluye el _yo_: en inglés se dice.",
+      "topic": "sentence-structure"
+     },
+     {
+      "id": "w01d1-e10",
+      "type": "dictation",
+      "answer": [
+       "This is a test."
+      ],
+      "why": "Las palabras se unen al hablar: _this‿is‿a_.",
+      "topic": "sentence-structure"
+     }
+    ],
+    "reading": {
+     "title": "A short text",
+     "text": "Tom has a lamp. The lamp is blue.\n\nHe likes it.",
+     "translation": "Tom tiene una lámpara. La lámpara es azul.\n\nLe gusta.",
+     "questions": [
+      {
+       "id": "w01d1-l1",
+       "type": "multiple_choice",
+       "question": "What color is the lamp?",
+       "options": [
+        "Red",
+        "Blue"
+       ],
+       "answer": 1,
+       "why": "El texto dice _The lamp is blue._"
+      }
+     ]
+    },
+    "listening": {
+     "title": "A short dialogue",
+     "intro": "Escuchalo dos veces.",
+     "lines": [
+      [
+       "Ana",
+       "Hi, are you ready?",
+       "Hola, ¿estás lista?"
+      ],
+      [
+       "Ben",
+       "Yes, I am.",
+       "Sí."
+      ]
+     ],
+     "questions": [
+      {
+       "id": "w01d1-a1",
+       "type": "true_false",
+       "question": "Ben is ready.",
+       "answer": true,
+       "why": "Dice _Yes, I am._"
+      }
+     ]
+    },
+    "speaking": {
+     "question": "Introduce yourself.",
+     "context": "Conocés a alguien nuevo.",
+     "useful": [
+      [
+       "Nice to meet you.",
+       "Mucho gusto."
+      ]
+     ],
+     "model": "Hi, I'm Ana. Nice to meet you.",
+     "model_es": "Hola, soy Ana. Mucho gusto.",
+     "check": [
+      "¿Dijiste el sujeto?"
+     ],
+     "topic": "sentence-structure"
+    },
+    "writing": {
+     "question": "Write two sentences about your day.",
+     "model": "I work in the morning. I read at night.",
+     "model_es": "Trabajo a la mañana. Leo a la noche.",
+     "check": [
+      "¿Cada oración tiene sujeto?"
+     ],
+     "words_target": 15,
+     "topic": "sentence-structure"
+    },
+    "summary": [
+     "El sujeto va siempre."
+    ],
+    "quiz": [
+     {
+      "id": "w01d1-q1",
+      "type": "error_correction",
+      "question": "Is cold.",
+      "answer": [
+       "It is cold."
+      ],
+      "why": "Falta _it_.",
+      "topic": "sentence-structure"
+     },
+     {
+      "id": "w01d1-q2",
+      "type": "multiple_choice",
+      "question": "____ is my friend.",
+      "options": [
+       "She",
+       "Her"
+      ],
+      "answer": 0,
+      "why": "El sujeto es _she_.",
+      "topic": "sentence-structure"
+     }
+    ],
+    "homework": "Escribí una oración sobre tu mañana."
+   }
+  ],
+  "grammar": [
+   {
+    "id": "sentence-structure",
+    "title": "Tema de prueba: orden de la oración",
+    "category": "sentences",
+    "level": "A2",
+    "keywords": "orden sujeto verbo",
+    "what": [
+     "El orden básico de una oración."
+    ],
+    "purpose": [
+     "Para que se entienda quién hace qué."
+    ],
+    "use": [
+     "En afirmaciones."
+    ],
+    "not_use": [
+     "En preguntas el orden cambia."
+    ],
+    "timeline": {
+     "spans": [
+      [
+       10,
+       90,
+       "every day"
+      ]
+     ],
+     "caption": "Una rutina."
+    },
+    "structure": [
+     {
+      "formula": "Sujeto + verbo + complemento"
+     }
+    ],
+    "formulas": [
+     [
+      "Afirmativa",
+      "S + V + C",
+      "I drink tea."
+     ],
+     [
+      "Negativa",
+      "S + don't + V",
+      "I don't drink tea."
+     ],
+     [
+      "Pregunta",
+      "Do + S + V?",
+      "Do you drink tea?"
+     ]
+    ],
+    "affirmative": [
+     "_I drink tea._"
+    ],
+    "negative": [
+     "_I don't drink tea._"
+    ],
+    "question": [
+     "_Do you drink tea?_"
+    ],
+    "short_answers": [
+     "_Yes, I do._"
+    ],
+    "rules": [
+     "El sujeto va siempre, porque el verbo solo no dice quién."
+    ],
+    "exceptions": [
+     "En órdenes no va: _Sit down._"
+    ],
+    "signals": [
+     "every day"
+    ],
+    "comparison": [
+     {
+      "table": {
+       "head": [
+        "Español",
+        "English"
+       ],
+       "rows": [
+        [
+         "Trabajo.",
+         "I work."
+        ]
+       ]
+      }
+     }
+    ],
+    "errors": [
+     [
+      "Is good.",
+      "It is good.",
+      "Falta el sujeto."
+     ]
+    ],
+    "examples": [
+     [
+      "I need water.",
+      "Necesito agua."
+     ],
+     [
+      "I need time.",
+      "Necesito tiempo."
+     ],
+     [
+      "I need help.",
+      "Necesito ayuda."
+     ],
+     [
+      "I need a pen.",
+      "Necesito una lapicera."
+     ],
+     [
+      "I need a chair.",
+      "Necesito una silla."
+     ],
+     [
+      "I need more light.",
+      "Necesito más luz."
+     ],
+     [
+      "I need a break.",
+      "Necesito un descanso."
+     ],
+     [
+      "I need a table.",
+      "Necesito una mesa."
+     ],
+     [
+      "I need an idea.",
+      "Necesito una idea."
+     ],
+     [
+      "I need coffee.",
+      "Necesito café."
+     ]
+    ],
+    "summary": [
+     "Sujeto, verbo y complemento."
+    ],
+    "exercises": [
+     {
+      "id": "ss-1",
+      "type": "sentence_order",
+      "words": [
+       "tea",
+       "likes",
+       "Ana"
+      ],
+      "answer": [
+       "Ana likes tea"
+      ],
+      "why": "Primero quién, después qué hace.",
+      "topic": "sentence-structure"
+     }
+    ]
+   }
+  ],
+  "vocabulary": [
+   {
+    "id": "lamp",
+    "en": "lamp",
+    "es": "lámpara",
+    "type": "sustantivo",
+    "ipa": "/læmp/",
+    "level": "A1",
+    "categories": [
+     "lighting",
+     "furniture"
+    ],
+    "example": "The lamp is on the table.",
+    "example_es": "La lámpara está en la mesa.",
+    "collocations": [
+     "table lamp",
+     "turn on the lamp"
+    ],
+    "note": "Nota opcional."
+   },
+   {
+    "id": "deadline",
+    "en": "deadline",
+    "es": "fecha límite",
+    "type": "sustantivo",
+    "ipa": "/ˈdedlaɪn/",
+    "level": "B1",
+    "categories": [
+     "projects",
+     "tasks"
+    ],
+    "example": "The deadline is on Friday.",
+    "example_es": "La fecha límite es el viernes.",
+    "collocations": [
+     "meet a deadline"
+    ]
+   }
+  ],
+  "exercises": [
+   {
+    "id": "ss-extra-1",
+    "type": "translation",
+    "question": "Trabajo acá.",
+    "answer": [
+     "I work here."
+    ],
+    "why": "El sujeto no se omite.",
+    "topic": "sentence-structure"
+   }
+  ],
+  "verbs": [
+   {
+    "id": "go",
+    "en": "go",
+    "past": "went",
+    "pp": "gone",
+    "es": "ir",
+    "ipa": [
+     "/ɡoʊ/",
+     "/went/",
+     "/ɡɔːn/"
+    ],
+    "group": "Los tres distintos",
+    "rank": 1,
+    "examples": [
+     [
+      "I went home.",
+      "Fui a casa."
+     ],
+     [
+      "She has gone home.",
+      "Se fue a su casa."
+     ]
+    ]
+   }
+  ],
+  "phrases": [
+   {
+    "id": "start-meeting",
+    "title": "Empezar una reunión",
+    "items": [
+     [
+      "Let's start.",
+      "Shall we get started?",
+      "¿Empezamos?"
+     ]
+    ]
+   }
+  ],
+  "practice": [
+   {
+    "id": "sp-hello",
+    "kind": "speaking",
+    "group": "Daily conversations",
+    "question": "Say hello to a neighbor.",
+    "context": "Lo cruzás en la puerta.",
+    "useful": [
+     [
+      "How are you?",
+      "¿Cómo estás?"
+     ]
+    ],
+    "model": "Hi! How are you?",
+    "model_es": "¡Hola! ¿Cómo estás?",
+    "check": [
+     "¿Hiciste una pregunta?"
+    ]
+   },
+   {
+    "id": "li-cafe",
+    "kind": "listening",
+    "group": "Vida diaria",
+    "level": "A2",
+    "title": "At the café",
+    "intro": "Escuchá qué pide.",
+    "lines": [
+     [
+      "Waiter",
+      "What would you like?",
+      "¿Qué te gustaría?"
+     ],
+     [
+      "Customer",
+      "A coffee, please.",
+      "Un café, por favor."
+     ]
+    ],
+    "questions": [
+     {
+      "id": "li-cafe-1",
+      "type": "multiple_choice",
+      "question": "What does the customer want?",
+      "options": [
+       "Tea",
+       "Coffee"
+      ],
+      "answer": 1,
+      "why": "Dice _A coffee, please._"
+     }
+    ]
+   }
+  ],
+  "assessments": [
+   {
+    "id": "week-1",
+    "kind": "weekly",
+    "week": 1,
+    "title": "Evaluación de prueba",
+    "description": "Dos minutos",
+    "intro": "Para probar el motor de evaluaciones.",
+    "minutes": 2,
+    "parts": [
+     {
+      "skill": "grammar",
+      "exercises": [
+       {
+        "id": "week-1-g1",
+        "type": "error_correction",
+        "question": "Is my house.",
+        "answer": [
+         "It is my house."
+        ],
+        "why": "Falta el sujeto.",
+        "topic": "sentence-structure"
+       }
+      ]
+     },
+     {
+      "skill": "reading",
+      "passage": {
+       "title": "A note",
+       "text": "The meeting is at ten."
+      },
+      "exercises": [
+       {
+        "id": "week-1-r1",
+        "type": "multiple_choice",
+        "question": "What time is the meeting?",
+        "options": [
+         "9:00",
+         "10:00"
+        ],
+        "answer": 1,
+        "why": "_At ten._"
+       }
+      ]
+     },
+     {
+      "skill": "listening",
+      "audio": {
+       "lines": [
+        [
+         "Ana",
+         "The box is red.",
+         "La caja es roja."
+        ]
+       ]
+      },
+      "exercises": [
+       {
+        "id": "week-1-l1",
+        "type": "dictation",
+        "answer": [
+         "The box is red."
+        ],
+        "why": "Se escucha completo."
+       }
+      ]
+     },
+     {
+      "skill": "writing",
+      "exercises": [
+       {
+        "id": "week-1-w1",
+        "type": "writing",
+        "question": "Write one sentence about your home.",
+        "model": "My home is small.",
+        "model_es": "Mi casa es chica.",
+        "check": [
+         "¿Tiene verbo?"
+        ],
+        "words_target": 6
+       }
+      ]
+     },
+     {
+      "skill": "speaking",
+      "exercises": [
+       {
+        "id": "week-1-s1",
+        "type": "speaking",
+        "question": "Say your name and your city.",
+        "model": "I'm Ana, and I live in Rosario.",
+        "check": [
+         "¿Usaste _I_?"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "notes": [
+   {
+    "id": "nota-1",
+    "title": "Nota de prueba",
+    "content": [
+     "Un párrafo.",
+     {
+      "tip": "Acepta los mismos bloques que las explicaciones."
+     }
+    ]
+   }
+  ]
+ }
+}

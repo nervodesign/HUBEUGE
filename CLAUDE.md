@@ -38,6 +38,8 @@ Este repositorio es **público**, y este archivo también: no escribir acá dato
 | `js/casa.js` | Gastos casa, casi igual al código de `casa.html` |
 | `js/plan.js` y `css/9-plan.css` | Sección Salud: plan, entrenamiento guiado, timer con sonido, comidas y controles |
 | `js/ciclo.js` | Mi ciclo, dentro de Salud |
+| `js/ingles-datos.js`, `js/ingles-ejercicios.js`, `js/ingles-importar.js`, `js/ingles.js` y `css/10-ingles.css` | English Academy: datos y nube, motor de ejercicios, importar/copias/impresión, pantallas |
+| `ingles/` y `ENGLISH_ACADEMY_IMPORT_SCHEMA.md` | Estructura del curso, esquema JSON, ejemplos mínimos y guía del formato |
 | `js/diseno-actual.js` | Aviso de actualización y capas `v3` a `v6` |
 | `css/1-base.css` a `css/7-relieve.css` | Estilos originales y capas de tema |
 | `css/8-diseno-actual.css` | Diseño actual, `v2` a `v6` |
@@ -52,7 +54,7 @@ Este repositorio es **público**, y este archivo también: no escribir acá dato
 
 Se abren con `goSection(nombre)` y el `body` lleva la clase `s-<sección>`:
 `midia` = Hoy, `calendario` = Agenda, `tareas` = Objetivos y tareas, `notas`, `fin` = Finanzas,
-`casa` = Gastos casa, `parque` = Parque Futura, `objetivo` = Salud, `search`.
+`casa` = Gastos casa, `parque` = Parque Futura, `objetivo` = Salud, `ingles` = English Academy, `search`.
 
 ### Capas: gana la última definición
 
@@ -90,6 +92,11 @@ Muchos botones llaman funciones por nombre desde texto (`onclick="..."`): buscar
 - `hub_ciclo`: datos íntimos, solo en los datos privados.
 - `hub_donde`: último lugar abierto (solo en el dispositivo, no se sincroniza); al volver antes de 4 horas la app abre ahí.
 - `hub_guias` (guías extra que se suman desde un archivo en Salud, Comer): contenido privado, **nunca en el repositorio** ni en los mensajes de commit.
+- **English Academy**: el contenido del curso lo arma ChatGPT, que es el profesor, y se importa desde la app. **No escribir contenido académico ni subirlo al repositorio**: acá solo va la muestra de `ingles/ejemplos/`.
+  - `hub_en`: el avance (se sincroniza como el resto). `hub_en_abierta` y `hub_en_programa`: solo en el dispositivo.
+  - El contenido va en IndexedDB (`english-academy`) y en una fila propia de `hub_data` (`euge_2026_ingles`), comprimida. Se baja solo si cambió. No sumarlo a `SB_SYNC_KEYS`: pesaría en cada sincronización.
+  - Grabaciones de voz: solo en el dispositivo, nunca se suben.
+  - Si cambia el formato, cambian juntos el validador (`enRevisar`), `ingles/esquema.json`, los ejemplos y la guía. Los `id` no se renombran: son la llave del avance.
 - `hub_gym_*` (viejo Gym): no tiene pantalla, la reemplaza el plan, pero **sus datos se conservan** y siguen contando en Progreso.
 - `hub_horas` (vieja sección Horas/Toggl): no está en el menú, pero **sus datos se conservan**.
 - `?forcepush=1` y `?resync=1` son modos de recuperación: no usarlos sin explicarlo y tener el OK.

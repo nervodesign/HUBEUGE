@@ -1,0 +1,44 @@
+{
+ "schema": "hubeuge-english",
+ "version": "1.0",
+ "kind": "program",
+ "sample": true,
+ "items": [
+  {
+   "id": "week-01",
+   "week": 1,
+   "title": "Sentence Structure",
+   "topics": [
+    "Sujeto, verbo y complemento",
+    "Verbo to be"
+   ],
+   "lessons": [
+    {
+     "id": "w01d1",
+     "title": "Clase 1",
+     "minutes": 40
+    },
+    {
+     "id": "w01d2",
+     "title": "Clase 2",
+     "minutes": 20
+    },
+    {
+     "id": "w01d3",
+     "title": "Clase 3",
+     "minutes": 40
+    },
+    {
+     "id": "w01d4",
+     "title": "Clase 4",
+     "minutes": 20
+    },
+    {
+     "id": "w01d5",
+     "title": "Clase 5",
+     "minutes": 40
+    }
+   ]
+  }
+ ]
+}

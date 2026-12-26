@@ -1,0 +1,13 @@
+{
+ "schema": "hubeuge-english",
+ "version": "1.0",
+ "kind": "categories",
+ "sample": true,
+ "items": [
+  {
+   "id": "garden",
+   "name": "Jardín",
+   "group": "Personal & Daily Life"
+  }
+ ]
+}
