@@ -130,3 +130,7 @@ html body .ci-mes button.on{outline:2px solid var(--tx);outline-offset:1px}.ci-m
 .ci-ref{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0 0;font-size:12px;color:var(--su)}.ci-ref span{display:flex;align-items:center;gap:6px}.ci-ref i{width:12px;height:12px;border-radius:4px}.ci-ref .si{background:var(--fa)}.ci-ref .est{box-shadow:inset 0 0 0 1.5px #CC8799}.ci-ref .pt{width:6px;height:6px;border-radius:6px;background:var(--ve)}
 .ci-sin{display:flex;flex-wrap:wrap;gap:8px}html body .ci-sin button{min-height:44px;padding:8px 16px;border-radius:22px;border:1px solid var(--li);background:var(--ca)}html body .ci-sin button.on{background:var(--fl);border-color:var(--fa);color:var(--fa);font-weight:500}
 .ci-h{padding:12px 16px;border-top:1px solid var(--li)}.ci-h:first-child{border:0}.ci-h b{display:block;font-weight:500;font-size:14px}.ci-nota{margin:16px 0 0;font-size:12px;color:var(--su)}
+
+/* últimos 5 segundos del reloj */
+.pl-num.ya{animation:plLate .5s ease-out}@keyframes plLate{0%{transform:scale(1.12)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.pl-num.ya{animation:none}}

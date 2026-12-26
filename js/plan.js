@@ -104,7 +104,7 @@ function plPasos(p,l,ses,n){
     '<button class="pl-link" onclick="plTab(\'comer\')">Elegir otras comidas</button><button class="pl-link" onclick="plComo()">Cómo funciona el plan</button>';}
 function plCaminata(){var l=plL();if(l.cam[pl_dia])delete l.cam[pl_dia];else l.cam[pl_dia]=1;plGuardar(l);rObjetivo();}
 function plClaseHecha(id){var l=plL();if(l.ses[id])delete l.ses[id];else l.ses[id]={f:pl_dia<plHoy()?pl_dia:plHoy()};plGuardar(l);rObjetivo();if(l.ses[id])showToast('Clase hecha: vas '+plAvance().h+' de '+plAvance().n);}
-function plComo(){var p=plP();plAbrir('<h2 class="g">Cómo funciona</h2><ol class="pl-ol"><li><b>Mirá Hoy.</b> Tenés la clase, las comidas y los pasos del día. Tildá cada cosa cuando la hacés.</li><li><b>Tocá Empezar para entrenar.</b> Ves el video y la app te marca cada ejercicio y cada descanso, con sonido.</li><li><b>Elegí tus comidas en Comer.</b> Tocá un día y una opción para cada comida. Si no elegís, te queda la sugerida.</li><li><b>Terminá la clase y avanzás.</b> Sube tu porcentaje y aparece la clase que sigue. Son '+plAvance().n+' en '+p.semanas.length+' semanas.</li><li><b>¿No pudiste un día?</b> Abrí la clase y pasala a otra fecha.</li></ol>');}
+function plComo(){var p=plP();plAbrir('<h2 class="g">Cómo funciona</h2><ol class="pl-ol"><li><b>Mirá Hoy.</b> Tenés la clase, las comidas y los pasos del día. Tildá cada cosa cuando la hacés.</li><li><b>Tocá Empezar para entrenar.</b> Ves el video y la app te marca cada ejercicio y cada descanso, con sonido: te avisa en los últimos 5 segundos y cuando termina.</li><li><b>Elegí tus comidas en Comer.</b> Tocá un día y una opción para cada comida. Si no elegís, te queda la sugerida.</li><li><b>Terminá la clase y avanzás.</b> Sube tu porcentaje y aparece la clase que sigue. Son '+plAvance().n+' en '+p.semanas.length+' semanas.</li><li><b>¿No pudiste un día?</b> Abrí la clase y pasala a otra fecha.</li></ol>');}
 function plHoyHTML(p,l){
   var d=pl_dia,n=Math.floor(plDif(l.ini,d)/7),ses=plDelDia(d),cu=plCurso(),esHoy=d===plHoy();
   var h=plTira(p,l,function(f){var q=plDelDia(f);return q.length&&q.every(function(y){return y.h;})?'ok':q.length?'si':'';});
@@ -187,7 +187,7 @@ function plGuia(i){var g=plP().guia[i];plAbrir('<h2 class="g">'+calEsc(g.t)+'</h
 function plVerSesion(id){
   var p=plP(),l=plL(),x=plSesion(id),d=p.dias[x.d],cu=plCurso();
   plAbrir('<h2 class="g">'+calEsc(d.n)+'</h2><p class="pl-p">Semana '+(x.s+1)+' · '+calEsc(d.d)+'</p>'+
-    '<p class="pl-nota">Primero, '+p.mov.min+' minutos de movilidad. Después, los circuitos en orden: hacés los ejercicios uno detrás del otro y repetís las series. La app te marca los descansos.</p><div class="pl-dos">'+plSegm([['gym','Gym'],['casa','Casa']],l.casa?'casa':'gym','plLugar')+plSegm([['con','Con impacto'],['sin','Sin impacto']],l.si?'sin':'con','plImpacto')+'</div>'+
+    '<p class="pl-nota">Primero, '+p.mov.min+' minutos de movilidad. Después, los circuitos en orden: hacés los ejercicios uno detrás del otro y repetís las series. La app te marca los descansos.</p><div class="pl-dos">'+plSegm([['gym','Gym'],['casa','Casa']],l.casa?'casa':'gym','plLugar')+plSegm([['con','Con impacto'],['sin','Sin impacto']],l.si?'sin':'con','plImpacto')+'</div><div class="pl-lt" style="margin-top:24px"><span>Avisos del reloj</span><button class="pl-link" onclick="plProbar()">Probar sonido</button></div>'+plSegm([['si','Suena siempre'],['mus','Con mi música']],l.musica?'mus':'si','plMusica')+'<p class="pl-nota">'+(l.musica?'Se mezcla con Spotify, pero con el iPhone en silencio no se escucha.':'Suena aunque el iPhone esté en silencio. Puede pausar la música de otra app.')+'</p>'+
     d.bl.map(function(b,i){var s=b.m==='amrap'?plVal(b.min,x.s)+' minutos':plVal(b.s,x.s)+' series';return '<div class="pl-lt" style="margin-top:24px"><span>Circuito '+(i+1)+'</span><span>'+s+'</span></div><div class="pl-card">'+plEjs(b,x.s,l,i)+'</div>';}).join('')+
     (x.h?'':'<label class="pl-cam" style="margin-top:24px">Hacerlo otro día<input type="date" value="'+x.f+'" onchange="plMover(\''+id+'\',this.value)"></label>'),
     x.h?'<button class="pl-btn g" onclick="plDeshacer(\''+id+'\')">Marcar como pendiente</button><button class="pl-btn" onclick="plEmpezar(\''+id+'\')">Repetir</button>':'<button class="pl-btn" onclick="plEmpezar(\''+id+'\')">'+(cu&&cu.id===id?'Seguir entrenando':'Empezar')+'</button>');
@@ -232,13 +232,23 @@ function plAnotar(){if(pl_e&&pl_e.fase!=='fin')localStorage.setItem('hub_plan_cu
 function plDespierta(){try{if(navigator.wakeLock&&!pl_lock)navigator.wakeLock.request('screen').then(function(w){if(!pl_e){w.release();return;}pl_lock=w;w.addEventListener('release',function(){pl_lock=null;});}).catch(function(){});}catch(e){}}
 
 // ── sonido ──
-function plAudio(){try{if(!pl_ac){var A=window.AudioContext||window.webkitAudioContext;pl_ac=new A();try{navigator.audioSession.type='transient';}catch(e){}}
+function plAudio(){try{if(!pl_ac){var A=window.AudioContext||window.webkitAudioContext;pl_ac=new A();pl_ac.onstatechange=function(){if(pl_ac.state==='running')plSonar();};}
+  // 'playback' suena aunque el iPhone esté en silencio; 'transient' convive con la música de otra app, pero respeta el silencio
+  try{navigator.audioSession.type=plL().musica?'transient':'playback';}catch(e){}
   if(pl_ac.state!=='running')pl_ac.resume().then(plSonar).catch(function(){});}catch(e){}}
 function plBip(cu,hz,du){var o=pl_ac.createOscillator(),g=pl_ac.createGain();o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(0.0001,cu);g.gain.exponentialRampToValueAtTime(0.9,cu+0.015);g.gain.setValueAtTime(0.9,cu+du*0.6);g.gain.exponentialRampToValueAtTime(0.0001,cu+du);o.connect(g);g.connect(pl_ac.destination);o.start(cu);o.stop(cu+du+0.03);pl_osc.push(o);}
 function plCallar(){pl_osc.forEach(function(o){try{o.stop();}catch(e){}});pl_osc=[];}
 // Programa los pitidos en el reloj del audio: así salen a tiempo aunque la pantalla esté ocupada.
-function plSonar(){plCallar();if(!pl_ac||pl_ac.state!=='running'||!pl_e||!pl_e.t||pl_e.t.queda!=null||plL().mudo)return;
-  var q=plQueda(),n=pl_ac.currentTime;[3,2,1].forEach(function(i){if(q>i-0.05)plBip(n+Math.max(0,q-i),660,0.16);});if(q>0)plBip(n+q,990,0.7);}
+// Cinco avisos que suben de a poco y un final largo.
+var pl_pro=null;
+function plSonar(){plCallar();pl_pro=null;if(!pl_ac||pl_ac.state!=='running'||!pl_e||!pl_e.t||pl_e.t.queda!=null||plL().mudo)return;
+  var q=plQueda(),n=pl_ac.currentTime;if(q<=0)return;[5,4,3,2,1].forEach(function(i){if(q>i-0.05)plBip(n+Math.max(0,q-i),i>3?520:660,0.16);});plFinal(n+q);pl_pro={n:n,q:q};}
+function plFinal(cu){plBip(cu,990,0.28);plBip(cu+0.3,1320,0.8);}
+// Un video, una llamada o la pantalla apagada pueden dormir el audio: se despierta y se vuelve a poner en hora.
+function plCuidar(){if(!pl_ac||plL().mudo)return;if(pl_ac.state!=='running'){if(Date.now()-(plCuidar.u||0)>900){plCuidar.u=Date.now();plAudio();}return;}
+  if(!pl_pro||Math.abs(pl_pro.q-(pl_ac.currentTime-pl_pro.n)-plQueda())>0.25)plSonar();}
+function plProbar(){plAudio();var f=function(){if(pl_ac&&pl_ac.state==='running'){var n=pl_ac.currentTime+0.05;[0,1,2].forEach(function(i){plBip(n+i*0.4,660,0.16);});plFinal(n+1.2);}};if(pl_ac&&pl_ac.state==='running')f();else if(pl_ac)pl_ac.resume().then(f).catch(function(){});}
+function plMusica(k){var l=plL();l.musica=k==='mus'?1:0;plGuardar(l);plProbar();plVerSesion(pl_hoja);}
 function plMudo(){var l=plL();l.mudo=l.mudo?0:1;plGuardar(l);if(l.mudo)plCallar();else{plAudio();if(pl_ac&&pl_ac.state==='running'){plSonar();plBip(pl_ac.currentTime,990,0.3);}}plPinta();}
 
 // ── reloj ──
@@ -247,10 +257,10 @@ function plReloj(k,s,desde){pl_e.t={k:k,dur:s,fin:(desde||Date.now())+s*1000,que
 function plPausa(si){var t=pl_e.t;if(!t)return;if(t.queda==null){t.queda=Math.max(0,plQueda());plCallar();}else if(!si){t.fin=Date.now()+t.queda*1000;t.queda=null;plAudio();plSonar();}plAnotar();plPinta();}
 function plSumar(){var t=pl_e.t;if(!t)return;t.dur+=15;if(t.queda!=null)t.queda+=15;else t.fin+=15000;plSonar();plAnotar();plPinta();}
 function plTic(){if(!pl_e||!pl_e.t||pl_e.t.queda!=null)return;var n=0,v=false;
-  while(pl_e&&pl_e.t&&pl_e.t.queda==null&&plQueda()<=0&&n++<60){v=true;var t=pl_e.t;if(Date.now()-t.fin<1500)try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}plVence(t);}
-  if(v){plAnotar();plPinta();}else plNumero();}
-function plNumero(){var t=pl_e&&pl_e.t;if(!t)return;var q=plQueda();document.querySelectorAll('#pl-ent .pl-num').forEach(function(e){var x=plSeg(q);if(e.textContent!==x)e.textContent=x;});var r=document.getElementById('pl-aro');if(r)r.style.strokeDashoffset=289*(1-Math.min(1,q/t.dur));}
-function plVence(t){var b=plB();pl_osc=[];pl_e.t=null; // el pitido final ya está sonando: que termine
+  while(pl_e&&pl_e.t&&pl_e.t.queda==null&&plQueda()<=0&&n++<60){v=true;var t=pl_e.t;if(Date.now()-t.fin<1500&&!pl_pro&&pl_ac&&pl_ac.state==='running'&&!plL().mudo)plFinal(pl_ac.currentTime);if(Date.now()-t.fin<1500)try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}plVence(t);}
+  if(v){plAnotar();plPinta();}else{plCuidar();plNumero();}}
+function plNumero(){var t=pl_e&&pl_e.t;if(!t)return;var q=plQueda();document.querySelectorAll('#pl-ent .pl-num').forEach(function(e){var x=plSeg(q);if(e.textContent!==x){e.textContent=x;e.classList.remove('ya');if(q<=5){void e.offsetWidth;e.classList.add('ya');}}});var r=document.getElementById('pl-aro');if(r)r.style.strokeDashoffset=289*(1-Math.min(1,q/t.dur));}
+function plVence(t){var b=plB();pl_osc=[];pl_pro=null;pl_e.t=null; // el pitido final ya está sonando: que termine
   if(t.k==='mov')plBloque(0);
   else if(t.k==='serie'||t.k==='bloque'){pl_e.fase='hacer';if(t.k==='serie'&&b.m==='min')plReloj('min',b.seg,t.fin);}
   else if(t.k==='min'){pl_e.ej++;if(pl_e.ej<b.e.length)plReloj('min',b.seg,t.fin);else plFinSerie(t.fin);}
