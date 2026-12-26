@@ -60,7 +60,7 @@ function enCalGuardar(){var g=enL().cfg,f=document.getElementById('en-ini').valu
 // ── ventana de estudio (clase, tema, tarjetas, evaluación) ──
 var enTm=null,enUlt=0,enFoco=null,enAlCerrar=null;
 function enCapa(tit,html,pie,pc){
-  var o=plCapa('en-capa'),ya=o.classList.contains('on');if(!ya)enFoco=document.activeElement;enCallar();enGrabParar();enDichos=[];
+  var o=plCapa('en-capa'),ya=o.classList.contains('on');if(!ya)enFoco=document.activeElement;enCallar();enGrabParar();
   o.innerHTML='<div class="en-v"><header><button class="pl-x" aria-label="Cerrar" onclick="enSalir()">'+plIc('x',22)+'</button><span>'+enE(tit)+'</span><i></i>'+enSonBtn()+'</header>'+(pc!=null?'<div class="pl-barra en-bar"><i style="width:'+pc+'%"></i></div>':'')+'<div class="en-cu pl" id="en-cu"></div><footer class="pl-pie" id="en-pie"></footer></div>';
   document.getElementById('en-cu').innerHTML=html;document.getElementById('en-pie').innerHTML=pie||'';o.classList.add('on');
   if(!ya){enUlt=Date.now();clearInterval(enTm);enTm=setInterval(enTiempo,15000);o.querySelector('.pl-x').focus({preventScroll:true});}}
@@ -160,7 +160,7 @@ function enHalla(){var q=enPla(en_bus).trim();return function(){return !q||[].so
 function enChips(a){return '<div class="en-chips">'+a.map(function(x){return '<button class="'+(en_fil===x[0]?'on':'')+'" aria-pressed="'+(en_fil===x[0])+'" onclick="en_fil=en_fil===\''+x[0]+'\'?\'\':\''+x[0]+'\';enBibPinta()">'+x[1]+'</button>';}).join('')+'</div>';}
 function enNada(t){return '<div class="pl-vacio"><p>'+t+'</p></div>';}
 function enBibHTML(){
-  var l=enL(),ha=enHalla(),h='';enDichos=[];
+  var l=enL(),ha=enHalla(),h='';
   if(en_bib==='gram'){var gs=Object.keys(enC.grammar).map(function(k){return enC.grammar[k];}).filter(function(g){var x=l.gram[g.id]||{};return ha(g.title,g.keywords,JSON.stringify(g.what||''),EN_CATG[g.category])&&(!en_fil||(en_fil==='fav'?x.fav:en_fil==='vis'?x.v:!x.v));});
     h=enChips([['fav','Favoritos'],['vis','Ya vistos'],['nue','Sin ver']])+Object.keys(EN_CATG).map(function(c){var a=gs.filter(function(g){return g.category===c;});return a.length?enSec(EN_CATG[c])+'<div class="pl-card">'+a.map(function(g){var x=l.gram[g.id]||{};return plFila(enE(g.title),(g.level||'')+(x.v?' · visto el '+enFecha(x.v):'')+(x.fav?' · favorito':''),"enTemaVer('"+enE(g.id)+"')",'abajo');}).join('')+'</div>':'';}).join('')+(gs.length?'':enNada(Object.keys(enC.grammar).length?'No encontré temas con eso.':'Los temas que importes quedan acá para siempre.'))+'';}
   else if(en_bib==='voc'){var vs=enVocLista().filter(function(w){return ha(w.en,w.es);});
