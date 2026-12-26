@@ -121,7 +121,7 @@ html body.s-casa .cs-hero.nf .ft{gap:8px}
 @media(max-width:360px){html body.s-casa .an-bars{gap:3px}html body.s-casa .an-c{min-width:0}html body.s-casa .an-c small{font-size:9.5px!important}html body.s-casa .an-c:nth-child(n+8) .an-v{left:auto!important;right:0!important;transform:none!important}}
 @media(max-width:360px){html body.s-casa .an-c:nth-child(even) small{visibility:hidden}}
 /* iPhone: el sistema difumina unos 40 px debajo de la hora (igual que en css/12-diseno-pro.css) */
-@media(max-width:900px){html body.s-casa .cs-hero{height:258px}html body.s-casa .cs-hero.nf{height:192px}html body.s-casa .cs-hero :is(.t,.ft,.cs-atras){top:40px}html body.s-casa .cs-sec{margin-top:26px}.cm-cab{padding-top:calc(40px + env(safe-area-inset-top))}html body.s-casa .ch-top{padding-top:36px!important}}
+@media(max-width:900px){html body.s-casa .cs-hero{height:258px}html body.s-casa .cs-hero.nf{height:192px}html body.s-casa .cs-hero :is(.t,.ft,.cs-atras){top:40px}html body.s-casa .cs-sec{margin-top:26px}}
 /* Foto despejada: los botones van arriba, fuera de la foto, y la tarjeta apenas la pisa, para no tapar caras. Se ve entera hasta 350 px de alto. */
 html body.s-casa .cs-hero.cs-hero:not(.nf){height:auto;background:none!important;border-radius:0;padding-top:60px;overflow:visible}
 html body.s-casa .cs-hero:not(.nf) img{display:block;height:auto!important;min-height:220px;max-height:350px;object-fit:cover!important;object-position:50% 45%!important;border-radius:32px}
