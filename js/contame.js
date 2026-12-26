@@ -22,7 +22,7 @@ function ctCerrar(){var d=ctEl('ct');if(!d)return;d.remove();document.body.class
 function ctTam(){var d=ctEl('ct');if(d&&window.visualViewport){d.style.height=visualViewport.height+'px';d.style.top=visualViewport.offsetTop+'px';ctBajar();}}
 function ctBajar(){var m=ctEl('ct-m');if(m)m.scrollTop=m.scrollHeight;}
 function ctPinta(){var el=ctEl('ct-m');if(!el)return;var ch=ctEl('ct-ch'),ante=ct.vis||0;ct.vis=ct.m.length;ch.innerHTML=ct.m.length?ctAccesos():'';
-  if(!ct.m.length){el.innerHTML='<div class="ct-cero">'+v7Chica()+'<h3>¿Qué anotamos?</h3><p>Hablá o escribí con tus palabras. También podés pegar varios gastos juntos, uno por renglón.</p><div class="ct-acc">'+ctAccesos()+'</div></div>';return;}var pend=ct.m.filter(function(x){return x.p&&x.e==='ver';});
+  if(!ct.m.length){el.innerHTML='<div class="ct-cero">'+v7Oso()+'<h3>¿Qué anotamos?</h3><p>Hablá o escribí con tus palabras. También podés pegar varios gastos juntos, uno por renglón.</p><div class="ct-acc">'+ctAccesos()+'</div></div>';return;}var pend=ct.m.filter(function(x){return x.p&&x.e==='ver';});
   el.innerHTML=ct.m.map(function(x,i){return '<div class="'+(x.a?'ct-a'+(x.ok?' ok':''):'ct-y')+(i>=ante?' nue':'')+(x.p&&x.e==='ver'?' fic':'')+'">'+(x.p?ctFicha(x,i):x.h)+(x.b?'<div class="ct-b">'+x.b.map(function(b,j){return '<button class="'+(b[2]||'')+'" onclick="ctBoton('+i+','+j+')">'+b[0]+'</button>';}).join('')+'</div>':'')+'</div>';}).join('')+
     (pend.length>1?'<div class="ct-b ct-tod"><button class="g" onclick="ctGuardarTodo()">Guardar los '+pend.length+'</button></div>':'');ctBajar();}
 function ctDice(h,o){ct.m.push(Object.assign({a:1,h:h},o||{}));}

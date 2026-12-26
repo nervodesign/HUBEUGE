@@ -101,9 +101,9 @@ function v3HoyHTML(){
     v7Plata(n).map(function(x){return '<button class="v7-p" onclick="'+x[5]+'"><small>'+x[3]+'</small><b>'+x[4]+'</b><small>'+(x[6]||'')+'</small></button>';}).join('');
   var _p=[];if(evs.length)_p.push(evs.length===1?'una cosa en la agenda':evs.length+' cosas en la agenda');if(tars.length)_p.push(tars.length===1?'una tarea':tars.length+' tareas');var subt=_p.length?'Hoy tenés '+_p.join(' y ')+'.':'El día es todo tuyo.';
   var en='';try{en=enTarjetaHoy();}catch(e){console.log(e);}
-  return '<div class="v3h v7h"><header class="v7-top"><div class="v7-num m'+(n.getMonth()+1)+'" aria-hidden="true" style="--foto:url(../'+v7Foto(n.getMonth())+')">'+n.getDate()+'</div><div class="v7-sal"><p>'+DIAS[n.getDay()]+' '+n.getDate()+' de '+CAL_MESES[n.getMonth()]+'</p><h1 class="v3-h1">'+sal+', Euge</h1><p class="s">'+subt+'</p></div>'+v7Chica()+'</header>'+
+  return '<div class="v3h v7h"><header class="v7-top"><div class="v7-num m'+(n.getMonth()+1)+'" aria-hidden="true" style="--foto:url(../'+v7Foto(n.getMonth())+')">'+n.getDate()+'</div><div class="v7-sal"><p>'+DIAS[n.getDay()]+' '+n.getDate()+' de '+CAL_MESES[n.getMonth()]+'</p><h1 class="v3-h1">'+sal+', Euge</h1><p class="s">'+subt+'</p></div>'+v7Oso()+'</header>'+
     '<div class="v7-cols"><section class="v7-dia"><div class="v7-h"><h2>Tu día</h2><button onclick="tarAbrir()">'+v3Ic('plus',16,2)+'Nueva tarea</button></div>'+dia+'</section>'+
-    '<section class="v7-lado">'+(en?v7Chica('aso'):'')+en+'<div class="v7-pl">'+plh+'</div></section></div>'+
+    '<section class="v7-lado">'+(en?v7Oso('aso'):'')+en+'<div class="v7-pl">'+plh+'</div></section></div>'+
     '<section class="v7-sem"><h2>Lo que viene</h2><div>'+v7Semana(n)+'</div></section></div>';
 }
 function v3Init(){try{v3Nav();}catch(e){console.log(e);}try{v3Tabbar();}catch(e){console.log(e);}try{if(aSection==='midia')rMiDia();}catch(e){}}

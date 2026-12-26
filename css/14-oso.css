@@ -1,0 +1,18 @@
+/* ═══ El osito de la agenda: juega a las escondidas ═══ */
+.oso{display:block;width:200px;height:auto;overflow:hidden;pointer-events:none;flex:none}.oso g{transform-box:view-box}
+@media(prefers-reduced-motion:no-preference){
+  .os-cu{transform-origin:120px 228px;animation:osR 4.5s ease-in-out infinite}@keyframes osR{50%{transform:scale(1.008,.988)}}
+  .os-bi{transform-origin:86px 144px;animation:osI 9s ease-in-out infinite}@keyframes osI{0%,24%,92%,100%{transform:none}32%,84%{transform:rotate(-50deg)}42%,52%{transform:rotate(-38deg)}47%,57%{transform:rotate(-58deg)}62%{transform:rotate(-50deg)}}
+  .os-bd{transform-origin:154px 144px;animation:osD 9s ease-in-out infinite}@keyframes osD{0%,26%,90%,100%{transform:none}34%,82%{transform:rotate(50deg)}}
+  .os-ca{transform-origin:120px 128px;animation:osC 9s ease-in-out infinite}@keyframes osC{0%,26%,92%,100%{transform:none}38%{transform:rotate(-4deg)}58%{transform:rotate(4deg)}76%{transform:rotate(-1deg)}}
+  .os-oj{transform-origin:120px 77px;animation:osO 9s infinite}@keyframes osO{0%,43%,47%,68%,72%,100%{transform:none}45%,70%{transform:scaleY(.08)}}
+  .os-pi{transform-origin:70px 222px;animation:osP 9s ease-in-out infinite}.os-pd{transform-origin:170px 222px;animation:osQ 9s ease-in-out infinite}
+  @keyframes osP{0%,32%,70%,100%{transform:none}42%,60%{transform:rotate(-7deg)}51%{transform:none}}@keyframes osQ{0%,34%,72%,100%{transform:none}44%,62%{transform:rotate(7deg)}53%{transform:none}}
+}
+.v7-top .oso{margin-left:auto;align-self:flex-end;width:216px;margin-bottom:-40px}
+.v7-top:has(.oso)+*{position:relative}
+.ct-cero{position:relative}.ct-cero .oso{width:150px;margin:0 0 20px;background:#F8EAF3;border-radius:32px;padding:12px 8px 0;box-sizing:border-box}body.theme-dark .ct-cero .oso{background:#4A3830}
+@media(max-width:1100px){.v7-top .oso{width:150px}}
+@media(max-width:768px){.v7-top .oso{display:none}.ct-cero .oso{width:136px}}
+.v7-lado .aso{display:none}
+@media(max-width:768px){.v7-lado .aso{display:block;width:104px;margin:-20px 20px 0 auto}.v7-lado .v3-s-en{position:relative;z-index:1}}

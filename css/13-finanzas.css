@@ -81,5 +81,5 @@ html body #ct#ct #ct-t{border:0!important;border-radius:27px!important;backgroun
 @media(max-width:768px){html body.s-fin #fin-views .view[id^="view-m"].on{padding-top:0!important}}
 html body .ct#cg#cg #cg-n{min-width:44px}
 @media(max-width:360px){html body .ct:not(.cg) .ct-h small{display:none}html body #ct#ct #ct-t::placeholder{font-size:14px}}
-@media(max-height:700px){html body .ct .ct-cero .chica{width:104px;margin-bottom:12px}}
-@media(max-height:600px){html body .ct .ct-cero .chica{display:none}}
+@media(max-height:700px){html body .ct .ct-cero .oso{width:104px;margin-bottom:12px}}
+@media(max-height:600px){html body .ct .ct-cero .oso{display:none}}
