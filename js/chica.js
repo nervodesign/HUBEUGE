@@ -3,7 +3,7 @@
 function v7Chica(cl){return '<svg class="chica '+(cl||'')+'" viewBox="0 0 240 230" aria-hidden="true" focusable="false">'+
   '<g class="ch-cu">'+
     // pelo de atrás
-    '<path class="ch-pb" fill="#3B1C22" d="M120 26c-39 0-60 27-60 63 0 27-3 45-14 66-6 12 1 26 14 30 21 6 40 0 60 0s41 6 61 0c13-4 19-18 13-30-11-21-14-39-14-66 0-36-21-63-60-63z"/>'+
+    '<path class="ch-pb" fill="#C4935C" d="M120 26c-39 0-60 27-60 63 0 27-3 45-14 66-6 12 1 26 14 30 21 6 40 0 60 0s41 6 61 0c13-4 19-18 13-30-11-21-14-39-14-66 0-36-21-63-60-63z"/>'+
     // cuerpo
     '<path fill="#E9B79C" d="M106 126h28v28c0 9-28 9-28 0z"/><path fill="#D99F84" d="M106 134c8 9 20 9 28 0v7c-8 8-20 8-28 0z"/>'+
     '<path fill="#B53389" d="M105 147c-26 5-45 15-51 40-3 13-5 28-5 43h142c0-15-2-30-5-43-6-25-25-35-51-40-6 9-24 9-30 0z"/>'+
@@ -19,8 +19,8 @@ function v7Chica(cl){return '<svg class="chica '+(cl||'')+'" viewBox="0 0 240 23
       '<ellipse cx="80" cy="90" rx="6" ry="9" fill="#F2C6AC"/><ellipse cx="160" cy="90" rx="6" ry="9" fill="#F2C6AC"/><circle cx="79" cy="101" r="3" fill="#CC8799"/><circle cx="161" cy="101" r="3" fill="#CC8799"/>'+
       '<ellipse cx="96" cy="105" rx="8" ry="5" fill="#E59FA6" opacity=".55"/><ellipse cx="144" cy="105" rx="8" ry="5" fill="#E59FA6" opacity=".55"/>'+
       '<g class="ch-oj"><ellipse cx="104" cy="91" rx="4.200" ry="5.500" fill="#3B1C22"/><ellipse cx="136" cy="91" rx="4.200" ry="5.500" fill="#3B1C22"/><circle cx="105.600" cy="89" r="1.400" fill="#fff"/><circle cx="137.600" cy="89" r="1.400" fill="#fff"/></g>'+
-      '<path fill="none" stroke="#3B1C22" stroke-width="2.400" stroke-linecap="round" d="M97 79c4-3 9-3 13-1M130 78c4-2 9-2 13 1M97.500 87.500l-3-2M142.500 87.500l3-2"/><path fill="none" stroke="#D08E78" stroke-width="2.400" stroke-linecap="round" d="M119 98c-1 3 0 5 3 5"/>'+
+      '<path fill="none" stroke="#7A4B34" stroke-width="2.400" stroke-linecap="round" d="M97 79c4-3 9-3 13-1M130 78c4-2 9-2 13 1M97.500 87.500l-3-2M142.500 87.500l3-2"/><path fill="none" stroke="#D08E78" stroke-width="2.400" stroke-linecap="round" d="M119 98c-1 3 0 5 3 5"/>'+
       '<path fill="#A3344F" d="M109 111c7 3 15 3 22 0-1 9-6 13-11 13s-10-4-11-13z"/><path fill="#fff" d="M111.500 112.200c6 2 11 2 17 0-.4 2-1 3-1.600 4-4 1.300-9.800 1.300-13.800 0-.6-1-1.200-2-1.600-4z"/>'+
       // flequillo
-      '<path fill="#4A242B" d="M120 22c-34 0-52 22-50 60 1 9 4 15 8 18 1-20 7-33 21-42 9 7 24 10 40 6 13 8 21 20 23 36 4-3 7-9 8-18 2-38-16-60-50-60z"/><path fill="none" stroke="#6B3A41" stroke-width="3" stroke-linecap="round" d="M88 50c7-9 17-14 29-15"/>'+
+      '<path fill="#DDB37C" d="M120 22c-34 0-52 22-50 60 1 9 4 15 8 18 1-20 7-33 21-42 9 7 24 10 40 6 13 8 21 20 23 36 4-3 7-9 8-18 2-38-16-60-50-60z"/><path fill="none" stroke="#F1D7AE" stroke-width="3" stroke-linecap="round" d="M88 50c7-9 17-14 29-15"/>'+
     '</g></g></svg>';}
