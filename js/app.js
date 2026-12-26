@@ -1786,6 +1786,8 @@ function todosAnios(){var r=[[ANIO_BASE,M26||S.meses]];Object.keys(S.anios||{}).
 function aniosDisp(){var a={};a[ANIO_BASE]=1;a[new Date().getFullYear()+1]=1;a[new Date().getFullYear()]=1;Object.keys(S.anios||{}).forEach(function(k){a[k]=1;});return Object.keys(a).map(Number).filter(function(y){return y>=ANIO_BASE;}).sort();}
 function finAnio(y,m){y=+y;if(y===anioVer)return;S.meses=M26;anioVer=y;anioAplicar();if(typeof m==='number')aM=m;try{goFin(aV||'month',aM);}catch(e){try{renderAll();}catch(e2){}}}
 function finCerrado(y){return !!(S&&S.cerrados&&S.cerrados[+y]);}
+// Un año cerrado queda protegido, salvo el mes en curso: diciembre se puede cargar hasta el 31 aunque el año ya esté cerrado.
+function finSePuede(y,m){var h=new Date();return !finCerrado(y)||(+y===h.getFullYear()&&+m===h.getMonth());}
 function finAvisoCerrado(){try{showToast('El '+anioVer+' está cerrado: solo para mirar');}catch(e){}}
 function finPuedeCerrar(){var a=aniosDisp();return !finCerrado(anioVer)&&a.indexOf(anioVer+1)>=0;}
 function finCerrarAnio(y){y=+y;if(!confirm('¿Cerrar el '+y+'?\n\nVas a poder ver todo exactamente igual que hoy, pero sin cargar ni borrar movimientos de ese año. No se borra nada y lo podés reabrir cuando quieras.\n\nDespués seguís cargando en el '+(y+1)+'.'))return;
@@ -6698,7 +6700,7 @@ function fvAbrir(text){
     if(isNaN(monto)||monto<=0){var mi=document.getElementById('fv-m');mi.style.borderColor='#E6A9BD';mi.focus();return;}
     var cat=document.getElementById('fv-c').value;var mp=document.getElementById('fv-p').value||'';
     var dv=document.getElementById('fv-d').value;var fd=new Date();if(dv){var q=dv.split('-');fd=new Date(+q[0],+q[1]-1,+q[2]);}
-    if(finCerrado(fd.getFullYear())){showToast('El '+fd.getFullYear()+' está cerrado: cargalo en otro año');return;}var mesIdx=fd.getMonth();var MSx=(typeof mesesDe==='function')?mesesDe(fd.getFullYear()):S.meses;if(!S||!MSx||!MSx[mesIdx]){showToast('No encontré ese mes en Finanzas');return;}
+    if(!finSePuede(fd.getFullYear(),fd.getMonth())){showToast('El '+fd.getFullYear()+' está cerrado: cargalo en otro año');return;}var mesIdx=fd.getMonth();var MSx=(typeof mesesDe==='function')?mesesDe(fd.getFullYear()):S.meses;if(!S||!MSx||!MSx[mesIdx]){showToast('No encontré ese mes en Finanzas');return;}
     var dsc=document.getElementById('fv-x').value.trim();
     if(document.getElementById('fv-tp').value==='cuota'){var ccv=parseInt(document.getElementById('fv-cc').value,10)||1,ctv=parseInt(document.getElementById('fv-ct').value,10)||0;dsc=dsc+(dsc?' ':'')+'('+ccv+'/'+(ctv||'?')+')';}
     var txn={desc:dsc,monto:monto,cat:cat,fecha:String(fd.getDate()).padStart(2,'0')+'/'+String(mesIdx+1).padStart(2,'0'),mp:mp,mpLabel:(MP[mp]&&MP[mp].l)||''};

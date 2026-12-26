@@ -14,7 +14,7 @@ Este repositorio es **público**, y este archivo también: no escribir acá dato
 
 ## Reglas que no se pueden romper
 
-1. Nunca borrar ni modificar datos de Finanzas, ni un movimiento. "Cerrar año" tiene que seguir igual (2026 cerrado en solo lectura, carga en 2027).
+1. Nunca borrar ni modificar datos de Finanzas, ni un movimiento. "Cerrar año" tiene que seguir igual (2026 cerrado en solo lectura, carga en 2027). Única excepción, pedida por la dueña: Contame y la carga rápida pueden **agregar** en el mes en curso aunque el año esté cerrado (`finSePuede`).
 2. Gastos casa queda exactamente igual. No tocar `casa.html`. La otra persona conserva su acceso. La sección `casa` de la app también se ve igual (letra Jost).
 3. Parque Futura y Finanzas mantienen todas sus funciones y su forma de trabajar. Solo puede cambiar el diseño.
 4. Nunca subir datos personales, gastos ni el JSON de Parque Futura.
@@ -41,6 +41,7 @@ Este repositorio es **público**, y este archivo también: no escribir acá dato
 | `js/ingles-datos.js`, `js/ingles-vida.js`, `js/ingles-ejercicios.js`, `js/ingles-juegos.js`, `js/ingles-importar.js`, `js/ingles-guia.js`, `js/ingles.js` y `css/10-ingles.css` | English Academy: datos y nube, sonidos y festejos, motor de ejercicios, juegos, importar/copias/impresión, portadas/introducción/cuadros/recordatorio, pantallas |
 | `img/ingles/` | Portadas de las clases: fotos CC0, con su origen en `CREDITOS.md` |
 | `ingles/` y `ENGLISH_ACADEMY_IMPORT_SCHEMA.md` | Estructura del curso, esquema JSON, ejemplos mínimos y guía del formato |
+| `js/contame.js` y `css/11-contame.css` | Contame: chat para anotar gastos, ingresos, ahorros, tareas, listas y notas. Funciona en el dispositivo, sin servicios externos; la plata siempre se confirma antes de guardar |
 | `js/diseno-actual.js` | Aviso de actualización y capas `v3` a `v6` |
 | `css/1-base.css` a `css/7-relieve.css` | Estilos originales y capas de tema |
 | `css/8-diseno-actual.css` | Diseño actual, `v2` a `v6` |
