@@ -10,15 +10,20 @@ function ctNum(n){return Number(n).toLocaleString('es-AR',{maximumFractionDigits
 // ── abrir y dibujar ──
 function ctAbrir(){
   if(ctEl('ct'))return;var d=document.createElement('div');d.id='ct';d.className='ct';d.setAttribute('role','dialog');d.setAttribute('aria-label','Contame');
-  d.innerHTML='<div class="ct-c"><header><div><h2>Contame</h2><small>Lo anoto en su lugar</small></div><button class="ct-x" aria-label="Cerrar" onclick="ctCerrar()">'+plIc('x',20)+'</button></header><div class="ct-m" id="ct-m" aria-live="polite"></div><div class="ct-cmds" id="ct-cmds"></div><form class="ct-in" onsubmit="ctEnviar();return false"><textarea id="ct-t" rows="1" aria-label="Escribí lo que querés anotar" placeholder="Escribí / o contame…" enterkeyhint="send" oninput="ctEscribe()" onkeydown="ctTecla(event)"></textarea><button aria-label="Enviar">'+v3Ic('envia',20,1.9)+'</button></form></div>';
+  d.innerHTML='<div class="ct-c"><header><span class="v7-oso">'+window.HUB_LOGO+'</span><div><h2>Contame</h2><small>Lo anoto en su lugar</small></div><button class="ct-x" aria-label="Todas las secciones" onclick="ctCerrar();v7Menu()">'+v3Ic('menu',20,1.8)+'</button><button class="ct-x" aria-label="Cerrar" onclick="ctCerrar()">'+plIc('x',20)+'</button></header><div class="ct-m" id="ct-m" aria-live="polite"></div><div class="ct-cmds" id="ct-cmds"></div><div class="ct-ch" id="ct-ch"></div><form class="ct-in" onsubmit="ctEnviar();return false"><textarea id="ct-t" rows="1" aria-label="Escribí lo que querés anotar" placeholder="Pagué 15 mil de súper…" enterkeyhint="send" oninput="ctEscribe()" onkeydown="ctTecla(event)"></textarea><button type="button" class="ct-mic" aria-label="Hablar" onclick="ctHablar(this)">'+V7_MIC+'</button><button class="ct-env" aria-label="Enviar">'+v3Ic('envia',20,1.9)+'</button></form></div>';
   document.body.appendChild(d);document.body.classList.add('ct-on');
-  if(!ct.m.length)ct.m.push({a:1,h:'Escribí <b>/</b> y elegí, o contame con tus palabras.<br><small>Podés pegar varios gastos juntos, uno por renglón.</small>'});
-  ctPinta();ctTam();if(window.visualViewport)visualViewport.addEventListener('resize',ctTam);if(innerWidth>700)ctEl('ct-t').focus();}
+  ctPinta();ctTam();if(window.visualViewport)visualViewport.addEventListener('resize',ctTam);if(innerWidth>768)ctEl('ct-t').focus();}
+var V7_MIC='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+function ctHablar(b){fvMic(b,ctEl('ct-t'),function(){ctEnviar();});}
+// Accesos: la plata abre la carga simple; lo demás deja el comando listo para escribir.
+var CT_ACC=[['Gasto','fin',"cgAbrir('gasto')"],['Ingreso','baja',"cgAbrir('ing')"],['Ahorro','chan',"cgAbrir('aho')"],['Servicio','luz',"cgAbrir('serv')"],['Tarea','chkc',"ctElige('tarea')"],['Evento','cal','ctCerrar();calAgregarEvento(tarHoy())'],['Lista','list',"ctElige('lista')"],['Nota','nota',"ctElige('nota')"]];
+function ctAccesos(){return CT_ACC.map(function(a,i){return '<button type="button" class="k'+i+'" onclick="'+a[2]+'"><i>'+v3Ic(a[1],22,1.6)+'</i>'+a[0]+'</button>';}).join('');}
 function ctCerrar(){var d=ctEl('ct');if(!d)return;d.remove();document.body.classList.remove('ct-on');if(window.visualViewport)visualViewport.removeEventListener('resize',ctTam);if(aSection==='midia'||aSection==='fin'||aSection==='tareas'||aSection==='notas'||aSection==='calendario')renderAll();}
 function ctTam(){var d=ctEl('ct');if(d&&window.visualViewport){d.style.height=visualViewport.height+'px';d.style.top=visualViewport.offsetTop+'px';ctBajar();}}
 function ctBajar(){var m=ctEl('ct-m');if(m)m.scrollTop=m.scrollHeight;}
-function ctPinta(){var el=ctEl('ct-m');if(!el)return;var pend=ct.m.filter(function(x){return x.p&&x.e==='ver';});
-  el.innerHTML=ct.m.map(function(x,i){return '<div class="'+(x.a?'ct-a'+(x.ok?' ok':''):'ct-y')+'">'+(x.p?ctFicha(x,i):x.h)+(x.b?'<div class="ct-b">'+x.b.map(function(b,j){return '<button class="'+(b[2]||'')+'" onclick="ctBoton('+i+','+j+')">'+b[0]+'</button>';}).join('')+'</div>':'')+'</div>';}).join('')+
+function ctPinta(){var el=ctEl('ct-m');if(!el)return;var ch=ctEl('ct-ch'),ante=ct.vis||0;ct.vis=ct.m.length;ch.innerHTML=ct.m.length?ctAccesos():'';
+  if(!ct.m.length){el.innerHTML='<div class="ct-cero">'+v7Chica()+'<h3>¿Qué anotamos?</h3><p>Hablá o escribí con tus palabras. También podés pegar varios gastos juntos, uno por renglón.</p><div class="ct-acc">'+ctAccesos()+'</div></div>';return;}var pend=ct.m.filter(function(x){return x.p&&x.e==='ver';});
+  el.innerHTML=ct.m.map(function(x,i){return '<div class="'+(x.a?'ct-a'+(x.ok?' ok':''):'ct-y')+(i>=ante?' nue':'')+(x.p&&x.e==='ver'?' fic':'')+'">'+(x.p?ctFicha(x,i):x.h)+(x.b?'<div class="ct-b">'+x.b.map(function(b,j){return '<button class="'+(b[2]||'')+'" onclick="ctBoton('+i+','+j+')">'+b[0]+'</button>';}).join('')+'</div>':'')+'</div>';}).join('')+
     (pend.length>1?'<div class="ct-b ct-tod"><button class="g" onclick="ctGuardarTodo()">Guardar los '+pend.length+'</button></div>':'');ctBajar();}
 function ctDice(h,o){ct.m.push(Object.assign({a:1,h:h},o||{}));}
 function ctBoton(i,j){var x=ct.m[i],b=x.b&&x.b[j];if(!b)return;x.b=null;b[1](x);ctPinta();}
@@ -81,7 +86,7 @@ function ctTxtMonto(p){return (ctEsUsd(p)?'USD ':'$ ')+ctNum(p.monto);}
 function ctCuando(f){var i=calISO(f);return i===tarHoy()?'Hoy':i===tarSumarDias(tarHoy(),-1)?'Ayer':f.getDate()+' de '+CAL_MESES[f.getMonth()].toLowerCase()+(f.getFullYear()!==new Date().getFullYear()?' de '+f.getFullYear():'');}
 function ctFicha(x,i){var p=x.p,cl=(AC[p.cat]||allC()[p.cat]||{}).l||'Otros',R=function(a,b){return '<div><span>'+a+'</span><b>'+b+'</b></div>';};
   if(x.e==='editar')return 'Corregí lo que haga falta:<div class="ct-f ed"><label>Monto<input id="ct-e-m" inputmode="decimal" value="'+String(p.monto).replace('.',',')+'"></label>'+(p.usd?'<label>Dólares<input id="ct-e-u" inputmode="decimal" value="'+String(p.usd).replace('.',',')+'"></label>':'')+'<label>Categoría<select id="ct-e-c">'+catOpts()+'</select></label><label>Pago<select id="ct-e-p">'+mpOpts()+'</select></label><label>Fecha<input id="ct-e-f" type="date" value="'+calISO(p.f)+'"></label><label>Detalle<input id="ct-e-d" value="'+calEsc(p.desc)+'"></label></div><div class="ct-b"><button class="g" onclick="ctEditado('+i+')">Listo</button></div>';
-  var f='<div class="ct-f">'+R('Categoría',calEsc(cl))+(p.usd?R('Dólares','USD '+ctNum(p.usd))+R('Pesos','$ '+ctNum(p.monto))+R('Cambio','$ '+ctNum(p.monto/p.usd)):R('Monto',ctTxtMonto(p)))+(p.mp&&MP[p.mp]?R('Pago',calEsc(MP[p.mp].l)):'')+(p.ct?R('Cuota',(p.cc||1)+' de '+p.ct):'')+R('Fecha',ctCuando(p.f))+(p.desc&&fvNorm(p.desc)!==fvNorm(cl)?R('Detalle',calEsc(p.desc)):'')+'</div>';
+  var f='<div class="ct-f">'+(p.usd?'':'<div class="ct-big"><b>'+ctTxtMonto(p)+'</b></div>')+R('Categoría',calEsc(cl))+(p.usd?R('Dólares','USD '+ctNum(p.usd))+R('Pesos','$ '+ctNum(p.monto))+R('Cambio','$ '+ctNum(p.monto/p.usd)):'')+(p.mp&&MP[p.mp]?R('Pago',calEsc(MP[p.mp].l)):'')+(p.ct?R('Cuota',(p.cc||1)+' de '+p.ct):'')+R('Fecha',ctCuando(p.f))+(p.desc&&fvNorm(p.desc)!==fvNorm(cl)?R('Detalle',calEsc(p.desc)):'')+'</div>';
   if(x.e==='ver')return 'Voy a guardar '+(p.usd?'esta compra':IS_ING.has(p.cat)?'este ingreso':IS_AHO.has(p.cat)||p.cat==='regalo_usd'?'este ahorro':'este gasto')+':'+f+'<div class="ct-b"><button class="g" onclick="ctGuardar('+i+')">Guardar</button><button onclick="ctEditar('+i+')">Cambiar</button><button class="q" aria-label="Descartar" onclick="ctQuitar('+i+')">'+plIc('x',18)+'</button></div>';
   if(x.e==='no')return 'Listo, no lo guardé.';
   return '<span class="ct-t">'+plIc('chk',16)+calEsc(cl)+' · '+ctTxtMonto(p)+'</span><small>En Finanzas, '+CAL_MESES[p.f.getMonth()].toLowerCase()+' de '+p.f.getFullYear()+'</small><div class="ct-b"><button onclick="ctDeshacer('+i+')">Deshacer</button></div>';}
@@ -91,15 +96,66 @@ function ctEditar(i){ctUnaEdicion();var x=ct.m[i];x.e='editar';ctPinta();ctEl('c
 function ctEditado(i){var x=ct.m[i],p=x.p,m=ctVal('ct-e-m'),f=ctEl('ct-e-f').value,c=ctEl('ct-e-c').value;if(!(m>0)){showToast('Revisá el monto');ctEl('ct-e-m').focus();return;}if(!f){showToast('Elegí la fecha');return;}
   p.monto=m;if(p.usd){var u=ctVal('ct-e-u');if(!(u>0)){showToast('Revisá los dólares');return;}p.usd=USD_COMPRA_CATS.has(c)?u:0;}p.cat=c;p.mp=ctEl('ct-e-p').value;p.f=calParse(f);p.desc=ctEl('ct-e-d').value.trim();x.e='ver';ctPinta();}
 function ctQuitar(i){ct.m[i].e='no';ctPinta();}
-function ctGuardar(i,calla){var x=ct.m[i],p=x.p;if(x.e!=='ver')return false;var y=p.f.getFullYear(),m=p.f.getMonth();
-  if(!finSePuede(y,m)){ctDice(CAL_MESES[m]+' de '+y+' ya está cerrado, así que no lo guardé. Cambiá la fecha, o reabrí el '+y+' desde Finanzas.');ctPinta();return false;}
-  var M=mesesDe(y);if(!M||!M[m]){ctDice('No encontré ese mes en Finanzas.');ctPinta();return false;}
+// Único lugar donde el chat y la carga simple escriben en Finanzas. Devuelve el movimiento guardado, o un texto con el motivo si no se puede.
+function ctMete(p){var y=p.f.getFullYear(),m=p.f.getMonth();
+  if(!finSePuede(y,m))return CAL_MESES[m]+' de '+y+' ya está cerrado, así que no lo guardé. Cambiá la fecha, o reabrí el '+y+' desde Finanzas.';
+  var M=mesesDe(y);if(!M||!M[m])return 'No encontré ese mes en Finanzas.';
   var d=p.desc;if(p.ct)d=(d?d+' ':'')+'('+(p.cc||1)+'/'+p.ct+')';
   var t={desc:d,monto:p.monto,cat:p.cat,fecha:('0'+p.f.getDate()).slice(-2)+'/'+('0'+(m+1)).slice(-2),mp:p.mp||'',mpLabel:(MP[p.mp]&&MP[p.mp].l)||''};if(p.usd)t.montoUsd=p.usd;
-  M[m].txns.push(t);save();x.e='ok';x.ok=1;x.t=JSON.stringify(t);if(!calla)ctPinta();return true;}
+  M[m].txns.push(t);save();return t;}
+function ctSaca(p,t){var l=(mesesDe(p.f.getFullYear())||[])[p.f.getMonth()];if(!l)return false;for(var k=l.txns.length-1;k>=0;k--)if(JSON.stringify(l.txns[k])===t){l.txns.splice(k,1);save();return true;}return false;}
+function ctGuardar(i,calla){var x=ct.m[i],t;if(x.e!=='ver')return false;t=ctMete(x.p);
+  if(typeof t==='string'){ctDice(t);ctPinta();return false;}
+  x.e='ok';x.ok=1;x.t=JSON.stringify(t);if(!calla)ctPinta();return true;}
 function ctGuardarTodo(){ct.m.slice().forEach(function(x,i){if(x.p&&x.e==='ver')ctGuardar(i,1);});ctPinta();}
-function ctDeshacer(i){var x=ct.m[i],y=x.p.f.getFullYear(),m=x.p.f.getMonth(),l=(mesesDe(y)||[])[m];if(!l||x.e!=='ok')return;
-  for(var k=l.txns.length-1;k>=0;k--)if(JSON.stringify(l.txns[k])===x.t){l.txns.splice(k,1);save();x.e='ver';x.ok=0;ctPinta();return;}showToast('Ese movimiento ya cambió: revisalo en Finanzas');}
+function ctDeshacer(i){var x=ct.m[i];if(x.e!=='ok')return;if(ctSaca(x.p,x.t)){x.e='ver';x.ok=0;ctPinta();}else showToast('Ese movimiento ya cambió: revisalo en Finanzas');}
+
+// ── carga simple: el monto, en qué y listo. Guarda los mismos datos de siempre ──
+var cg=null,CG_DEF={gasto:['super_propio','verduleria','diesel','farmacia','salidas','otros'],ing:['sueldo_nervo','parque_futura','rendimientos','otros_ing'],aho:['ahorro_ars','dolar_efectivo','dolar_uala','regalo_usd']};
+function cgTipo(c){return IS_ING.has(c)?'ing':IS_AHO.has(c)||c==='regalo_usd'?'aho':'gasto';}
+// Lo que más usás, primero: se cuenta en tus propios movimientos.
+function cgMas(q,t,n,def){var c={},C=allC();todosAnios().forEach(function(a){a[1].forEach(function(m){(m.txns||[]).forEach(function(x){if(x[q]&&cgTipo(x.cat)===t&&!(q==='cat'&&t==='gasto'&&IS_FIJO.has(x.cat)&&!F7_DIA[x.cat]))c[x[q]]=(c[x[q]]||0)+1;});});});
+  return Object.keys(c).sort(function(a,b){return c[b]-c[a];}).concat(def).filter(function(k,i,l){return l.indexOf(k)===i&&(q==='cat'?C[k]:MP[k]);}).slice(0,n);}
+function cgAbrir(t,y,m){
+  var h=new Date(),f=new Date(h.getFullYear(),h.getMonth(),h.getDate());if(m!==undefined&&(y!==h.getFullYear()||m!==h.getMonth()))f=new Date(y,m,Math.min(h.getDate(),new Date(y,m+1,0).getDate()));
+  cg={t:t||'gasto',cat:'',mp:'',f:f,base:f,cu:0,man:0,todasC:0,todasP:0,sv:'',nue:0};if(cg.t==='serv'&&!f7Servicios(f.getFullYear(),f.getMonth()).length)cg.nue=1;var d=ctEl('cg');if(d)d.remove();d=document.createElement('div');d.id='cg';d.className='ct cg';d.setAttribute('role','dialog');d.setAttribute('aria-label','Cargar movimiento');
+  d.innerHTML='<form class="cg-c" onsubmit="cgGuardar();return false"><header><h2>Cargar</h2><button type="button" class="ct-x" aria-label="Cerrar" onclick="cgCerrar()">'+plIc('x',20)+'</button></header><div class="cg-s"><div class="cg-t" id="cg-t"></div>'+
+    '<label class="cg-m"><span id="cg-mo">$</span><input id="cg-n" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Monto" oninput="cgMonto(this)"></label>'+
+    '<label class="cg-u" id="cg-uw"><small>Dólares que compraste</small><input id="cg-u" inputmode="decimal" autocomplete="off" placeholder="USD" oninput="cgBoton()"></label>'+
+    '<input id="cg-d" class="cg-d" autocomplete="off" aria-label="Detalle" placeholder="¿Qué fue? (opcional)" oninput="cgDetalle(this.value)">'+
+    '<div id="cg-r"></div></div><footer><button class="cg-ok" id="cg-ok">Guardar</button></footer></form>';
+  d.addEventListener('click',function(e){if(e.target===d)cgCerrar();});d.addEventListener('keydown',function(e){if(e.key==='Escape')cgCerrar();});document.body.appendChild(d);cgPinta();ctEl('cg-n').focus();}
+function cgCerrar(){var d=ctEl('cg');if(d)d.remove();cg=null;}
+function cgChip(on,t,ac){return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+!!on+'" onclick="'+ac+'">'+t+'</button>';}
+function cgPinta(){
+  var C=allC(),T=cg.t,t=T==='serv'?'gasto':T,mas=cgMas('cat',t,6,CG_DEF[t]);if(cg.cat&&mas.indexOf(cg.cat)<0)mas.unshift(cg.cat);
+  ctEl('cg-t').innerHTML=[['ing','Ingreso'],['gasto','Gasto'],['serv','Servicio'],['aho','Ahorro']].map(function(x){return cgChip(T===x[0],x[1],"cgCambia('"+x[0]+"')");}).join('');ctEl('cg-d').placeholder=T==='serv'?'Nombre del servicio':'¿Qué fue? (opcional)';ctEl('cg-d').style.display=T==='serv'&&!cg.nue?'none':'';
+  var h=T==='serv'?'<h3>Qué servicio</h3><div class="cg-ch">'+f7Servicios(cg.f.getFullYear(),cg.f.getMonth()).map(function(z){return cgChip(cg.sv===z.id,(z.pago?plIc('chk',14)+' ':'')+calEsc(z.d),"cgServ('"+z.id+"')");}).join('')+cgChip(cg.nue,'Otro','cgServNuevo()')+'</div>':'';
+  if(T!=='serv'||cg.nue)h+='<h3>En qué</h3><div class="cg-ch">'+mas.map(function(k){return cgChip(cg.cat===k,calEsc((C[k]||{}).l||k),"cg.man=1;cg.cat='"+k+"';cgPinta()");}).join('')+(t==='gasto'||cg.todasC?cgChip(0,'Ver todas','cg.todasC=!cg.todasC;cgPinta()'):'')+'</div>'+(cg.todasC?'<select id="cg-c" aria-label="Todas las categorías" onchange="cg.man=1;cg.cat=this.value;cg.todasC=0;cgPinta()"><option value="">Elegí una categoría</option>'+catOpts()+'</select>':'');
+  var ps=cgMas('mp',t,4,['galicia','mercadopago','visa','efectivo']);if(cg.mp&&ps.indexOf(cg.mp)<0)ps.unshift(cg.mp);
+  h+='<h3>'+(t==='gasto'?'Con qué pagaste':'Dónde')+'</h3><div class="cg-ch">'+ps.map(function(k){return cgChip(cg.mp===k,calEsc(MP[k].l),"cg.mp=cg.mp==='"+k+"'?'':'"+k+"';cgPinta()");}).join('')+cgChip(0,'Ver todos','cg.todasP=!cg.todasP;cgPinta()')+'</div>'+(cg.todasP?'<select id="cg-p" aria-label="Todos los medios de pago" onchange="cg.mp=this.value;cg.todasP=0;cgPinta()">'+mpOpts()+'</select>':'');
+  var i=calISO(cg.f),hoy=tarHoy(),ay=tarSumarDias(hoy,-1),suelto=i!==hoy&&i!==ay;
+  h+='<h3>Cuándo</h3><div class="cg-ch">'+cgChip(i===hoy,'Hoy','cgDia(tarHoy())')+cgChip(i===ay,'Ayer','cgDia(tarSumarDias(tarHoy(),-1))')+'<label class="cg-f'+(suelto?' on':'')+'">'+(suelto?ctCuando(cg.f):'Otro día')+'<input type="date" id="cg-f" aria-label="Otro día" value="'+i+'" onchange="cgDia(this.value)"></label>'+(t==='gasto'?cgChip(cg.cu,'En cuotas','cg.cu=!cg.cu;cgPinta()'):'')+'</div>'+
+    (cg.cu&&t==='gasto'?'<div class="cg-cu">Cuota <input id="cg-cc" inputmode="numeric" aria-label="Número de cuota" value="'+(cg.cc||1)+'" oninput="cg.cc=parseInt(this.value,10)||1"> de <input id="cg-ct" inputmode="numeric" aria-label="Total de cuotas" value="'+(cg.ct||'')+'" placeholder="3" oninput="cg.ct=parseInt(this.value,10)||0"></div>':'');
+  ctEl('cg-r').innerHTML=h;ctEl('cg-uw').classList.toggle('on',USD_COMPRA_CATS.has(cg.cat)&&cg.cat!=='ahorro_ars');ctEl('cg-mo').textContent=IS_USD_MOV.has(cg.cat)?'USD':'$';cgBoton();}
+function cgCambia(t){cg.t=t;cg.sv='';cg.nue=t==='serv'&&!f7Servicios(cg.f.getFullYear(),cg.f.getMonth()).length;cg.cat='';cg.man=0;cg.todasC=cg.todasP=0;cgDetalle(ctEl('cg-d').value);cgPinta();}
+function cgDia(v){if(v)cg.f=calParse(v);cgPinta();}
+// Mientras escribís el detalle, propone la categoría. Si ya elegiste una, no la cambia.
+function cgDetalle(v){if(cg.man)return;var c='';if(fvNorm(v).length>2)try{var q=fvParse((cg.t==='ing'?'cobré ':cg.t==='aho'?'ahorré ':'pagué ')+v);c=q.cat&&q.cat!=='otros'&&q.cat!=='otros_ing'&&cgTipo(q.cat)===(cg.t==='serv'?'gasto':cg.t)?q.cat:'';}catch(e){}if(c!==cg.cat){cg.cat=c;cgPinta();}}
+function cgMonto(i){var v=i.value.replace(/[^\d,]/g,''),p=v.split(','),e=p[0].replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+$)/g,'.');i.value=e+(p.length>1?','+p[1].slice(0,2):'');cgBoton();}
+function cgNum(id){var v=String((ctEl(id)||{}).value||'').trim();if(/,/.test(v)||/\d\.\d{3}(\D|$)/.test(v))v=v.replace(/\./g,'');return parseFloat(v.replace(',','.'))||0;}
+function cgBoton(){var n=cgNum('cg-n'),b=ctEl('cg-ok');b.classList.toggle('no',!n||!cg.cat);b.textContent=!n?'Poné el monto':!cg.cat?(cg.t==='serv'&&!cg.nue?'Elegí el servicio':'Elegí en qué'):'Guardar '+(IS_USD_MOV.has(cg.cat)?'USD ':'$ ')+ctNum(n);}
+function cgGuardar(){var n=cgNum('cg-n');if(!(n>0)){ctEl('cg-n').focus();return;}if(!cg.cat){var r=ctEl('cg-r');r.classList.remove('ojo');r.offsetTop;r.classList.add('ojo');return;}
+  if(cg.cu&&cg.t==='gasto'&&!(cg.ct>0)){ctEl('cg-ct').focus();showToast('¿En cuántas cuotas?');return;}
+  var p={cat:cg.cat,monto:n,usd:USD_COMPRA_CATS.has(cg.cat)&&cg.cat!=='ahorro_ars'?cgNum('cg-u'):0,mp:cg.mp,f:cg.f,desc:ctEl('cg-d').value.trim(),cc:cg.cc||1,ct:cg.cu&&cg.t==='gasto'?cg.ct:0},t=ctMete(p);
+  if(typeof t==='string'){showToast(t);return;}var js=JSON.stringify(t),nue=cg.nue&&cg.t==='serv'&&p.desc;cgCerrar();
+  if(nue){var L=fxLoad();if(!L)L=p.f.getFullYear()===anioVer?fxInit(p.f.getMonth()):[];if(!L.some(function(z){return fxKey(z.cat,z.desc)===fxKey(p.cat,p.desc);})){L.push({id:'fx'+Date.now().toString(36),desc:p.desc,cat:p.cat,mp:p.mp,manual:true,nuevo:n});fxStore(L);}}
+  if(ctEl('ct')){ct.m.push({a:1,p:p,e:'ok',ok:1,t:js});ctPinta();return;}
+  var ver=function(){if(aSection==='fin'){try{if(anioVer===p.f.getFullYear())rMonth(p.f.getMonth());}catch(e){}}else if(aSection==='midia')rMiDia();};ver();
+  showUndoToast('Guardado: '+ctTxtMonto(p),function(){if(ctSaca(p,js))ver();});}
+// Servicios: se elige cuál y ya vienen puestos el nombre, la categoría, con qué lo pagás y el último monto.
+function cgServ(id){var x=f7Servicios(cg.f.getFullYear(),cg.f.getMonth()).find(function(z){return z.id===id;});if(!x)return;cg.sv=id;cg.cat=x.cat;cg.man=1;cg.nue=0;cg.mp=x.mp;ctEl('cg-d').value=x.d;var n=ctEl('cg-n');n.value=x.ult?String(Math.round(x.ult)):'';cgMonto(n);cgPinta();n.focus();n.select();}
+function cgServNuevo(){cg.sv='';cg.nue=1;cg.cat='';cg.man=0;ctEl('cg-n').value='';ctEl('cg-d').value='';cgPinta();ctEl('cg-d').focus();}
 
 // ── tareas, listas, notas y el día ──
 function ctId(){return String(Date.now())+Math.floor(Math.random()*900+100);}

@@ -266,8 +266,9 @@ function enTarjetaHoy(){
   var l=enL(),h=enHoy(),x=l.idx||[],ids=x.map(function(k){return k[0];}),plan=enPlan(ids),fin=function(k){return (l.cl[k[0]]||{}).fin;},k=x.find(function(y){return y[2]&&!fin(y);}),lista=x.find(function(y){return y[2]&&fin(y)===h;});
   var hay=x.some(function(y){return y[2];});if(hay&&!k&&!lista)return '';
   var c=k?l.cl[k[0]]||{}:{},f=k?plan[k[0]]:'',ya=!!(lista&&!c.paso),t=ya?lista:k;
-  return '<div class="v3-s-en"><div class="v3-lt" style="margin-bottom:8px">Inglés</div><div class="v3-grp en-tj" onclick="'+(!hay||ya?"goSection('ingles')":"enDesdeHoy('"+k[0]+"')")+'"><span class="v3-ico" style="background:'+(ya?'#EEF3EE;color:#4F6A54':'#F8EAF3;color:#B53389')+'">'+v3Ic(ya?'chk':'ingles',20)+'</span><span class="g">'+
+  return '<div class="v3-s-en"><div class="v3-lt" style="margin-bottom:8px">Inglés</div><div class="v3-grp en-tj" style="--foto:url(../img/ingles/'+enTapaHoy(t,x)+'.jpg)" onclick="'+(!hay||ya?"goSection('ingles')":"enDesdeHoy('"+k[0]+"')")+'"><span class="v3-ico" style="background:'+(ya?'#EEF3EE;color:#4F6A54':'#F8EAF3;color:#B53389')+'">'+v3Ic(ya?'chk':'ingles',20)+'</span><span class="g">'+
     (!hay?'<b>Tu academia está lista</b><small>Falta importar la primera clase</small>':'<small>'+(ya?'Clase de hoy lista':c.paso?'La dejaste empezada':f===h?'Tu clase de hoy':f<h?'Clase pendiente':'Próxima: '+enFecha(f,1))+'</small><b>'+enE(t[1])+'</b>'+(ya?'':'<small>'+t[2]+' minutos</small>'))+'</span><button class="v3-btn">'+(!hay?'Abrir':ya?'Ver':c.paso?'Seguir':'Empezar')+'</button></div></div>';}
+function enTapaHoy(t,x){var c='';try{c=t&&enClase(t[0]).cover;}catch(e){}return EN_TAPAS.indexOf(c)>=0?c:EN_TAPAS[Math.max(0,t?x.indexOf(t):0)%EN_TAPAS.length];}
 function enDesdeHoy(id){goSection('ingles');enAbrirClase(id);}
 
 // ── sección ──

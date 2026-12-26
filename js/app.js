@@ -1802,7 +1802,7 @@ function finLoad(){
     S={...DB,...p,meses:DB.meses.map((dm,i)=>{const pm=p.meses&&p.meses[i];return pm?{...dm,...pm,txns:pm.txns||dm.txns}:dm;})};
   }else S=JSON.parse(JSON.stringify(DB));}
   catch(e){S=JSON.parse(JSON.stringify(DB));}
-  try{if(S.cerrados&&S.cerrados[anioVer]){var _ny=anioVer;while(S.cerrados[_ny])_ny++;anioVer=_ny;}}catch(e){}
+  try{if(S.cerrados&&S.cerrados[anioVer]&&anioVer!==new Date().getFullYear()){var _ny=anioVer;while(S.cerrados[_ny])_ny++;anioVer=_ny;}}catch(e){}
   anioAplicar();
 }
 function save(auto){
@@ -2046,7 +2046,7 @@ function rAnual(){
   document.getElementById('an-gas').textContent=fmt(tG);
   document.getElementById('an-bal').textContent=fmt(tIng-tG-tAho);
   const usdEl=document.getElementById('an-usd');
-  if(usdEl)usdEl.innerHTML=fmtU(tUSD)+(tUSDenARS>0?`<div style="font-size:11px;color:#3B6D11;margin-top:3px;font-weight:600">≈ ${fmt(tUSDenARS)} ARS</div>`:'');
+  if(usdEl)usdEl.innerHTML=fmtU(tUSD)+(tUSDenARS>0?`<div style="font-size:11px;color:#4F7556;margin-top:3px;font-weight:600">≈ ${fmt(tUSDenARS)} ARS</div>`:'');
 
   // ── Gráfico 1: Ingresos / Gastos / Ahorros (mejorado con línea de ahorro) ──
   if(DC.anual)DC.anual.destroy();
@@ -2057,11 +2057,11 @@ function rAnual(){
       data:{
         labels:MS,
         datasets:[
-          {label:'Ingresos',data:Ing,backgroundColor:'rgba(59,109,17,.55)',borderRadius:5,borderWidth:0,order:2},
-          {label:'Gastos',data:G,backgroundColor:'rgba(200,88,48,.5)',borderRadius:5,borderWidth:0,order:2},
-          {label:'Ahorro',data:Aho,backgroundColor:'rgba(92,52,82,.4)',borderRadius:5,borderWidth:0,order:2},
-          {label:'% Ahorro',data:PctAho,type:'line',yAxisID:'y2',borderColor:'#854F0B',borderWidth:2,
-           pointBackgroundColor:'#854F0B',pointRadius:4,tension:.35,fill:false,order:1,
+          {label:'Ingresos',data:Ing,backgroundColor:'#77957B',borderRadius:5,borderWidth:0,order:2},
+          {label:'Gastos',data:G,backgroundColor:'#CC8799',borderRadius:5,borderWidth:0,order:2},
+          {label:'Ahorro',data:Aho,backgroundColor:'#6B2C52',borderRadius:5,borderWidth:0,order:2},
+          {label:'% Ahorro',data:PctAho,type:'line',yAxisID:'y2',borderColor:'#B53389',borderWidth:2,
+           pointBackgroundColor:'#B53389',pointRadius:4,pointHoverRadius:7,tension:.35,fill:false,order:1,
            datalabels:{display:false}}
         ]
       },
@@ -2076,7 +2076,7 @@ function rAnual(){
         scales:{
           x:{grid:{display:false},ticks:{color:'#8B6B5A',font:{size:10}}},
           y:{grid:{color:'rgba(201,102,122,0.06)'},ticks:{color:'#8B6B5A',font:{size:10},callback:v=>'$'+Math.round(v/1000)+'k'}},
-          y2:{position:'right',grid:{display:false},ticks:{color:'#854F0B',font:{size:10},callback:v=>v+'%'},min:0,max:100}
+          y2:{position:'right',grid:{display:false},ticks:{color:'#6E5864',font:{size:10},callback:v=>v+'%'},min:0,max:100}
         }
       }
     });
@@ -2090,13 +2090,13 @@ function rAnual(){
   const ahoBarras=MS.map((m,i)=>{
     const p=PctAho[i];const over=p>=S.meta;const has=Ing[i]>0;
     return`<div class="arow">
-      <span class="albl" style="color:${has?(over?'#3B6D11':'#C9667A'):'#B09890'}">${m}</span>
+      <span class="albl" style="color:${has?(over?'#4F7556':'#C9667A'):'#B09890'}">${m}</span>
       <div class="abg">
-        <div class="afill" style="width:${Math.min(p,100)}%;background:${over?'#3B6D11':'#c85830'}"></div>
+        <div class="afill" style="width:${Math.min(p,100)}%;background:${over?'#4F7556':'#A8446B'}"></div>
         <div style="position:absolute;top:0;left:${Math.min(S.meta,100)}%;width:2px;height:100%;background:#C9667A;opacity:.5"></div>
       </div>
-      <span class="aval" style="color:${has?(over?'#3B6D11':'#c85830'):'#B09890'};font-weight:700">${has?p+'%':'—'}</span>
-      <span class="adelta" style="color:${Neto[i]>=0?'#3B6D11':'#c85830'};font-size:10px">${has?fmt(Neto[i]):''}</span>
+      <span class="aval" style="color:${has?(over?'#4F7556':'#A8446B'):'#B09890'};font-weight:700">${has?p+'%':'—'}</span>
+      <span class="adelta" style="color:${Neto[i]>=0?'#4F7556':'#A8446B'};font-size:10px">${has?fmt(Neto[i]):''}</span>
     </div>`;
   }).join('');
 
@@ -2104,7 +2104,7 @@ function rAnual(){
     <div style="display:flex;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:6px">
       <div style="font-size:11px;color:#8B6B5A">Línea gris = meta ${S.meta}%</div>
       <div style="display:flex;gap:12px">
-        <span style="font-size:11px;color:#3B6D11;font-weight:600">✓ ${mesesSobreMeta} meses sobre meta</span>
+        <span style="font-size:11px;color:#4F7556;font-weight:600">✓ ${mesesSobreMeta} meses sobre meta</span>
         <span style="font-size:11px;color:#C9667A;font-weight:600">Promedio: ${promAho}%</span>
       </div>
     </div>
@@ -2187,7 +2187,7 @@ function rAnual(){
   const mejorScore=validScores.length?Math.max(...validScores):0;
   const mejorScoreMes=scores.indexOf(mejorScore);
 
-  function scoreColor(s){return s>=80?'#3B6D11':s>=60?'#854F0B':s>=40?'#c85830':'#A32D2D';}
+  function scoreColor(s){return s>=80?'#4F7556':s>=60?'#6B2C52':s>=40?'#A8446B':'#A32D2D';}
   function scoreLabel(s){return s>=80?'Excelente 🌟':s>=60?'Buena 👍':s>=40?'Regular ⚠️':'A mejorar 📈';}
 
   // Now render the annual grid section
@@ -2195,7 +2195,7 @@ function rAnual(){
     const s=calcM(i).neto,has=Ing[i]>0,sc=scores[i];
     return`<div class="bal-cell" style="position:relative">
       <div style="font-size:9px;color:#8B6B5A;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">${m}</div>
-      <div style="font-family:'Playfair Display',serif;font-size:15px;color:${has?(s>=0?'#3B6D11':'#c85830'):'#B09890'}">${has?fmt(s):'—'}</div>
+      <div style="font-family:'Playfair Display',serif;font-size:15px;color:${has?(s>=0?'#4F7556':'#A8446B'):'#B09890'}">${has?fmt(s):'—'}</div>
       ${has?`<div style="font-size:9px;color:#8B6B5A;margin-top:2px">${PctAho[i]}% ahorro</div>`:''}
       ${sc!==null?`<div style="font-size:10px;font-weight:700;color:${scoreColor(sc)};margin-top:4px">Score: ${sc}</div>`:''}
     </div>`;
@@ -2211,7 +2211,7 @@ function rAnual(){
       <div class="card" style="margin-bottom:0">
         <p class="st">Estructura de gastos anuales <span class="stl"></span></p>
         <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px">
-          ${[{l:'Gastos fijos',v:grpTotales.fijo,c:'#C9667A'},{l:'Gastos variables',v:grpTotales.variable,c:'#c85830'},{l:'Personal / Ocio',v:grpTotales.personal,c:'#854F0B'}].map(g=>`
+          ${[{l:'Gastos fijos',v:grpTotales.fijo,c:'#C9667A'},{l:'Gastos variables',v:grpTotales.variable,c:'#A8446B'},{l:'Personal / Ocio',v:grpTotales.personal,c:'#6B2C52'}].map(g=>`
           <div>
             <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
               <span style="color:#1A0F0A;font-weight:600">${g.l}</span>
@@ -2250,8 +2250,8 @@ function rAnual(){
             <span style="font-size:11px;color:#8B6B5A;font-weight:600">2do semestre</span>
           </div>
           <div style="display:flex;justify-content:space-between">
-            <span style="font-size:14px;font-weight:700;color:#c85830">${fmt(gasS1)}</span>
-            <span style="font-size:14px;font-weight:700;color:${gasS2<gasS1?'#3B6D11':'#c85830'}">${fmt(gasS2)}</span>
+            <span style="font-size:14px;font-weight:700;color:#A8446B">${fmt(gasS1)}</span>
+            <span style="font-size:14px;font-weight:700;color:${gasS2<gasS1?'#4F7556':'#A8446B'}">${fmt(gasS2)}</span>
           </div>
           <div style="font-size:10px;color:#8B6B5A;margin-top:4px;text-align:center">${gasS2<gasS1?'↓ Bajaste los gastos en el 2do semestre':'↑ Subieron los gastos en el 2do semestre'}</div>
         </div>
@@ -2264,10 +2264,10 @@ function rAnual(){
         <p class="st">Proyección de cierre de año <span class="stl"></span></p>
         <div style="font-size:11px;color:#8B6B5A;margin-bottom:12px">Basado en ${n} ${n===1?'mes':'meses'} de datos · ritmo promedio mensual</div>
         ${[
-          {l:'Ingreso proyectado',v:ingProy,c:'#3B6D11'},
-          {l:'Gasto proyectado',v:gasProy,c:'#c85830'},
+          {l:'Ingreso proyectado',v:ingProy,c:'#4F7556'},
+          {l:'Gasto proyectado',v:gasProy,c:'#A8446B'},
           {l:'Ahorro proyectado',v:ahoProy,c:'#185FA5'},
-          {l:'Balance proyectado',v:netoProy,c:netoProy>=0?'#3B6D11':'#c85830'},
+          {l:'Balance proyectado',v:netoProy,c:netoProy>=0?'#4F7556':'#A8446B'},
         ].map(r=>`
           <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(201,102,122,0.08)">
             <span style="font-size:12px;color:#8B6B5A">${r.l}</span>
@@ -2277,7 +2277,7 @@ function rAnual(){
           <div style="font-size:10px;font-weight:700;color:#8B6B5A;text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px">Simulador — si bajás gastos 10%</div>
           <div style="display:flex;justify-content:space-between;align-items:center">
             <span style="font-size:12px;color:#C9667A">Extra ahorrado en el año</span>
-            <span style="font-size:16px;font-weight:700;color:#3B6D11">+${fmt(extraSimul)}</span>
+            <span style="font-size:16px;font-weight:700;color:#4F7556">+${fmt(extraSimul)}</span>
           </div>
           <div style="font-size:11px;color:#8B6B5A;margin-top:4px">Ahorro pasaría de ${pctAhoProy}% → ${ingProy>0?Math.round(ahoProy/ingProy*100+10):0}% estimado</div>
         </div>
@@ -5525,7 +5525,7 @@ function repasoAbrir(){document.getElementById('rep-body').innerHTML=repasoHTML(
 // ═══════════════════════════════════════
 function tabbarActualizar(){
   document.querySelectorAll('#nv-tabbar button[data-s]').forEach(function(b){
-    var s=b.getAttribute('data-s');var on=s===aSection||(s==='mas'&&['midia','dashboard','calendario','tareas','notas'].indexOf(aSection)<0);
+    var s=b.getAttribute('data-s');var on=s===aSection||(s==='objetivo'&&grpDe(aSection)==='bienestar');
     b.classList.toggle('on',on);});
 }
 function masAbrir(){document.getElementById('mas-modal').classList.add('on');}

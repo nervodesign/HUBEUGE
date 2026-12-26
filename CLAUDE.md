@@ -43,6 +43,10 @@ Este repositorio es **público**, y este archivo también: no escribir acá dato
 | `ingles/` y `ENGLISH_ACADEMY_IMPORT_SCHEMA.md` | Estructura del curso, esquema JSON, ejemplos mínimos y guía del formato |
 | `js/contame.js` y `css/11-contame.css` | Contame: chat para anotar gastos, ingresos, ahorros, tareas, listas y notas. Funciona en el dispositivo, sin servicios externos; la plata siempre se confirma antes de guardar |
 | `js/diseno-actual.js` | Aviso de actualización y capas `v3` a `v6` |
+| `js/finanzas-tablero.js` y `css/13-finanzas.css` | Tablero de cada mes de Finanzas (`f7Pinta`) y hoja de carga simple (`cgAbrir`, en `js/contame.js`). Todo lo anterior sigue dentro de "Ver todo el detalle" |
+| `css/12-diseno-pro.css` | Menú ciruela, Hoy, tira de arriba y barra del celu (Hoy, Agenda, chat al centro, Inglés, Salud). El resto se abre con `v7Menu()` |
+| `js/chica.js` y `css/14-chica.css` | Ilustración propia que saluda (Hoy y chat). Quieta si el dispositivo pide menos movimiento |
+| `img/meses/`, `img/oso.png` | Foto de cada mes (origen en `CREDITOS.md`) y osito recortado |
 | `css/1-base.css` a `css/7-relieve.css` | Estilos originales y capas de tema |
 | `css/8-diseno-actual.css` | Diseño actual, `v2` a `v6` |
 
@@ -92,6 +96,8 @@ Muchos botones llaman funciones por nombre desde texto (`onclick="..."`): buscar
 - Archivos en Storage: `hub-adjuntos` (notas) y `casa-docs` (privado, documentos de departamentos).
 - `hub_plan` (contenido del plan de Salud): es material pago. **Nunca escribirlo en el repositorio**; se carga desde un archivo privado con "Elegir archivo". `hub_plan_log` guarda lo hecho y `hub_plan_curso` el entrenamiento a medias (solo en el dispositivo).
 - `hub_ciclo`: datos íntimos, solo en los datos privados.
+- `hub_ojo`: ocultar los montos de Finanzas (solo en el dispositivo).
+- `finLoad` abre siempre en el mes real, aunque el año esté cerrado.
 - `hub_donde`: último lugar abierto (solo en el dispositivo, no se sincroniza); al volver antes de 4 horas la app abre ahí.
 - `hub_guias` (guías extra que se suman desde un archivo en Salud, Comer): contenido privado, **nunca en el repositorio** ni en los mensajes de commit.
 - **English Academy**: el contenido del curso lo arma ChatGPT, que es el profesor, y se importa desde la app. **No escribir contenido académico ni subirlo al repositorio**: acá solo va la muestra de `ingles/ejemplos/`.

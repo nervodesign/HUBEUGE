@@ -242,7 +242,7 @@ html body:not(.theme-dark):not(.s-casa) .tg{border-radius:6px!important}
 #fin-ro-banner b{font-weight:600}
 .fin-ro-acts{display:flex;gap:8px}
 @media(max-width:700px){#fin-ro-banner{margin:12px 16px 0}}
-#fin-views[data-ro="1"] .view>.card:first-child,#fin-views[data-ro="1"] .fv-bar,#fin-views[data-ro="1"] .btn-del,#fin-views[data-ro="1"] .usd-row input,#fin-views[data-ro="1"] .usd-row .btn-g,#fin-views[data-ro="1"] [onclick^="saveNota"],#fin-views[data-ro="1"] [onclick^="cerrar("]{display:none!important}
+#fin-views[data-ro="1"] .f7-vie>.card:first-child,#fin-views[data-ro="1"] .fv-bar,#fin-views[data-ro="1"] .btn-del,#fin-views[data-ro="1"] .usd-row input,#fin-views[data-ro="1"] .usd-row .btn-g,#fin-views[data-ro="1"] [onclick^="saveNota"],#fin-views[data-ro="1"] [onclick^="cerrar("]{display:none!important}
 
 /* ═══════════ HUB v3 · diseño A (Calma) ═══════════ */
 body.s-casa #content-area,body.s-casa #content-area *{font-family:'Jost',system-ui,sans-serif}
