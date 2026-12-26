@@ -8,14 +8,14 @@ Este repositorio es **público**, y este archivo también: no escribir acá dato
 
 - App en vivo: https://nervodesign.github.io/HUBEUGE/ (GitHub Pages publica sola la rama `main`).
 - `index.html`: la página (textos, secciones e íconos). El diseño está en `css/` y las funciones en `js/`.
-- `casa.html`: app "Gastos casa", que usa otra persona. **No se toca.**
+- `casa.html`: app "Gastos casa", que usa otra persona. **No se toca sin permiso.** Comparte el diseño con la sección de la app.
 - `sw.js`: service worker, solo para las notificaciones de Gastos casa. No guarda copias de la app.
 - No hay instalación ni compilación. Las pruebas están fuera del repositorio, en la carpeta vecina `HUBEUGE-pruebas` (ver su `LEEME.md`), con datos inventados.
 
 ## Reglas que no se pueden romper
 
 1. Nunca borrar ni modificar datos de Finanzas, ni un movimiento. "Cerrar año" tiene que seguir igual (2026 cerrado en solo lectura, carga en 2027). Única excepción, pedida por la dueña: Contame y la carga rápida pueden **agregar** en el mes en curso aunque el año esté cerrado (`finSePuede`).
-2. Gastos casa queda exactamente igual. No tocar `casa.html`. La otra persona conserva su acceso. La sección `casa` de la app también se ve igual (letra Jost).
+2. Gastos casa mantiene todas sus funciones, datos y sincronización, y la otra persona conserva su acceso. Su diseño es azul marino, **solo en esa sección** (el resto sigue con los colores de siempre), y va en `css/15-casa.css` y `js/casa-diseno.js`. Sin osito.
 3. Parque Futura y Finanzas mantienen todas sus funciones y su forma de trabajar. Solo puede cambiar el diseño.
 4. Nunca subir datos personales, gastos ni el JSON de Parque Futura.
 5. Nunca escribir contraseñas.
@@ -46,6 +46,7 @@ Este repositorio es **público**, y este archivo también: no escribir acá dato
 | `js/finanzas-tablero.js` y `css/13-finanzas.css` | Tablero de cada mes de Finanzas (`f7Pinta`) y hoja de carga simple (`cgAbrir`, en `js/contame.js`). Todo lo anterior sigue dentro de "Ver todo el detalle" |
 | `css/12-diseno-pro.css` | Menú ciruela, Hoy, tira de arriba y barra del celu (Hoy, Agenda, chat al centro, Inglés, Salud). El resto se abre con `v7Menu()` |
 | `js/oso.js` y `css/14-oso.css` | Osito dibujado que juega a las escondidas (Hoy y chat). Quieto si el dispositivo pide menos movimiento |
+| `css/15-casa.css` y `js/casa-diseno.js` | Diseño de Gastos casa, compartido por `index.html` y `casa.html`. Solo acomoda lo que `js/casa.js` ya dibujó (mueve los mismos botones); nunca guarda. Lee las cuentas con `csCuentas` |
 | `img/meses/`, `img/oso.png` | Foto de cada mes (origen en `CREDITOS.md`) y osito recortado |
 | `css/1-base.css` a `css/7-relieve.css` | Estilos originales y capas de tema |
 | `css/8-diseno-actual.css` | Diseño actual, `v2` a `v6` |

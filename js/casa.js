@@ -668,6 +668,11 @@ window.chFoto=function(inp){var f=inp.files&&inp.files[0];if(!f)return;achicar(f
 window.chEnviar=function(){var i=document.getElementById('ch-in');var t=(i&&i.value||'').trim();if(!t&&!chPend)return;var m={id:uid(),de:YO,t:t,foto:chPend||undefined,cts:Date.now()};if(chRe)m.re=chRe;chRe=null;chPend=null;csPut('m',m);setTimeout(function(){var n=document.getElementById('ch-in');if(n)n.focus();},50);};
 function chAbajo(){var l=document.getElementById('ch-list');if(l)l.scrollTop=l.scrollHeight;try{if(csTab==='chat')chMarcarVisto(csLoad());}catch(e){}}
 setInterval(function(){try{if(aSection==='casa'&&csTab==='chat'&&!document.hidden)csSync();}catch(e){}},15000);
+// Cuentas ya hechas, solo para mostrar (las usa js/casa-diseno.js). No guarda nada.
+window.csCuentas=function(mes){var d=csLoad();catsArmar(d);mes=mes||hoyISO().slice(0,7);var s=stats(vivos(d.g).filter(function(g){return g.fecha.slice(0,7)===mes;})),M={},ult='';
+  vivos(d.g).forEach(function(g){var k=g.fecha.slice(0,7);M[k]=(M[k]||0)+(+g.monto||0);});vivos(d.p).forEach(function(p){if(p.fecha>ult)ult=p.fecha;});
+  var o=vivos(d.g).filter(function(g){return !g.hist&&g.fecha<=hoyISO()&&g.fecha>=ult;}).sort(function(a,b){return a.fecha<b.fecha?1:-1;}).map(function(g){var pt=partes(g);return {desc:g.desc,pago:g.pago,v:g.pago==='euge'?pt[1]:-pt[0]};}).filter(function(x){return Math.abs(x.v)>=1;});
+  return {yo:YO,mes:mes,euge:s.pe,gon:s.pg,total:s.tot,cat:Object.entries(s.cat).filter(function(e){return e[1]>0;}).sort(function(a,b){return b[1]-a[1];}),meses:M,saldo:balance(d),origen:o,$:$};};
 // ── sección en el menú ──
 var main=document.querySelector('.main');if(main&&!document.getElementById('view-casa')){var v=document.createElement('div');v.className='view';v.id='view-casa';v.innerHTML='<div class="cs" id="cs-root"></div>';main.appendChild(v);}
 var ov=document.createElement('div');ov.className='cs-ov';ov.id='cs-ov';ov.onclick=function(){csCerrar();};document.body.appendChild(ov);
