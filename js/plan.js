@@ -197,7 +197,7 @@ function plVerSesion(id){
 var pl_mas=false;
 // el video original, en el lugar: se toca la foto y arranca
 function plMira(v,tx){return /^[\w-]{11}$/.test(v)?'<div class="pl-mira"><button onclick="plMirar(this,\''+v+'\')"><span class="im"><img src="https://i.ytimg.com/vi/'+v+'/oardefault.jpg" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></span><b>'+tx+'</b>'+plIc('play',20)+'</button></div>':'';}
-function plMirar(e,v){document.querySelectorAll('#pl-hoja .pl-mira .pl-vid').forEach(function(x){x.remove();});var c=e.parentNode,ab=c.classList.contains('ab');document.querySelectorAll('#pl-hoja .pl-mira.ab').forEach(function(x){x.classList.remove('ab');x.querySelector('b').textContent='Ver video';});if(ab)return;c.classList.add('ab');e.querySelector('b').textContent='Cerrar video';c.insertAdjacentHTML('beforeend','<div class="pl-vid suelto">'+plVideo(v)+'</div>');}
+function plMirar(e,v){document.querySelectorAll('#pl-hoja .pl-mira .pl-vid').forEach(function(x){x.remove();});var c=e.parentNode,ab=c.classList.contains('ab');document.querySelectorAll('#pl-hoja .pl-mira.ab').forEach(function(x){x.classList.remove('ab');x.querySelector('b').textContent='Ver video';});if(ab)return;c.classList.add('ab');e.querySelector('b').textContent='Cerrar video';c.insertAdjacentHTML('beforeend','<div class="pl-vid suelto"></div>');plPoner(c.querySelector('.pl-vid'),v);}
 function plEjs(b,s,l,i){return b.e.map(function(e,j){return '<div class="pl-ej"><small>'+(i+1)+String.fromCharCode(65+j)+'</small><b>'+calEsc(plEjN(e,l))+'</b><em>'+plRep(e,s,b)+'</em></div>';}).join('');}
 function plLugar(v){var l=plL();l.casa=v==='casa'?1:0;plGuardar(l);plVerSesion(pl_hoja);}
 function plImpacto(v){var l=plL();l.si=v==='sin'?1:0;plGuardar(l);plVerSesion(pl_hoja);}
@@ -220,8 +220,18 @@ function plControlOk(i){var l=plL(),o={f:(l.ctrl[i]||{}).f||plHoy()},mal=false;
 // ═══ ENTRENAMIENTO GUIADO ═══
 // pl_e: {id, b: circuito (-1 = movilidad), serie, hechos, fase: 'hacer'|'descanso'|'fin', t: reloj, vueltas, ini}
 // t: {k, dur, fin (hora en que termina), queda (segundos, solo en pausa)}
-var pl_e=null,pl_int=null,pl_ac=null,pl_osc=[],pl_lock=null,pl_vact='',pl_paso='';
-function plVideo(id){return /^[\w-]{11}$/.test(id)?'<iframe title="Video del ejercicio" src="https://www.youtube.com/embed/'+id+'?autoplay=1&mute=1&loop=1&playlist='+id+'&playsinline=1&rel=0&controls=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>':'';}
+var pl_e=null,pl_int=null,pl_ac=null,pl_osc=[],pl_lock=null,pl_vact='',pl_paso='',pl_ls=false;
+function plVideo(id){return /^[\w-]{11}$/.test(id)?'<iframe title="Video del ejercicio" src="https://www.youtube.com/embed/'+id+'?autoplay=1&mute=1&loop=1&playlist='+id+'&playsinline=1&rel=0&controls=0&enablejsapi=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>':'';}
+// Mientras el video carga se ve su foto. Se va cuando el video arranca (o a los 6 segundos, por si hay que tocarlo para que empiece).
+function plPoner(c,v){c.innerHTML=v?plVideo(v)+'<img class="pl-tapa" src="https://i.ytimg.com/vi/'+calEsc(v)+'/oardefault.jpg" alt="" onerror="this.remove()">':'';var f=c.querySelector('iframe'),n=0;if(!f)return;
+  var h=setInterval(function(){var t=c.querySelector('.pl-tapa');if(!f.isConnected||!t){clearInterval(h);return;}if(n++>24){clearInterval(h);plDestapar(c);return;}try{f.contentWindow.postMessage('{"event":"listening","id":1}','https://www.youtube.com');}catch(e){}},250);}
+function plDestapar(c){var t=c.querySelector('.pl-tapa');if(t){t.classList.add('va');setTimeout(function(){t.remove();},400);}}
+function plTapar(c,v){if(!c.querySelector('.pl-tapa')&&v)c.insertAdjacentHTML('beforeend','<img class="pl-tapa" src="https://i.ytimg.com/vi/'+calEsc(v)+'/oardefault.jpg" alt="" onerror="this.remove()">');}
+// El reproductor avisa cómo va: al llegar al final se lo vuelve al principio sin recargar, y si se queda cargando se muestra la foto.
+window.addEventListener('message',function(e){if(e.origin!=='https://www.youtube.com'||typeof e.data!=='string')return;try{var i=JSON.parse(e.data).info;if(!i||typeof i!=='object')return;
+  document.querySelectorAll('.pl-vid iframe').forEach(function(f){if(f.contentWindow!==e.source)return;var c=f.parentNode,y=f._yt||(f._yt={});if(i.playerState!=null)y.e=i.playerState;if(i.duration)y.d=i.duration;
+    if(i.currentTime>0.1&&(y.e===1||y.e==null)){y.ya=1;plDestapar(c);}else if(y.ya&&(y.e===3||y.e===-1||y.e===0))plTapar(c,(f.src.match(/embed\/([\w-]{11})/)||[])[1]);
+    if(y.d>3&&y.d-i.currentTime<0.7)f.contentWindow.postMessage('{"event":"command","func":"seekTo","args":[0,true]}','https://www.youtube.com');});}catch(x){}});
 function plB(){return pl_e.b<0?null:plP().dias[pl_e.d].bl[pl_e.b];}
 function plSeries(b){return b.m==='amrap'?1:plVal(b.s,pl_e.s);}
 function plEmpezar(id){
@@ -230,7 +240,10 @@ function plEmpezar(id){
     // si la app se cerró a mitad de un circuito por tiempo, se arranca esa vuelta de nuevo
     if(c.t&&c.t.queda==null&&c.t.fin<Date.now()&&/min|amrap/.test(c.t.k)){c.t=null;c.ej=0;}}
   else pl_e={id:id,s:x.s,d:x.d,b:-1,serie:1,hechos:[],ej:0,fase:'hacer',t:null,vueltas:0,ini:Date.now(),act:0};
-  pl_vact='';pl_e.gr=false;var o=plCapa('pl-ent');o.innerHTML='<div class="pl-e"><header id="pl-e-top"></header><div class="pl-e-c" id="pl-e-c"><div class="pl-esc"><div class="pl-vid" id="pl-vid"></div><div id="pl-e-lat"></div></div><div class="pl-baj"><div id="pl-e-des"></div><div id="pl-e-lis"></div></div></div><footer class="pl-pie" id="pl-e-pie"></footer></div>';
+  pl_vact='';pl_e.gr=false;var o=plCapa('pl-ent');
+  // las fotos de los videos de hoy se traen de una, para que no haya pantallas negras
+  plP().mov.v.concat(plP().dias[pl_e.d].bl.map(function(b){return b.v;})).forEach(function(v){if(v)new Image().src='https://i.ytimg.com/vi/'+v+'/oardefault.jpg';});
+  o.innerHTML='<div class="pl-e"><header id="pl-e-top"></header><div class="pl-e-c" id="pl-e-c"><div class="pl-esc"><img class="pl-fondo" id="pl-fondo" alt=""><div id="pl-e-lat"></div><div class="pl-vid" id="pl-vid"></div></div><div class="pl-baj"><div id="pl-e-des"></div><div id="pl-e-lis"></div></div></div><footer class="pl-pie" id="pl-e-pie"></footer></div>';
   o.classList.add('on');clearInterval(pl_int);pl_int=setInterval(plTic,200);plDespierta();plPinta();}
 function plSalir(){if(!pl_e)return;if(pl_e.fase!=='fin'){if(pl_e.t&&pl_e.t.queda==null)plPausa(true);plAnotar();}
   clearInterval(pl_int);plCallar();plPisoFin();try{pl_lock&&pl_lock.release();}catch(e){}pl_lock=null;pl_e=null;var o=plCapa('pl-ent');o.classList.remove('on');o.innerHTML='';rObjetivo();}
@@ -256,6 +269,7 @@ function plCallar(){pl_osc.forEach(function(o){try{o.stop();}catch(e){}});pl_osc
 var pl_pro=null;
 function plSonar(){plCallar();pl_pro=null;if(!pl_ac||pl_ac.state!=='running'||!pl_e||!pl_e.t||pl_e.t.queda!=null||plL().mudo)return;
   var q=plQueda(),n=pl_ac.currentTime;if(q<=0)return;[5,4,3,2,1].forEach(function(i){if(q>i-0.05)plBip(n+Math.max(0,q-i),i>3?880:1175,0.16);});plFinal(n+q);pl_pro={n:n,q:q};}
+function plLogro(){try{if(typeof enFiesta==='function')setTimeout(function(){enFiesta(70);},250);if(pl_ac&&pl_ac.state==='running'&&!plL().mudo){var n=pl_ac.currentTime+0.05;[784,988,1175,1568].forEach(function(z,i){plBip(n+i*0.14,z,i===3?0.7:0.16);});}}catch(e){}}
 function plFinal(cu){plBip(cu,1319,0.28);plBip(cu+0.3,1760,0.8);}
 // Un video, una llamada o la pantalla apagada pueden dormir el audio: se despierta y se vuelve a poner en hora.
 // Si el audio dice que anda pero su reloj quedó clavado, se lo reinicia.
@@ -288,7 +302,7 @@ function plVence(t){var b=plB();pl_osc=[];pl_pro=null;pl_e.t=null; // el pitido 
 function plBloque(i){pl_e.b=i;pl_e.serie=1;pl_e.hechos=[];pl_e.ej=0;pl_e.fase='hacer';pl_e.t=null;}
 function plFinSerie(desde){var b=plB(),q=plP().desc;if(pl_e.serie<plSeries(b)){pl_e.serie++;pl_e.hechos=[];pl_e.ej=0;pl_e.fase='descanso';plReloj('serie',q.serie,desde);}else plFinBloque(desde);}
 function plFinBloque(desde){var ds=plP().dias[pl_e.d].bl;if(pl_e.b<ds.length-1){plBloque(pl_e.b+1);pl_e.fase='descanso';plReloj('bloque',plP().desc.bloque,desde);}else plTerminar();}
-function plTerminar(){pl_e.t=null;pl_e.fase='fin';plCallar();var l=plL(),m=Math.round((Date.now()-pl_e.ini)/60000);
+function plTerminar(){pl_e.t=null;pl_e.fase='fin';plCallar();plLogro();var l=plL(),m=Math.round((Date.now()-pl_e.ini)/60000);
   l.ses[pl_e.id]={f:plHoy()};if(m>=5&&m<240)l.ses[pl_e.id].min=m;if(pl_e.vueltas)l.ses[pl_e.id].v=pl_e.vueltas;plGuardar(l);localStorage.removeItem('hub_plan_curso');}
 // acciones
 function plA(a,i){if(!pl_e)return;plAudio();var b=plB();
@@ -310,39 +324,44 @@ function plPinta(){
   var btn=function(tx,a,g,i){return '<button class="pl-btn'+(g?' g':'')+'" onclick="'+(a==='pausa'?'plPausa()':a==='sumar'?'plSumar()':a==='salir'?'plSalir()':"plA('"+a+"'"+(i!=null?','+i:'')+')')+'">'+tx+'</button>';};
   var tit=f==='fin'?'':b?'Circuito '+(pl_e.b+1)+' de '+d.bl.length:'Movilidad';
   G('pl-e-top').innerHTML='<div class="pl-e-t"><button class="pl-x" aria-label="Salir" onclick="plSalir()">'+plIc('x',22)+'</button><span>'+tit+'</span><button class="pl-x" aria-label="'+(l.mudo?'Activar sonido':'Silenciar')+'" aria-pressed="'+!l.mudo+'" onclick="plMudo()">'+plIc(l.mudo?'mudo':'son',22)+'</button></div><button class="pl-sinson" onclick="plProbar()">'+plIc('son',18)+'Tocá para activar el sonido</button><div class="pl-prog">'+[-1].concat(d.bl.map(function(x,i){return i;})).map(function(i){return '<i class="'+(f==='fin'||i<pl_e.b?'h':i===pl_e.b?'a':'')+'"></i>';}).join('')+'</div>';
-  G('pl-e-c').className='pl-e-c '+f+(pl_e.gr&&f==='hacer'?' gr':'')+(b?'':' mov');
+  G('pl-e-c').className='pl-e-c '+f+(pl_e.gr&&f==='hacer'?' gr':pl_ls||(b&&b.m==='amrap')?' ls':'')+(b?'':' mov');
   var vid=f==='fin'?'':b?b.v:p.mov.v[pl_e.mv||0];
-  if(vid!==pl_vact){pl_vact=vid;G('pl-vid').innerHTML=vid?plVideo(vid):'';}
+  if(vid!==pl_vact){pl_vact=vid;plPoner(G('pl-vid'),vid);G('pl-fondo').src=vid?'https://i.ytimg.com/vi/'+vid+'/oardefault.jpg':'data:,';}
   var lat='',des='',lis='',pie='',gran='<button class="pl-link iz" onclick="plA(\'gr\')">'+(pl_e.gr?'Achicar video':'Agrandar video')+'</button>';
   // panel de ahora: qué estás haciendo y el dato grande (reloj o repeticiones)
   var pan=function(ro,tx,da,ext){return '<div class="pl-pan"><span class="pl-lin">'+(t?'<i id="pl-aro" style="transform:scaleX('+Math.max(0,Math.min(1,plQueda()/t.dur))+')"></i>':'')+'</span><div class="pl-pan-t"><small>'+ro+(pau?' · en pausa':'')+'</small><h2>'+tx+'</h2>'+(ext||'')+'</div>'+(t?'<div class="pl-n pl-num" role="timer">'+plSeg(plQueda())+'</div>':'<div class="pl-n pl-dato'+(String(da).length>8?' largo':'')+'">'+da+'</div>')+'</div>';};
   var ptos=function(n,de){for(var i=1,h='';i<=de;i++)h+='<i class="'+(i<n?'h':i===n?'a':'')+'"></i>';return '<span class="pl-ptos" aria-hidden="true">'+h+'</span>';};
   if(f==='fin'){var h=l.ses[pl_e.id]||{},ca=p.semanas[pl_e.s].cam[pl_e.d];
-    des='<div class="pl-fin">'+plAnillo(plAvance().pc)+'<h2 class="g">Entrenamiento listo</h2><p>Ya hiciste '+plAvance().h+' de '+plAvance().n+' clases.<br>'+calEsc(d.n)+(h.min?', '+h.min+' minutos':'')+(h.v?' y '+h.v+(h.v===1?' vuelta':' vueltas'):'')+'.'+(ca?'<br>Te queda la caminata de '+ca+' minutos, cuando quieras.':'')+(plSigue()?'<br>Sigue '+calEsc(p.dias[plSigue().d].n)+'.':'<br>¡Completaste el plan!')+'</p></div>';pie=btn('Volver a Salud','salir');}
-  else if(!b){lat='<div><small>Para empezar</small><b class="pl-gde">'+p.mov.min+' min</b></div>'+gran+'<button class="pl-link iz" onclick="plProbar()">Probar sonido</button>';
+    var av=plAvance(),da=function(n,tx){return '<div><b class="pl-gde">'+n+'</b><small>'+tx+'</small></div>';};
+    des='<div class="pl-fin">'+(typeof v7Oso==='function'?v7Oso(''):'')+'<h2 class="g">¡Lo hiciste!</h2><p>'+calEsc(d.n)+', listo</p><div class="pl-logro">'+(h.min?da(h.min,'minutos'):'')+(h.v?da(h.v,h.v===1?'vuelta':'vueltas'):da(d.bl.length,'circuitos'))+da(av.h+' de '+av.n,'clases')+'</div><span class="pl-barra"><i style="width:'+av.pc+'%"></i></span><p>'+(ca?'Te queda la caminata de '+ca+' minutos, cuando quieras.<br>':'')+(plSigue()?'La próxima es '+calEsc(p.dias[plSigue().d].n)+'.':'¡Completaste el plan!')+'</p></div>';pie=btn('Volver a Salud','salir');}
+  else if(!b){lat='<button class="pl-link iz" onclick="plProbar()">Probar sonido</button>'+gran;
     des=pan(t?'Quedan':'Primero','Movilidad',p.mov.min+':00','<p>Rotá entre los ejercicios hasta que termine el tiempo.</p>');
     if(p.mov.v.length>1)lis='<div class="pl-seg">'+p.mov.v.map(function(v,i){return '<button class="'+(i===(pl_e.mv||0)?'on':'')+'" onclick="plA(\'vid\','+i+')">Video '+(i+1)+'</button>';}).join('')+'</div>';
     pie=t?btn(pau?'Seguir':'Pausar','pausa',1)+btn('Ya terminé','movfin'):btn('Saltear','movfin',1)+btn('Empezar','mov');}
   else{
     var ns=plSeries(b),am=b.m==='amrap',mi=b.m==='min',sig=mi?pl_e.ej:b.e.findIndex(function(x,i){return pl_e.hechos.indexOf(i)<0;}),ej=b.e[Math.max(0,sig)],nom=calEsc(plEjN(ej,l)),ult=pl_e.hechos.length>=b.e.length-1;
-    lat=am?'<div><small>Vueltas</small><b class="pl-gde">'+pl_e.vueltas+'</b>'+(pl_e.vueltas?'<button class="pl-link iz" onclick="plA(\'vuelta\',-1)">Restar una</button>':'')+'</div>':'<div><small>'+(mi?'Vuelta':'Serie')+'</small><b class="pl-gde">'+pl_e.serie+' de '+ns+'</b>'+ptos(pl_e.serie,ns)+'</div>';
+    lat=am?'<div><b class="pl-gde">'+pl_e.vueltas+(pl_e.vueltas===1?' vuelta':' vueltas')+'</b>'+(pl_e.vueltas?'<button class="pl-link iz" onclick="plA(\'vuelta\',-1)">Restar una</button>':'')+'</div>':'<div><b class="pl-gde">'+(mi?'Vuelta ':'Serie ')+pl_e.serie+' de '+ns+'</b>'+ptos(pl_e.serie,ns)+'</div>';
     lat+=gran;
     if(f==='descanso'){
       des=pan(t.k==='serie'?'Descansá':'Descansá antes del próximo circuito','Después: '+(t.k==='serie'?(mi?'vuelta ':'serie ')+pl_e.serie+' de '+ns:'circuito '+(pl_e.b+1)),'','<p>Empezás con '+nom+'</p><button class="pl-link iz" onclick="plPausa()">'+(pau?'Seguir contando':'Pausar')+'</button>');
       pie=btn('+15 s','sumar',1)+btn('Seguir','seguir');}
     else if(am){des=pan('Quedan','Todas las vueltas que puedas',plVal(b.min,pl_e.s)+':00');
       pie=t?btn(pau?'Seguir':'Pausar','pausa',1)+btn('Sumar vuelta','vuelta',0,1):btn('Empezar','amrap');}
-    else if(mi){des=pan('Ahora',nom,plSeg(b.seg),'<p>El reloj pasa solo al que sigue.</p>');pie=t?btn(pau?'Seguir':'Pausar','pausa'):btn('Empezar','min');}
+    else if(mi){des=pan('Ahora',nom,plSeg(b.seg),b.nota?'':'<p>El reloj pasa solo al que sigue.</p>');pie=t?btn(pau?'Seguir':'Pausar','pausa'):btn('Empezar','min');}
     else if(t&&t.k==='ej'){des=pan('Preparate, sigue',nom,'','<p>'+plRep(ej,pl_e.s,b)+'</p>');pie=btn(pau?'Seguir':'Pausar','pausa',1)+btn('Ya empiezo','seguir');}
     else{des=pan(t?'Sostené':'Ahora',nom,plRep(ej,pl_e.s,b));
       var li=btn(ult?'Listo, a descansar':'Listo','ej',!!ej.seg&&!t,sig);
       pie=t?btn(pau?'Seguir':'Pausar','pausa',1)+li:ej.seg?li+btn('Empezar '+ej.seg+' s','seg',0,sig):li;}
+    // en el celu se ve solo el que sigue; la lista entera se abre con un toque
+    var nx=f==='descanso'||am?-1:b.e.findIndex(function(x,i){return i!==sig&&(mi?i>sig:pl_e.hechos.indexOf(i)<0);});
     if(b.nota)lis+='<p class="pl-nota">'+calEsc(b.nota)+'</p>';
-    lis+='<div class="pl-card">'+b.e.map(function(e,i){var he=mi?(t&&i<pl_e.ej):pl_e.hechos.indexOf(i)>=0,ac=f==='hacer'&&!am&&i===sig&&(!mi||t),toca=f==='hacer'&&!am&&!mi;
+    if(!am)lis+='<button class="pl-sig" aria-expanded="'+pl_ls+'" onclick="pl_ls=!pl_ls;plPinta()"><span>'+(pl_ls?'<b>Ocultar la lista</b>':nx>=0?'<small>Después</small><b>'+calEsc(plEjN(b.e[nx],l))+'</b>':'<b>'+(f==='descanso'||b.e.length<2?'Ver el circuito':'Es el último de la '+(mi?'vuelta':'serie'))+'</b>')+'</span><em>'+(pl_ls?'':'Ver todo')+'</em>'+plIc('chev',18)+'</button>';
+    lis+='<div class="pl-lista"><div class="pl-card">'+b.e.map(function(e,i){var he=mi?(t&&i<pl_e.ej):pl_e.hechos.indexOf(i)>=0,ac=f==='hacer'&&!am&&i===sig&&(!mi||t),toca=f==='hacer'&&!am&&!mi;
       var cu='<small>'+(he?plIc('chk',14):(pl_e.b+1)+String.fromCharCode(65+i))+'</small><b>'+calEsc(plEjN(e,l))+'</b><em>'+plRep(e,pl_e.s,b)+'</em>',k='pl-ej'+(he?' he':'')+(ac?' ac':'');
       return toca?'<div class="pl-ej-f"><button class="'+k+'" aria-pressed="'+he+'" onclick="plA(\'ej\','+i+')">'+cu+'</button>'+(e.seg&&!he?'<button class="pl-btn g ini" onclick="plA(\'seg\','+i+')">Iniciar '+e.seg+' s</button>':'')+'</div>':'<div class="'+k+'">'+cu+'</div>';}).join('')+'</div>';
     if(f==='hacer'&&!am&&!mi)lis+='<button class="pl-link" onclick="plA(\'serie\')">Terminé la serie completa</button>';
     if(f==='hacer')lis+='<div class="pl-nav"><button class="pl-link" onclick="plA(\'ir\',-1)">'+(pl_e.b?'Circuito anterior':'Movilidad')+'</button><button class="pl-link" onclick="plA(\'ir\',1)">'+(pl_e.b<d.bl.length-1?'Circuito siguiente':'Terminar')+'</button></div>';
+    lis+='</div>';
   }
   G('pl-e-lat').innerHTML=lat;G('pl-e-des').innerHTML=des;G('pl-e-lis').innerHTML=lis;var pas=[f,pl_e.b,pl_e.serie].join();if(pas!==pl_paso){pl_paso=pas;G('pl-e-lis').scrollTop=0;}G('pl-e-pie').innerHTML=pie;}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible'||!pl_e)return;plDespierta();plTic();if(pl_ac&&pl_ac.state!=='running')plAudio();else plSonar();});
