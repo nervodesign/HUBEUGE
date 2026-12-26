@@ -36,12 +36,11 @@ function pinta(){var r=q('#cs-root');if(!r)return;document.body.classList.toggle
 function hoja(ov){var sh=q('.cs-sh',ov);if(!sh)return;titulos(sh);if(sh.dataset.cm)return;sh.dataset.cm=1;var x=q('h3 button',sh);if(x)x.setAttribute('aria-label','Cerrar');
   var bl=function(s){var e=q(s,sh);while(e&&e.parentNode!==sh)e=e.parentNode;return e;};
   if(q('#cs-monto',sh)){sh.classList.add('cm-gasto');var h=q('h3',sh),nt=h.nextElementSibling&&h.nextElementSibling.classList.contains('cs-note')?h.nextElementSibling:h;
-    var orden=['#cs-monto','#cs-desc','#cs-pago','.cs-cg','#cs-parte','#cs-fecha','#cs-nc'].map(bl);var ant=nt;
+    var orden=['#cs-monto','#cs-desc','#cs-pago','#cs-parte','#cs-fecha','#cs-nc'].map(bl);var ant=nt;
     orden.forEach(function(e){if(!e)return;ant.after(e);ant=e;});bl('#cs-monto').classList.add('cm-monto');
     qq('.cs-seg',sh).forEach(function(s){if(s.children.length===4)s.classList.add('cm-4');});
     qq('#cs-pago button',sh).forEach(function(b,i){b.insertAdjacentHTML('afterbegin','<span class="av '+(i?'g':'e')+'">'+(i?'G':'E')+'</span>');});
     var cal=q('.gf-cal',sh);if(cal){cal.childNodes.forEach(function(n){if(n.nodeType===3)n.nodeValue='';});cal.insertAdjacentHTML('afterbegin',ic('cal',20));}
-    var ch=q('.cs-cg',sh);if(ch){ch=ch.parentNode;var bs=qq('button',ch);if(bs.length>7){bs.slice(0,5).forEach(function(b){b.classList.add('cm-v');});ch.classList.add('cm-mini');var vt=nuevo('cm-vt','Ver todas','button');vt.type='button';vt.onclick=function(){ch.classList.remove('cm-mini');vt.remove();};ch.appendChild(vt);}}
     var ca=q('#cs-calc',sh),gu=ca.nextElementSibling,pie=nuevo('cm-pie');gu.after(pie);pie.appendChild(ca);pie.appendChild(gu);}
   var pm=q('#cs-pm',sh);if(pm){sh.classList.add('cm-saldar');var c=cuentas(),seg=q('.cs-seg',sh);
     var ca2=nuevo('cm-quien');var dib=function(){var e=seg.children[0].classList.contains('on');var A='<span class="av e">E</span>',B='<span class="av g">G</span>';ca2.innerHTML=(e?A:B)+ic('de',24)+(e?B:A);};dib();seg.addEventListener('click',dib);
