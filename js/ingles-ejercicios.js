@@ -122,18 +122,24 @@ function enLeerVoces(){try{enVoces=speechSynthesis.getVoices().filter(function(v
 if('speechSynthesis' in window){enLeerVoces();try{speechSynthesis.addEventListener('voiceschanged',enLeerVoces);}catch(e){}}
 function enVoz(lang,otra){var v=enVoces.filter(function(x){return x.lang.replace('_','-').toLowerCase()===lang.toLowerCase();});if(!v.length)v=enVoces;
   var pr=/Samantha|Ava|Allison|Daniel|Serena|Kate|Google|Natural|Premium|Enhanced/i;v=v.slice().sort(function(a,b){return pr.test(b.name)-pr.test(a.name);});return v[otra&&v.length>1?1:0]||null;}
+// Con el iPhone en silencio, la voz del navegador se calla salvo que haya un audio sonando: se sostiene uno mudo mientras habla.
+var enPiso=null,enPisoT=0;
+function enSosten(){if(enGr)return;clearTimeout(enPisoT);try{if(!enPiso){var n=8000,c=function(x){return String.fromCharCode(x&255,x>>8&255,x>>16&255,x>>24&255);};
+    enPiso=new Audio('data:audio/wav;base64,'+btoa('RIFF'+c(36+n)+'WAVEfmt '+c(16)+'\x01\x00\x01\x00'+c(8000)+c(8000)+'\x01\x00\x08\x00data'+c(n)+Array(n+1).join('\x80')));enPiso.loop=true;enPiso.setAttribute('playsinline','');}
+    var p=enPiso.play();if(p&&p.catch)p.catch(function(){});}catch(e){}}
+function enSoltar(ya){clearTimeout(enPisoT);var f=function(){if(enPiso&&(ya||!enHabla))try{enPiso.pause();}catch(e){}};if(ya)f();else enPisoT=setTimeout(f,900);}
 function enDecir(t,alFin,otra){
   if(!('speechSynthesis' in window)){showToast('Este navegador no puede leer en voz alta');return;}
-  var ocup=speechSynthesis.speaking||speechSynthesis.pending;enCallar();enDespertar();var g=enL().cfg,ac=t&&t.v||g.voz;if(t&&t.v)t=t.t;var ps=Array.isArray(t)?t:[[otra?'B':'A',t]],n=0,quien=[],yo={};enHabla=yo;
+  var ocup=speechSynthesis.speaking||speechSynthesis.pending;enCallar();enDespertar();enSosten();var g=enL().cfg,ac=t&&t.v||g.voz;if(t&&t.v)t=t.t;var ps=Array.isArray(t)?t:[[otra?'B':'A',t]],n=0,quien=[],yo={};enHabla=yo;
   var decir=function(u){try{speechSynthesis.resume();}catch(e){}speechSynthesis.speak(u);};
-  var sig=function(){clearTimeout(yo.w);if(enHabla!==yo)return;if(n>=ps.length){enHabla=null;if(alFin)alFin();return;}var p=ps[n++];if(quien.indexOf(p[0])<0)quien.push(p[0]);
+  var sig=function(){clearTimeout(yo.w);if(enHabla!==yo)return;if(n>=ps.length){enHabla=null;enSoltar();if(alFin)alFin();return;}var p=ps[n++];if(quien.indexOf(p[0])<0)quien.push(p[0]);
     var u=new SpeechSynthesisUtterance(String(p[1]).replace(/\*\*|_/g,'')),b=quien.indexOf(p[0])%2===1,v=enVoz(ac,b);u.lang=ac;if(v){u.voice=v;u.lang=v.lang;}u.rate=+g.vel||0.9;if(b)u.pitch=0.8;yo.u=u;
     // si la voz queda trabada, se reintenta una vez con la voz propia del dispositivo
     var va=0,prueba=function(){if(enHabla!==yo||va)return;if(!yo.re){yo.re=1;var u2=new SpeechSynthesisUtterance(u.text);u2.lang=ac;u2.rate=u.rate;u2.onstart=u.onstart;u2.onend=u.onend;u2.onerror=u.onerror;u.onend=u.onerror=null;yo.u=u2;try{speechSynthesis.cancel();}catch(e){}setTimeout(function(){if(enHabla===yo)decir(u2);},120);yo.w=setTimeout(prueba,3000);}
-      else{enHabla=null;try{speechSynthesis.cancel();}catch(e){}showToast('La voz no arrancó. Cerrá la app, abrila y probá de nuevo');}};
-    u.onstart=function(){va=1;clearTimeout(yo.w);};yo.w=setTimeout(prueba,3000);u.onend=sig;u.onerror=function(e){if(enHabla===yo&&e.error!=='interrupted'&&e.error!=='canceled'){clearTimeout(yo.w);enHabla=null;showToast('No se pudo reproducir. Probá de nuevo');}};decir(u);};
+      else{enHabla=null;enSoltar();try{speechSynthesis.cancel();}catch(e){}showToast('La voz no arrancó. Cerrá la app, abrila y probá de nuevo');}};
+    u.onstart=function(){va=1;clearTimeout(yo.w);};yo.w=setTimeout(prueba,3000);u.onend=sig;u.onerror=function(e){if(enHabla===yo&&e.error!=='interrupted'&&e.error!=='canceled'){clearTimeout(yo.w);enHabla=null;enSoltar();showToast('No se pudo reproducir. Probá de nuevo');}};decir(u);};
   if(ocup)setTimeout(sig,120);else sig();}
-function enCallar(){enHabla=null;try{speechSynthesis.cancel();}catch(e){}}
+function enCallar(){enHabla=null;enSoltar();try{speechSynthesis.cancel();}catch(e){}}
 var enDichos=[];
 function enBotonVoz(t,tx){if(!('speechSynthesis' in window))return '';enDichos.push(t);var i=enDichos.length-1;return '<button class="en-voz'+(tx===''?' ch':'')+'" '+(tx===''?'aria-label="Escuchar" ':'')+'onclick="event.stopPropagation();enDecir(enDichos['+i+'])">'+plIc('son',tx===''?18:20)+(tx===''?'':'<span>'+(tx||'Escuchar')+'</span>')+'</button>';}
 function enVelocidad(){var g=enL().cfg;return '<div class="en-vel"><div><span>Velocidad</span>'+[[0.6,'Lenta'],[0.9,'Media'],[1.05,'Natural']].map(function(v){return '<button class="'+(+g.vel===v[0]?'on':'')+'" aria-pressed="'+(+g.vel===v[0])+'" onclick="enCfg(\'vel\','+v[0]+',this)">'+v[1]+'</button>';}).join('')+'</div><div><span>Acento</span>'+[['en-US','EE. UU.'],['en-GB','Británico']].map(function(v){return '<button class="'+(g.voz===v[0]?'on':'')+'" aria-pressed="'+(g.voz===v[0])+'" onclick="enCfg(\'voz\',\''+v[0]+'\',this)">'+v[1]+'</button>';}).join('')+'</div></div>';}
@@ -146,7 +152,7 @@ function enGrabadorHTML(id){if(!navigator.mediaDevices||!window.MediaRecorder)re
   return '<div class="en-grab" id="en-grab"><button class="pl-btn g" onclick="enGrabar(\''+enE(id)+'\')">Grabarme</button><div id="en-grabs"></div><p class="en-pista">Las grabaciones quedan solo en este dispositivo.</p></div>';}
 function enGrabar(id){
   if(enGr){enGr.r.stop();return;}enCallar();
-  enCallar();enSesion('play-and-record');navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+  enCallar();enSoltar(1);enSesion('play-and-record');navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
     var r=new MediaRecorder(s),p=[];enGr={r:r,s:s};r.ondataavailable=function(e){if(e.data.size)p.push(e.data);};
     r.onstop=function(){s.getTracks().forEach(function(t){t.stop();});var tirar=enGr&&enGr.tirar;enGr=null;enSesion();enGrabBtn();if(tirar||!p.length)return;enDBx('readwrite',function(o){return o.put({id:id+'|'+Date.now(),ej:id,f:enHoy(),b:new Blob(p,{type:r.mimeType})});}).then(function(){enGrabLista(id);}).catch(function(){showToast('No se pudo guardar la grabación en este dispositivo');});};
     r.start();enGrabBtn();
