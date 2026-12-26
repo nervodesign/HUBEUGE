@@ -7,13 +7,13 @@
 if(SB_SYNC_KEYS.indexOf('hub_en')<0)SB_SYNC_KEYS.push('hub_en');
 var EN_PASOS=[1,3,7,14,30];
 // Lo que se guarda como contenido. mistakes y results van al avance (hub_en).
-var EN_CONT={program:'Programa por semanas',categories:'Categorías de vocabulario',lesson:'Clases',grammar:'Temas gramaticales',vocabulary:'Vocabulario',exercises:'Ejercicios',verbs:'Verbos irregulares',phrases:'Frases de trabajo',practice:'Listening y speaking',assessments:'Evaluaciones',notes:'Notas de clase'};
+var EN_CONT={program:'Programa por semanas',categories:'Categorías de vocabulario',lesson:'Clases',grammar:'Temas gramaticales',vocabulary:'Vocabulario',exercises:'Ejercicios',verbs:'Verbos irregulares',phrases:'Frases de trabajo',practice:'Listening y speaking',games:'Juegos',assessments:'Evaluaciones',notes:'Notas de clase'};
 var EN_TIPOS=Object.assign({},EN_CONT,{mistakes:'Errores personales',results:'Resultados de tu profesor'});
 var EN_HAB={grammar:'Gramática',vocabulary:'Vocabulario',listening:'Listening',reading:'Reading',writing:'Writing',speaking:'Speaking'};
 var enC=null,enCargando=null,en_txt=null,en_obj=null;
 
 function enL(){var t=localStorage.getItem('hub_en')||'';if(t!==en_txt||!en_obj){en_txt=t;try{en_obj=JSON.parse(t||'{}')||{};}catch(e){en_obj={};}
-    ['cl','ej','voc','ver','gram','seg','notas','txt','frase'].forEach(function(k){if(!en_obj[k]||typeof en_obj[k]!=='object'||Array.isArray(en_obj[k]))en_obj[k]={};});
+    ['cl','ej','voc','ver','gram','seg','notas','txt','frase','xp','jue'].forEach(function(k){if(!en_obj[k]||typeof en_obj[k]!=='object'||Array.isArray(en_obj[k]))en_obj[k]={};});
     ['err','eval'].forEach(function(k){if(!Array.isArray(en_obj[k]))en_obj[k]=[];});
     en_obj.cfg=Object.assign({ini:'2026-12-28',dias:[1,2,3,4,5],voz:'en-US',vel:0.9},en_obj.cfg||{});}
   return en_obj;}
@@ -74,7 +74,7 @@ function enCargar(){
   return enCargando;}
 function enArmar(p){
   var c={sem:p.semanas.map(function(s){return {n:s.n,title:s.title,temas:s.temas,clases:s.clases.slice()};}),cats:p.categorias.map(function(g){return {t:g.t,c:g.c.slice()};}),ej:{},orden:[]};
-  ['lesson','grammar','vocabulary','exercises','assessments','notes'].forEach(function(k){c[k]={};enVivos(k).forEach(function(x){c[k][x.id]=x;});});
+  ['lesson','grammar','vocabulary','exercises','assessments','notes','games'].forEach(function(k){c[k]={};enVivos(k).forEach(function(x){c[k][x.id]=x;});});
   c.verbos=enVivos('verbs').sort(function(a,b){return (a.rank||999)-(b.rank||999);});c.practica=enVivos('practice');c.frases=enVivos('phrases').map(function(f){return {t:f.title,items:f.items};});
   // semanas importadas: reemplazan a las del programa o se suman
   var sem=function(n){var s=c.sem.find(function(x){return x.n===n;});if(!s){s={n:n,title:'Semana '+n,temas:[],clases:[]};c.sem.push(s);}return s;};
@@ -93,6 +93,7 @@ function enArmar(p){
   Object.keys(c.lesson).forEach(function(id){var L=c.lesson[id];su((L.review||{}).exercises);su(L.exercises);su(L.quiz);
     if(L.reading)su(L.reading.questions.map(function(e){return Object.assign({passage:{title:L.reading.title,text:L.reading.text},skill:'reading'},e);}));if(L.listening)su(L.listening.questions.map(function(e){return Object.assign({audio:{lines:L.listening.lines},skill:'listening'},e);}));});
   Object.keys(c.grammar).forEach(function(id){su(c.grammar[id].exercises);});Object.keys(c.exercises).forEach(function(id){su([c.exercises[id]]);});
+  Object.keys(c.games).forEach(function(id){var g=c.games[id];if(g.review===false)return;su((g.items||[]).map(function(e){return Object.assign((g.topics||[])[0]?{topic:g.topics[0]}:{},e);}));});
   return c;}
 function enNomClase(k){var L=enC.lesson[k.id];return L?L.title:k.t||'Clase '+(enC.orden.indexOf(k.id)+1);}
 // Índice liviano para la pantalla Hoy: [id, título, minutos (0 = todavía sin contenido)].

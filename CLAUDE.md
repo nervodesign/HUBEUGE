@@ -38,7 +38,7 @@ Este repositorio es **público**, y este archivo también: no escribir acá dato
 | `js/casa.js` | Gastos casa, casi igual al código de `casa.html` |
 | `js/plan.js` y `css/9-plan.css` | Sección Salud: plan, entrenamiento guiado, timer con sonido, comidas y controles |
 | `js/ciclo.js` | Mi ciclo, dentro de Salud |
-| `js/ingles-datos.js`, `js/ingles-ejercicios.js`, `js/ingles-importar.js`, `js/ingles.js` y `css/10-ingles.css` | English Academy: datos y nube, motor de ejercicios, importar/copias/impresión, pantallas |
+| `js/ingles-datos.js`, `js/ingles-vida.js`, `js/ingles-ejercicios.js`, `js/ingles-juegos.js`, `js/ingles-importar.js`, `js/ingles.js` y `css/10-ingles.css` | English Academy: datos y nube, sonidos y festejos, motor de ejercicios, juegos, importar/copias/impresión, pantallas |
 | `ingles/` y `ENGLISH_ACADEMY_IMPORT_SCHEMA.md` | Estructura del curso, esquema JSON, ejemplos mínimos y guía del formato |
 | `js/diseno-actual.js` | Aviso de actualización y capas `v3` a `v6` |
 | `css/1-base.css` a `css/7-relieve.css` | Estilos originales y capas de tema |
@@ -96,6 +96,7 @@ Muchos botones llaman funciones por nombre desde texto (`onclick="..."`): buscar
   - `hub_en`: el avance (se sincroniza como el resto). `hub_en_abierta` y `hub_en_programa`: solo en el dispositivo.
   - El contenido va en IndexedDB (`english-academy`) y en una fila propia de `hub_data` (`euge_2026_ingles`), comprimida. Se baja solo si cambió. No sumarlo a `SB_SYNC_KEYS`: pesaría en cada sincronización.
   - Grabaciones de voz: solo en el dispositivo, nunca se suben.
+  - Los juegos son tandas del mismo motor (`EN_JUE`, `EN_T`, `enJuegoArmar`): van dentro de una clase o cierran una semana, no en una sección aparte. `hub_en.jue` guarda récords e historial, y `hub_en.xp` los puntos por día. Los puntos nunca deciden si un tema está dominado (`enDominio`).
   - Si cambia el formato, cambian juntos el validador (`enRevisar`), `ingles/esquema.json`, los ejemplos y la guía. Los `id` no se renombran: son la llave del avance.
 - `hub_gym_*` (viejo Gym): no tiene pantalla, la reemplaza el plan, pero **sus datos se conservan** y siguen contando en Progreso.
 - `hub_horas` (vieja sección Horas/Toggl): no está en el menú, pero **sus datos se conservan**.

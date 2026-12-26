@@ -1,0 +1,518 @@
+{
+ "schema": "hubeuge-english",
+ "version": "1.0",
+ "kind": "games",
+ "sample": true,
+ "items": [
+  {
+   "id": "w01d1-g1",
+   "game": "sentence_builder",
+   "title": "Armá la oración",
+   "items": [
+    {
+     "id": "w01d1-g1-1",
+     "type": "sentence_order",
+     "words": [
+      "she",
+      "works",
+      "here"
+     ],
+     "answer": [
+      "She works here"
+     ],
+     "es": "Trabaja acá.",
+     "parts": [
+      [
+       "s",
+       "She"
+      ],
+      [
+       "v",
+       "works"
+      ],
+      [
+       "c",
+       "here"
+      ]
+     ],
+     "rule": "Sujeto + verbo + complemento.",
+     "example": [
+      "He lives here.",
+      "Vive acá."
+     ],
+     "why": "Explicación de prueba.",
+     "topic": "sentence-structure"
+    },
+    {
+     "id": "w01d1-g1-2",
+     "type": "sentence_order",
+     "words": [
+      "you",
+      "do",
+      "here?",
+      "work"
+     ],
+     "context": "Armá una pregunta.",
+     "answer": [
+      "Do you work here?"
+     ],
+     "es": "¿Trabajás acá?",
+     "parts": [
+      [
+       "x",
+       "Do"
+      ],
+      [
+       "s",
+       "you"
+      ],
+      [
+       "v",
+       "work"
+      ],
+      [
+       "c",
+       "here?"
+      ]
+     ],
+     "why": "Explicación de prueba.",
+     "topic": "sentence-structure"
+    }
+   ],
+   "lesson": "w01d1",
+   "order": 1,
+   "topics": [
+    "sentence-structure"
+   ],
+   "level": 1,
+   "instructions": "Ordená las palabras. Después vas a ver qué función cumple cada una.",
+   "source": {
+    "grammar": [
+     "sentence-structure"
+    ],
+    "max": 2
+   }
+  },
+  {
+   "id": "w01d1-g2",
+   "game": "error_detective",
+   "title": "Encontrá el error",
+   "items": [
+    {
+     "id": "w01d1-g2-1",
+     "type": "spot_error",
+     "question": "She are my friend.",
+     "error": "are",
+     "answer": [
+      "is",
+      "'s"
+     ],
+     "es": "Es mi amiga.",
+     "wrong": {
+      "am": "_Am_ va solo con _I_."
+     },
+     "rule": "Con _she_ se usa _is_.",
+     "example": [
+      "She is late.",
+      "Llega tarde."
+     ],
+     "why": "Explicación de prueba.",
+     "topic": "sentence-structure"
+    },
+    {
+     "id": "w01d1-g2-2",
+     "type": "spot_error",
+     "question": "I have not time today.",
+     "error": "have not",
+     "answer": [
+      "don't have"
+     ],
+     "options": [
+      "don't have",
+      "not have",
+      "am not have"
+     ],
+     "es": "Hoy no tengo tiempo.",
+     "why": "Explicación de prueba.",
+     "topic": "sentence-structure"
+    }
+   ],
+   "lesson": "w01d1",
+   "order": 2,
+   "topics": [
+    "sentence-structure"
+   ],
+   "scoring": {
+    "first": 10,
+    "retry": 4,
+    "time_bonus": 2
+   }
+  },
+  {
+   "id": "s1-tiempos",
+   "game": "tense_challenge",
+   "title": "¿Qué tiempo va?",
+   "items": [
+    {
+     "id": "s1-tiempos-1",
+     "type": "choose_tense",
+     "question": "I ____ to the office yesterday.",
+     "options": [
+      "go",
+      "went",
+      "have gone"
+     ],
+     "answer": 1,
+     "es": "Ayer fui a la oficina.",
+     "wrong": {
+      "0": "_Go_ es para rutinas.",
+      "2": "Con _yesterday_ no va el present perfect."
+     },
+     "timeline": {
+      "points": [
+       [
+        25,
+        "yesterday"
+       ]
+      ],
+      "alt": "Un punto en el pasado"
+     },
+     "example": [
+      "I called her yesterday.",
+      "La llamé ayer."
+     ],
+     "level": 2,
+     "why": "Explicación de prueba.",
+     "topic": "sentence-structure"
+    }
+   ],
+   "week": 1,
+   "order": 1,
+   "time_limit": 60
+  },
+  {
+   "id": "s1-memoria",
+   "game": "memory_match",
+   "title": "Pares de la semana",
+   "items": [
+    {
+     "id": "s1-memoria-1",
+     "type": "memory",
+     "pairs": [
+      [
+       "house",
+       "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><path d=\"M8 24 24 10l16 14v16H8z\" fill=\"none\" stroke=\"#B53389\" stroke-width=\"3\"/></svg>"
+      ],
+      [
+       "book",
+       "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 48\"><path d=\"M24 14c-5-4-11-4-16-3v24c5-1 11-1 16 3 5-4 11-4 16-3V11c-5-1-11-1-16 3zM24 14v24\" fill=\"none\" stroke=\"#B53389\" stroke-width=\"3\"/></svg>"
+      ],
+      [
+       "go",
+       "went"
+      ]
+     ]
+    }
+   ],
+   "week": 1,
+   "order": 2,
+   "source": {
+    "categories": [
+     "lighting",
+     "projects"
+    ],
+    "max": 1
+   }
+  },
+  {
+   "id": "s1-palabras",
+   "game": "word_challenge",
+   "title": "Descubrí la palabra",
+   "items": [
+    {
+     "id": "s1-palabras-1",
+     "type": "word_guess",
+     "question": "A light that you put on a table.",
+     "answer": [
+      "lamp"
+     ],
+     "letters": "l__p",
+     "es": "Una luz que se pone sobre una mesa.",
+     "skill": "vocabulary",
+     "why": "Explicación de prueba.",
+     "topic": "sentence-structure"
+    }
+   ],
+   "week": 1,
+   "order": 3,
+   "source": {
+    "vocabulary": [
+     "deadline"
+    ]
+   }
+  },
+  {
+   "id": "s1-verbos",
+   "game": "verb_master",
+   "title": "Verbos en acción",
+   "items": [
+    {
+     "id": "s1-verbos-1",
+     "type": "classify",
+     "question": "¿Regular o irregular?",
+     "groups": [
+      "Regular",
+      "Irregular"
+     ],
+     "cards": [
+      [
+       "work",
+       0
+      ],
+      [
+       "go",
+       1
+      ],
+      [
+       "call",
+       0
+      ]
+     ],
+     "why": "Explicación de prueba.",
+     "topic": "sentence-structure"
+    }
+   ],
+   "week": 1,
+   "order": 4,
+   "source": {
+    "verbs": [
+     "go"
+    ]
+   }
+  },
+  {
+   "id": "s1-oido",
+   "game": "listen_guess",
+   "title": "¿Qué escuchaste?",
+   "items": [
+    {
+     "id": "s1-oido-1",
+     "type": "multiple_choice",
+     "question": "¿Qué dijo?",
+     "say": "She works at home.",
+     "options": [
+      "She works at home.",
+      "She walks at home."
+     ],
+     "answer": 0,
+     "skill": "listening",
+     "es": "Trabaja en casa.",
+     "why": "Explicación de prueba.",
+     "topic": "sentence-structure"
+    },
+    {
+     "id": "s1-oido-2",
+     "type": "fill_blank",
+     "question": "I need a ____.",
+     "say": "I need a chair.",
+     "answer": [
+      "chair"
+     ],
+     "skill": "listening",
+     "es": "Necesito una silla.",
+     "why": "Explicación de prueba.",
+     "topic": "sentence-structure"
+    }
+   ],
+   "week": 1,
+   "order": 5
+  },
+  {
+   "id": "s1-usuk",
+   "game": "american_british",
+   "title": "De un lado y del otro",
+   "items": [
+    {
+     "id": "s1-usuk-1",
+     "type": "multiple_choice",
+     "question": "How do you say “ascensor” in American English?",
+     "options": [
+      "elevator",
+      "lift"
+     ],
+     "answer": 0,
+     "us": "elevator",
+     "uk": "lift",
+     "skill": "vocabulary",
+     "why": "Explicación de prueba.",
+     "topic": "sentence-structure"
+    }
+   ],
+   "week": 1,
+   "order": 6
+  },
+  {
+   "id": "s1-charla",
+   "game": "conversation",
+   "title": "Un café con Ana",
+   "items": [
+    {
+     "id": "s1-charla-1",
+     "type": "conversation",
+     "context": "Te recibe una amiga en su casa.",
+     "steps": [
+      {
+       "who": "Ana",
+       "says": "Hi! Would you like some coffee?",
+       "es": "¡Hola! ¿Querés café?",
+       "choices": [
+        {
+         "text": "Yes, please. That would be great.",
+         "es": "Sí, por favor. Me encantaría.",
+         "quality": "best",
+         "register": "neutral",
+         "why": "_Yes, please_ es lo más natural para aceptar."
+        },
+        {
+         "text": "I want coffee.",
+         "es": "Quiero café.",
+         "quality": "ok",
+         "register": "informal",
+         "why": "Se entiende, pero suena brusco para aceptar algo."
+        },
+        {
+         "text": "Yes, I would like it to be.",
+         "quality": "off",
+         "why": "La frase queda a medias: acá va _Yes, I would._"
+        }
+       ]
+      },
+      {
+       "who": "Ana",
+       "says": "Milk or sugar?",
+       "es": "¿Leche o azúcar?",
+       "choices": [
+        {
+         "text": "Just milk, thanks.",
+         "es": "Solo leche, gracias.",
+         "quality": "best",
+         "why": "Corto y amable."
+        },
+        {
+         "text": "No, I don't.",
+         "quality": "off",
+         "why": "Es respuesta para una pregunta con _do_."
+        }
+       ]
+      },
+      {
+       "who": "Ana",
+       "says": "Here you go!",
+       "es": "¡Acá tenés!"
+      }
+     ]
+    }
+   ],
+   "week": 1,
+   "order": 7
+  },
+  {
+   "id": "s1-reunion",
+   "game": "meeting",
+   "title": "Reunión de avance",
+   "items": [
+    {
+     "id": "s1-reunion-1",
+     "type": "conversation",
+     "context": "Reunión semanal del proyecto.",
+     "steps": [
+      {
+       "id": "start",
+       "who": "Manager",
+       "says": "Can you give us a quick update?",
+       "es": "¿Nos das una actualización rápida?",
+       "choices": [
+        {
+         "text": "Sure. We finished the design, and we're testing it now.",
+         "es": "Claro. Terminamos el diseño y lo estamos probando.",
+         "quality": "best",
+         "register": "professional",
+         "why": "Dice qué está hecho y qué sigue.",
+         "next": "dates"
+        },
+        {
+         "text": "Could you give me a minute to check?",
+         "es": "¿Me das un minuto para revisar?",
+         "quality": "ok",
+         "register": "professional",
+         "why": "Es correcto pedir tiempo, aunque conviene llegar con el dato.",
+         "next": "dates"
+        },
+        {
+         "text": "I no have updates.",
+         "quality": "off",
+         "why": "Falta el auxiliar: _I don't have any updates._"
+        }
+       ]
+      },
+      {
+       "id": "dates",
+       "who": "Client",
+       "says": "What if we miss the deadline?",
+       "es": "¿Y si no llegamos a la fecha?",
+       "choices": [
+        {
+         "text": "Good question. I'd suggest moving the launch to Friday.",
+         "es": "Buena pregunta. Sugeriría pasar el lanzamiento al viernes.",
+         "quality": "best",
+         "register": "professional",
+         "why": "_I'd suggest_ propone sin imponer.",
+         "next": "end"
+        },
+        {
+         "text": "It is not my problem.",
+         "quality": "off",
+         "register": "informal",
+         "why": "Suena cortante en una reunión."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "week": 1,
+   "order": 8
+  },
+  {
+   "id": "s1-errores",
+   "game": "beat_mistakes",
+   "title": "Beat Your Mistakes",
+   "week": 1,
+   "order": 9,
+   "topics": [
+    "sentence-structure"
+   ],
+   "source": {
+    "mistakes": true,
+    "max": 6
+   }
+  },
+  {
+   "id": "s1-integrador",
+   "game": "mixed",
+   "title": "Todo lo de la semana",
+   "week": 1,
+   "order": 10,
+   "source": {
+    "lessons": [
+     "w01d1"
+    ],
+    "grammar": [
+     "sentence-structure"
+    ],
+    "mistakes": true,
+    "max": 6
+   }
+  }
+ ]
+}

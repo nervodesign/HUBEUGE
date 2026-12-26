@@ -12,10 +12,10 @@ Está pensado para pegarlo entero en ChatGPT. El esquema formal está en `ingles
 {"schema": "hubeuge-english", "version": "1.0", "kind": "lesson", "items": []}
 ```
 
-3. Para mandar varios tipos juntos usá `"kind": "bundle"` y en `items` un objeto con una lista por tipo. **Lo más cómodo es un bundle por semana**: sus 5 clases, sus temas, su vocabulario y su evaluación.
+3. Para mandar varios tipos juntos usá `"kind": "bundle"` y en `items` un objeto con una lista por tipo. **Lo más cómodo es un bundle por semana**: sus 5 clases, sus temas, su vocabulario, sus juegos y su evaluación.
 
 ```json
-{"schema": "hubeuge-english", "version": "1.0", "kind": "bundle", "items": {"lesson": [], "grammar": [], "vocabulary": [], "assessments": []}}
+{"schema": "hubeuge-english", "version": "1.0", "kind": "bundle", "items": {"lesson": [], "grammar": [], "vocabulary": [], "games": [], "assessments": []}}
 ```
 
    En un bundle poné solo los tipos que traigan algo: una lista vacía se marca como error.
@@ -35,6 +35,7 @@ Está pensado para pegarlo entero en ChatGPT. El esquema formal está en `ingles
 | `exercises` | Ejercicios sueltos, que se suman a su tema | Reemplaza |
 | `verbs` | Verbos irregulares | Reemplaza |
 | `phrases` | Frases de trabajo por situación | Reemplaza |
+| `games` | Juegos de cada clase y de cierre de semana | Reemplaza. El récord queda |
 | `practice` | Prácticas de speaking y listening | Reemplaza |
 | `assessments` | Diagnóstico y evaluaciones | Reemplaza. Los resultados anteriores quedan |
 | `notes` | Notas de clase | Reemplaza |
@@ -101,17 +102,25 @@ El mismo formato sirve en clases, temas, evaluaciones y ejercicios sueltos.
 | `sentence_order` | `words`: partes desordenadas, `answer`: lista de oraciones válidas. Tienen que usar exactamente esas partes |
 | `match_pairs` | `pairs`: `[["house", "casa"]]`, 2 o más |
 | `dictation` | `answer`: lista con lo que se dicta. `say` si el audio es distinto |
+| `spot_error` | `question`: la oración con error, `error`: la parte equivocada, copiada igual, `answer`: lista de lo que va en su lugar. `options` si preferís que elija en vez de escribir |
+| `word_guess` | `question`: la pista, `answer`: la palabra. `letters` muestra algunas letras: `"l__p"` |
+| `classify` | `groups` (2 a 4) y `cards`: `[["went", 1]]`, con la posición del grupo desde 0 |
+| `memory` | `pairs` de tarjetas, de 2 a 8, sin repetir. Un lado puede ser una imagen |
+| `conversation` | `steps`: ver “Conversaciones” |
 | `writing`, `speaking` | `question`, `model` (respuesta modelo), `model_es`, `check` (lista para autoevaluarse), `useful`, `words_target` |
 
 Comprensión lectora y auditiva: van en `reading` o `listening` de la clase, o en `passage` / `audio` de una evaluación, con cualquiera de los tipos de arriba.
 
 Campos para todos:
 
-- `why` (**obligatorio**, salvo en `writing` y `speaking`): por qué la respuesta es correcta.
+- `why` (**obligatorio**, salvo en `writing`, `speaking`, `memory` y `conversation`): por qué la respuesta es correcta.
 - `rule`: la regla. `example`: `["English", "Español"]`, un ejemplo más.
 - `wrong`: por qué está mal cada error probable. En opciones, la clave es la posición (`{"0": "…"}`); en verdadero o falso, lo que se eligió (`{"true": "…"}`); en respuestas escritas, el texto equivocado.
 - `topic`: `id` del tema de gramática. Con eso se arman la precisión por tema y Mis errores: ponelo siempre.
 - `skill`: `grammar`, `vocabulary`, `reading`, `listening`, `writing` o `speaking`. Si falta, se deduce.
+- `es`: la traducción de la respuesta. `level`: 1 fácil, 2 intermedio, 3 difícil.
+- `parts`: la oración correcta con sus partes, `[["s","She"],["v","works"]]`, para mostrar sujeto, auxiliar, verbo y complemento. `timeline`: una línea de tiempo. Las dos aparecen en la corrección.
+- `us` y `uk`: cómo se dice en cada variante. `mistake`: `id` de un error de `mistakes`; la respuesta actualiza su seguimiento.
 - `context` y `hint`: se ven antes de responder, así que no pongas ahí la solución.
 
 La corrección no distingue mayúsculas, puntuación ni contracciones (`it's` vale igual que `it is`). En `answer` poné **todas las variantes válidas**; la primera es la que se muestra.
@@ -122,7 +131,7 @@ Cada ejemplo es un elemento de `items`. Son ejemplos de formato, no contenido de
 
 ### `lesson`
 
-Obligatorios: `id`, `title`, `goal`, `minutes`, `explain` y `exercises`. Una clase completa lleva además `review`, `examples`, `vocabulary` (ids de palabras), `reading`, `listening`, `speaking`, `writing`, `summary`, `quiz` y `homework`. Cada parte que está suma un paso.
+Obligatorios: `id`, `title`, `goal`, `minutes`, `explain` y `exercises`. Una clase completa lleva además `review`, `examples`, `vocabulary` (ids de palabras), `reading`, `listening`, `speaking`, `writing`, `summary`, `quiz` y `homework`. Las etapas son: Review, Learn, Vocabulary, Practice, Play & Learn (sus `games`), Reading, Listening, Speaking, Writing, Assessment (`quiz`) y Class Notes (`summary`, con versión para imprimir). Cada parte que está suma un paso.
 El ejemplo usa todos los tipos de bloque y de ejercicio.
 
 ```json
@@ -847,6 +856,199 @@ De listening. Cada línea va `[quién, inglés, español]`; las voces se alterna
 
 Grupos de speaking sugeridos: Daily conversations, Work meetings, Daily updates, Job interviews, Explaining projects, Giving opinions, Problem solving, Client communication.
 
+### `games`
+
+Los juegos son parte de la clase: aparecen en la etapa Play & Learn, después de la práctica. Los de semana cierran las 5 clases.
+
+- Obligatorios: `id`, `game`, `title`, y `lesson` (id de la clase) o `week` (número de semana).
+- Contenido: `items` (ejercicios con el formato de arriba), `source` (la app arma las preguntas con lo que ya importaste, sin repetirlo) o los dos.
+- `source`: `grammar`, `lessons`, `exercises`, `vocabulary`, `categories` y `verbs` son listas de ids (`verbs` puede ser `true`: todos). `mistakes: true` usa los errores reales de la alumna. `max` es la cantidad máxima que sale de ahí. Primero salen los que toca repasar y los que falló, y la dificultad sube con sus resultados.
+- Opcionales: `instructions`, `topics` (ids de gramática; el primero vale para los `items` que no traen `topic`), `order`, `level` (1 a 3), `time_limit` (segundos del modo con tiempo, que es optativo), `scoring` (`first`: puntos a la primera; `retry`: después de practicar; `time_bonus`) y `review` (`false` para que no vuelvan en los repasos).
+
+| `game` | Para qué | `type` que mejor le van |
+|---|---|---|
+| `sentence_builder` | Armar oraciones | `sentence_order` con `parts` |
+| `error_detective` | Encontrar y corregir errores | `spot_error`, `error_correction` |
+| `tense_challenge` | Elegir y conjugar tiempos | `choose_tense`, `verb_conjugation`, con `timeline` |
+| `memory_match` | Pares: traducción, imagen, conjugación o significado | `memory` |
+| `word_challenge` | Descubrir palabras, sinónimos, familias, contexto | `word_guess`, `match_pairs`, `fill_blank` |
+| `verb_master` | Verbos regulares e irregulares | `verb_conjugation`, `classify` |
+| `listen_guess` | Entender y escribir lo que se oye | `dictation`, o cualquiera con `say` |
+| `american_british` | Diferencias entre EE. UU. y Reino Unido | `multiple_choice`, `match_pairs`, con `us` y `uk` |
+| `conversation` | Charlas cotidianas | `conversation` |
+| `meeting` | Reuniones de trabajo | `conversation` |
+| `beat_mistakes` | Superar errores propios | Solo `source: {"mistakes": true}`; `items` con `mistake` si querés sumar |
+| `mixed` | Integrador de fin de semana | Cualquiera, o `source.lessons` con las 5 clases |
+
+Elegí **1 a 3 juegos por clase**, según el tema: oraciones, `sentence_builder` y `error_detective`; tiempos, `tense_challenge` y `verb_master`; vocabulario, `memory_match` y `word_challenge`; condicionales, `conversation`; negocios, `meeting`. Y **al menos un integrador por semana**. Entre 5 y 10 `items` por juego. Si una semana no trae integrador, la app arma uno con sus clases.
+En cada `item` completá `why`, `rule`, `example`, `es` y `wrong`: eso es lo que se lee después de cada respuesta.
+
+```json
+{
+ "id": "w01d1-g1",
+ "game": "sentence_builder",
+ "title": "Armá la oración",
+ "items": [
+  {
+   "id": "w01d1-g1-1",
+   "type": "sentence_order",
+   "words": [
+    "she",
+    "works",
+    "here"
+   ],
+   "answer": [
+    "She works here"
+   ],
+   "es": "Trabaja acá.",
+   "parts": [
+    [
+     "s",
+     "She"
+    ],
+    [
+     "v",
+     "works"
+    ],
+    [
+     "c",
+     "here"
+    ]
+   ],
+   "rule": "Sujeto + verbo + complemento.",
+   "example": [
+    "He lives here.",
+    "Vive acá."
+   ],
+   "why": "Explicación de prueba.",
+   "topic": "sentence-structure"
+  },
+  {
+   "id": "w01d1-g1-2",
+   "type": "sentence_order",
+   "words": [
+    "you",
+    "do",
+    "here?",
+    "work"
+   ],
+   "context": "Armá una pregunta.",
+   "answer": [
+    "Do you work here?"
+   ],
+   "es": "¿Trabajás acá?",
+   "parts": [
+    [
+     "x",
+     "Do"
+    ],
+    [
+     "s",
+     "you"
+    ],
+    [
+     "v",
+     "work"
+    ],
+    [
+     "c",
+     "here?"
+    ]
+   ],
+   "why": "Explicación de prueba.",
+   "topic": "sentence-structure"
+  }
+ ],
+ "lesson": "w01d1",
+ "order": 1,
+ "topics": [
+  "sentence-structure"
+ ],
+ "level": 1,
+ "instructions": "Ordená las palabras. Después vas a ver qué función cumple cada una.",
+ "source": {
+  "grammar": [
+   "sentence-structure"
+  ],
+  "max": 2
+ }
+}
+```
+
+**Conversaciones.** En `steps`, cada momento tiene `who`, `says`, `es` y `choices`. En cada opción: `quality` es `best` (la más natural), `ok` (correcta, con una mejor) u `off` (no encaja), `why` lo explica y `register` puede ser `formal`, `informal`, `professional` o `neutral`. Siempre hace falta una `best`. `next` lleva a otro momento por su `id`, o a `"end"`; sin `next`, sigue el siguiente. Un momento sin `choices` cierra la charla.
+
+```json
+{
+ "id": "s1-reunion",
+ "game": "meeting",
+ "title": "Reunión de avance",
+ "items": [
+  {
+   "id": "s1-reunion-1",
+   "type": "conversation",
+   "context": "Reunión semanal del proyecto.",
+   "steps": [
+    {
+     "id": "start",
+     "who": "Manager",
+     "says": "Can you give us a quick update?",
+     "es": "¿Nos das una actualización rápida?",
+     "choices": [
+      {
+       "text": "Sure. We finished the design, and we're testing it now.",
+       "es": "Claro. Terminamos el diseño y lo estamos probando.",
+       "quality": "best",
+       "register": "professional",
+       "why": "Dice qué está hecho y qué sigue.",
+       "next": "dates"
+      },
+      {
+       "text": "Could you give me a minute to check?",
+       "es": "¿Me das un minuto para revisar?",
+       "quality": "ok",
+       "register": "professional",
+       "why": "Es correcto pedir tiempo, aunque conviene llegar con el dato.",
+       "next": "dates"
+      },
+      {
+       "text": "I no have updates.",
+       "quality": "off",
+       "why": "Falta el auxiliar: _I don't have any updates._"
+      }
+     ]
+    },
+    {
+     "id": "dates",
+     "who": "Client",
+     "says": "What if we miss the deadline?",
+     "es": "¿Y si no llegamos a la fecha?",
+     "choices": [
+      {
+       "text": "Good question. I'd suggest moving the launch to Friday.",
+       "es": "Buena pregunta. Sugeriría pasar el lanzamiento al viernes.",
+       "quality": "best",
+       "register": "professional",
+       "why": "_I'd suggest_ propone sin imponer.",
+       "next": "end"
+      },
+      {
+       "text": "It is not my problem.",
+       "quality": "off",
+       "register": "informal",
+       "why": "Suena cortante en una reunión."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "week": 1,
+ "order": 8
+}
+```
+
+**Imágenes.** En `memory` y en `vocabulary.image`: un dibujo `<svg …>…</svg>` simple con `xmlns`, o `data:image/png;base64,…` de hasta 200 KB. Los enlaces a internet no funcionan.
+
 ### `assessments`
 
 `kind`: `diagnostic` (inicial), `weekly` (con `week`) o `integrative` (semanas 4, 8 y 12). Writing y speaking se autoevalúan y se muestran aparte de lo que corrige la app.
@@ -1063,7 +1265,7 @@ Notas que pone el profesor, por ejemplo después de una charla. Se muestran apar
 
 ## Lo que la app le devuelve a ChatGPT
 
-Desde Mi progreso, “Compartir avance con ChatGPT” genera un JSON con `"kind": "progress"`: clases hechas, próxima clase, precisión por tema (`first_try_accuracy`, en porcentaje), errores pendientes, vocabulario difícil y evaluaciones separadas en `auto_corrected`, `self_assessed` y `teacher_assessed`. Los textos de writing van solo si la alumna lo elige. Sirve para personalizar las clases siguientes; no se importa.
+Desde Mi progreso, “Compartir avance con ChatGPT” genera un JSON con `"kind": "progress"`: clases hechas, próxima clase, precisión por tema (`first_try_accuracy`, en porcentaje, con `status` y días de práctica), resultados de los juegos (a la primera y después de practicar), errores pendientes, vocabulario difícil y evaluaciones separadas en `auto_corrected`, `self_assessed` y `teacher_assessed`. Los textos de writing van solo si la alumna lo elige. Sirve para personalizar las clases siguientes; no se importa.
 
 ## Qué pasa al importar
 

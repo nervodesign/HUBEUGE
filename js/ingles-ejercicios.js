@@ -11,19 +11,20 @@ function enHueco(e){return enE(e.question).replace(/_{2,}/g,'<span class="en-hu"
 
 function enPintaEj(){
   var d=document.getElementById(enX.en);if(!d)return;var e=enEj(),r=enX.r;if(!e){enFinTanda();return;}
-  var h='<div class="en-ej"><div class="pl-lt"><span>'+EN_EJ[e.type]+'</span><span>'+(enX.vuelta>1?'Otra vuelta · ':'')+(enX.i+1)+' de '+enX.lista.length+'</span></div>';
+  var T=EN_T[e.type],h='<div class="en-ej'+(r?'':' entra')+'">'+(enX.jue?enHud()+'<div class="pl-lt"><span>'+EN_EJ[e.type]+'</span></div>':'<div class="pl-lt"><span>'+EN_EJ[e.type]+'</span><span>'+(enX.vuelta>1?'Otra vuelta · ':'')+(enX.i+1)+' de '+enX.lista.length+'</span></div>');
   if(e.passage)h+='<details class="en-pas" open><summary>'+enE(e.passage.title)+'</summary><div lang="en">'+enParrafos(e.passage.text)+'</div></details>';
   if(e.audio)h+=enBotonVoz(e.audio.lines,'Escuchar el audio');
   if(e.context)h+='<p class="en-ctx">'+enMd(e.context)+'</p>';
-  if(e.type==='dictation'||e.say)h+=enBotonVoz(e.say||e.answer[0]);
-  if(e.type!=='dictation'&&e.question)h+='<p class="en-q"'+(e.type==='translation'||e.type==='writing'||e.type==='speaking'?'':' lang="en"')+'>'+enHueco(e)+'</p>';
+  if(e.type==='dictation'||e.say)h+=enBotonVoz(e.say||e.answer[0])+(enX.jue&&!r?enVelocidad():'');
+  if(e.type!=='dictation'&&e.question&&!(T&&T.sinQ))h+='<p class="en-q"'+(e.type==='translation'||e.type==='writing'||e.type==='speaking'||e.type==='classify'||/[¿¡áéíóúñ]/i.test(e.question)?'':' lang="en"')+'>'+enHueco(e)+'</p>';
   if(e.hint&&!r)h+='<p class="en-pista">'+enMd(e.hint)+'</p>';
-  if(EN_OPC[e.type]){var op=e.type==='true_false'?['Verdadero','Falso']:e.options,ok=e.type==='true_false'?(e.answer?0:1):e.answer,or=e.type==='true_false'?[0,1]:enMezcla(op.map(function(x,i){return i;}),e.id+enX.vuelta);
+  if(T)h+=T.ver(e,r);
+  else if(EN_OPC[e.type]){var op=e.type==='true_false'?['Verdadero','Falso']:e.options,ok=e.type==='true_false'?(e.answer?0:1):e.answer,or=e.type==='true_false'?[0,1]:enMezcla(op.map(function(x,i){return i;}),e.id+enX.vuelta);
     h+='<div class="en-ops">'+or.map(function(k){return '<button '+(r?'disabled ':'')+'class="'+(r?(k===ok?'ok':k===enX.sel?'mal':''):'')+'" onclick="enElegir('+k+')"><span>'+enE(op[k])+'</span>'+(r&&k===ok?plIc('chk',18):r&&k===enX.sel?plIc('x',18):'')+'</button>';}).join('')+'</div>';}
   else if(EN_ESC[e.type]){h+='<textarea class="en-in" id="en-in" lang="en" rows="'+(e.type==='fill_blank'||e.type==='verb_conjugation'?1:2)+'" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Tu respuesta" placeholder="Tu respuesta" '+(r?'disabled':'')+' oninput="enX.sel=this.value;enBtn()" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();enComprobar();}">'+enE(enX.sel||'')+'</textarea>';}
   else if(e.type==='sentence_order'){var s=enX.sel||[],w=enMezcla(e.words.map(function(x,i){return i;}),e.id);
-    h+='<div class="en-arm" aria-label="Tu oración">'+(s.length?s.map(function(k,i){return '<button lang="en" '+(r?'disabled':'')+' onclick="enX.sel.splice('+i+',1);enPintaEj()">'+enE(e.words[k])+'</button>';}).join(''):'<span>Tocá las palabras en orden</span>')+'</div>'+
-      '<div class="en-pal">'+w.map(function(k){var u=s.indexOf(k)>=0;return '<button lang="en" '+(u||r?'disabled':'')+' onclick="(enX.sel=enX.sel||[]).push('+k+');enPintaEj()">'+enE(e.words[k])+'</button>';}).join('')+'</div>';}
+    h+='<div class="en-arm" data-zo="arm" aria-label="Tu oración">'+(s.length?s.map(function(k,i){return '<button data-ar="p'+k+'" lang="en" '+(r?'disabled':'')+' onclick="enX.sel.splice('+i+',1);enPintaEj()">'+enE(e.words[k])+'</button>';}).join(''):'<span>Tocá las palabras en orden, o arrastralas</span>')+'</div>'+
+      '<div class="en-pal" data-zo="pal">'+w.map(function(k){var u=s.indexOf(k)>=0;return '<button data-ar="p'+k+'" lang="en" '+(u||r?'disabled':'')+' onclick="(enX.sel=enX.sel||[]).push('+k+');enSon(\'toque\');enPintaEj()">'+enE(e.words[k])+'</button>';}).join('')+'</div>';}
   else if(e.type==='match_pairs'){var m=enX.sel||(enX.sel={de:-1,u:{}}),dr=enMezcla(e.pairs.map(function(x,i){return i;}),e.id+'d'),ya=Object.keys(m.u).map(function(k){return m.u[k];});
     h+='<div class="en-par"><div>'+e.pairs.map(function(p,i){var v=i in m.u;return '<button lang="en" aria-pressed="'+(m.de===i)+'" class="'+(m.de===i?'on ':'')+(r?(m.u[i]===i||e.pairs[m.u[i]][1]===p[1]?'ok':'mal'):v?'v':'')+'" '+(r?'disabled':'')+' onclick="enPar(0,'+i+')">'+(v?'<i>'+(i+1)+'</i>':'')+enE(p[0])+'</button>';}).join('')+'</div><div>'+
       dr.map(function(k){var q=Object.keys(m.u).find(function(a){return m.u[a]===k;});return '<button class="'+(q!=null?'v':'')+'" '+(r?'disabled':'')+' onclick="enPar(1,'+k+')">'+(q!=null?'<i>'+(+q+1)+'</i>':'')+enE(e.pairs[k][1])+'</button>';}).join('')+'</div></div>'+(r?'':'<p class="en-pista">Tocá una de la izquierda y después su par.</p>');}
@@ -37,10 +38,10 @@ function enPintaEj(){
   else if(EN_ESC[e.type]&&enX.i&&window.matchMedia('(min-width:769px)').matches){var t=document.getElementById('en-in');if(t)t.focus();}}
 function enPalabras(){var p=document.getElementById('en-npal'),e=enEj();if(p&&e){var n=(enX.sel||'').trim().split(/\s+/).filter(Boolean).length;p.textContent=n+(n===1?' palabra':' palabras')+(e.words_target?' · meta: '+e.words_target:'');}}
 function enBorrador(t){clearTimeout(enBorrador.t);var id=enEj().id;enBorrador.t=setTimeout(function(){enL().txt[id]=t;enGuardar();},900);}
-function enListo(){var e=enEj(),s=enX.sel;if(e.type==='speaking')return true;if(e.type==='sentence_order')return s&&s.length===e.words.length;if(e.type==='match_pairs')return s&&Object.keys(s.u).length===e.pairs.length;return !!String(s==null?'':s).trim();}
+function enListo(){var e=enEj(),s=enX.sel;if(EN_T[e.type])return !!EN_T[e.type].listo(e,s);if(e.type==='speaking')return true;if(e.type==='sentence_order')return s&&s.length===e.words.length;if(e.type==='match_pairs')return s&&Object.keys(s.u).length===e.pairs.length;return !!String(s==null?'':s).trim();}
 function enBtn(){var b=document.getElementById('en-ok');if(b)b.disabled=!enListo();}
 function enPie(){
-  var p=document.getElementById(enX.pie),e=enEj();if(!p||!e)return;var ab=e.type==='writing'||e.type==='speaking',r=enX.r;
+  var p=document.getElementById(enX.pie),e=enEj();if(!p||!e)return;if(!enX.r&&EN_T[e.type]&&EN_T[e.type].sinPie){p.innerHTML='';return;}var ab=e.type==='writing'||e.type==='speaking',r=enX.r;
   if(r&&r.auto===undefined&&ab)p.innerHTML='';
   else p.innerHTML=r?'<button class="pl-btn" id="en-sig" onclick="enSiguiente()">Seguir</button>':EN_OPC[e.type]?'<button class="pl-btn g" onclick="enNoSe()">No lo sé</button>':
     (ab?'':'<button class="pl-btn g" onclick="enNoSe()">No lo sé</button>')+'<button class="pl-btn" id="en-ok" '+(enListo()?'':'disabled')+' onclick="enComprobar()">'+(ab?'Ver respuesta modelo':'Comprobar')+'</button>';}
@@ -49,6 +50,7 @@ function enPar(l,k){var m=enX.sel;if(!l){if(k in m.u){delete m.u[k];}m.de=m.de==
 function enNoSe(){enX.nose=true;if(EN_OPC[enEj().type])enX.sel=-1;enComprobar();}
 
 function enCorregir(e,s){
+  if(EN_T[e.type])return EN_T[e.type].ok(e,s||{});
   if(e.type==='true_false')return (s===0)===e.answer;
   if(EN_OPC[e.type])return s===e.answer;
   if(e.type==='sentence_order'){var o=enNorm((s||[]).map(function(k){return e.words[k];}).join(' '));return e.answer.some(function(a){return enNorm(a)===o;});}
@@ -57,21 +59,25 @@ function enCorregir(e,s){
 function enComprobar(){
   if(enX.r||(!enX.nose&&!enListo()))return;var e=enEj(),ab=e.type==='writing'||e.type==='speaking';
   if(ab){enX.r={};if(e.type==='writing'){clearTimeout(enBorrador.t);enL().txt[e.id]=enX.sel;enGuardar();}enPintaEj();return;}
-  var ok=!enX.nose&&enCorregir(e,enX.sel);enX.r={auto:1,ok:ok};enAnotar(e,ok,1);enPintaEj();}
+  var ok=!enX.nose&&enCorregir(e,enX.sel);enX.r={auto:1,ok:ok};enAnotar(e,ok,1);enX.comb=ok&&enX.vuelta===1?(enX.comb||0)+1:0;enSon(ok?'bien':'casi',ok?enX.comb-1:0);if(!ok&&navigator.vibrate)try{navigator.vibrate(15);}catch(z){}enPintaEj();}
 function enAuto(v){enX.r={auto:0,ok:v>=2,v:v};enAnotar(enEj(),v>=2,0,v);enPintaEj();enSiguiente();}
 // Guarda el primer intento aparte de los siguientes. Lo fallado vuelve en los repasos.
 function enAnotar(e,ok,auto,v){
-  var l=enL(),x=l.ej[e.id],h=enHoy(),hab=enHabDe(e);
+  var l=enL(),x=l.ej[e.id],h=enHoy(),hab=enHabDe(e),T=EN_T[e.type],nuevo=!x||x.u!==h;
+  if(enX.jue)enPuntos(e,ok,v);else if(!enX.nose&&nuevo&&!(T&&T.libre))enXp(ok?enX.vuelta===1?5:2:1);
+  if(e._s)enFuente(e,ok);else if(e.mistake){var pe=l.err.find(function(q){return q.id===e.mistake;});if(pe&&pe.e!=='ok')enErrResultado(pe,ok);}
+  if(enX.vuelta>1&&ok&&enX.res[e.id])enX.res[e.id].des=1;
+  if(T&&T.libre){enGuardar();return;}
   if(enX.vuelta===1)enX.res[e.id]={ok:ok,auto:auto,h:hab,t:e.topic||enX.tema||'',v:v,r:enTexto(e)};
-  if(e.id&&e.type!=='writing'&&e.type!=='speaking'&&!enX.suelto){
-    if(!x)x=l.ej[e.id]={i:ok?1:0,n:1,b:ok?1:0,h:hab,t:e.topic||enX.tema||''};else{x.n++;if(ok)x.b++;}x.u=h;
-    if(!ok){x.s=0;x.p=plMas(h,1);}else if(x.p&&x.p<=h){x.s=(x.s||0)+1;if(x.s>=3){delete x.p;}else x.p=plMas(h,EN_PASOS[x.s]);}}
+  if(e.id&&e.type!=='writing'&&e.type!=='speaking'&&!enX.suelto&&!e._s){
+    if(!x)x=l.ej[e.id]={i:ok?1:0,n:1,b:ok?1:0,h:hab,t:e.topic||enX.tema||'',f:h};else{x.n++;if(ok)x.b++;}x.u=h;x.o=ok?1:0;
+    if(e._nr||(enX.jue&&enX.jue.review===false)){}else if(!ok){x.s=0;x.p=plMas(h,1);}else if(x.p&&x.p<=h){x.s=(x.s||0)+1;if(x.s>=3){delete x.p;}else x.p=plMas(h,EN_PASOS[x.s]);}}
   if(enX.alResponder)enX.alResponder(e,ok);
-  else if(!ok&&!enX.nose&&auto&&enX.vuelta===1&&(e.type==='error_correction'||e.type==='translation'||e.type==='sentence_order'||e.type==='fill_blank'||e.type==='verb_conjugation')){
+  else if(!ok&&!enX.nose&&auto&&enX.vuelta===1&&!(e._s&&(e._s.err||e._s.voc||e._s.ver))&&!e.mistake&&(e.type==='error_correction'||e.type==='translation'||e.type==='sentence_order'||e.type==='fill_blank'||e.type==='verb_conjugation'||e.type==='spot_error')){
     var hu=/_{2,}/,f=function(t){return hu.test(e.question||'')?e.question.replace(hu,t):t;};
-    enError({m:f(enTexto(e)),b:f(e.answer[0]),x:e.why||'',g:e.topic||enX.tema||'other',cl:enX.clase||'',ej:e.example?[e.example]:[],ei:e.id,o:'ejercicio'});}
+    enError({m:f(enTexto(e)),b:e.type==='spot_error'?enArreglada(e):f(e.answer[0]),x:e.why||'',g:e.topic||enX.tema||'other',cl:enX.clase||'',ej:e.example?[e.example]:[],ei:e.id,o:'ejercicio'});}
   enGuardar();}
-function enTexto(e){var s=enX.sel;if(e.type==='sentence_order')return (s||[]).map(function(k){return e.words[k];}).join(' ');if(EN_ESC[e.type]||e.type==='writing')return String(s||'').trim();if(e.type==='true_false')return s===0?'True':'False';if(EN_OPC[e.type])return e.options[s]||'';return '';}
+function enTexto(e){var s=enX.sel;if(EN_T[e.type])return EN_T[e.type].texto(e,s);if(e.type==='sentence_order')return (s||[]).map(function(k){return e.words[k];}).join(' ');if(EN_ESC[e.type]||e.type==='writing')return String(s||'').trim();if(e.type==='true_false')return s===0?'True':'False';if(EN_OPC[e.type])return e.options[s]||'';return '';}
 
 // Qué cambió entre lo que escribió y la respuesta más parecida.
 function enDif(a,b){var x=enNorm(a).split(' ').filter(Boolean),y=enNorm(b).split(' ').filter(Boolean),t=[],i,j;
@@ -80,6 +86,7 @@ function enDif(a,b){var x=enNorm(a).split(' ').filter(Boolean),y=enNorm(b).split
   return {so:so,fa:fa,n:so.length+fa.length};}
 function enPorque(e){
   var s=enX.sel;if(enX.nose)return 'No pasa nada: verlo ahora también es aprender. Va a volver en tus repasos.';
+  if(EN_T[e.type])return EN_T[e.type].porque(e,s);
   if(EN_OPC[e.type]){var k=e.type==='true_false'?String(s===0):String(s);if(e.wrong&&e.wrong[k])return enMd(e.wrong[k]);return e.type==='true_false'?'La afirmación es '+(e.answer?'verdadera':'falsa')+'.':'“'+enE(e.options[s])+'” no cumple la regla de esta oración.';}
   if(e.type==='match_pairs')return 'Los que quedaron marcados no se corresponden. Abajo están los pares correctos.';
   var t=enTexto(e),n=enNorm(t);if(e.wrong)for(var w in e.wrong)if(enNorm(w)===n)return enMd(e.wrong[w]);
@@ -92,18 +99,21 @@ function enCorreccion(e,r){
       (e.check&&e.check.length?'<b>Compará con lo tuyo</b><ul>'+e.check.map(function(c){return '<li>'+enMd(c)+'</li>';}).join('')+'</ul>':'')+
       '<b>¿Cómo te salió?</b><p class="en-pista">Es tu propia valoración; se guarda aparte de lo que corrige la app.</p><div class="en-auto"><button onclick="enAuto(1)">Me costó</button><button onclick="enAuto(2)">Bien, con errores</button><button onclick="enAuto(3)">Me salió bien</button></div>'+
       '<button class="pl-link" onclick="enErrNuevo(\''+enE(e.topic||'')+'\')">Anotar una corrección</button></div>';}
-  var c=e.type==='true_false'?(e.answer?'Verdadero':'Falso'):EN_OPC[e.type]?enE(e.options[e.answer]):e.type==='match_pairs'?e.pairs.map(function(p){return enE(p[0])+' → '+enE(p[1]);}).join('<br>'):enE(e.answer[0]);
-  var ot=!EN_OPC[e.type]&&e.answer&&e.answer.length>1?e.answer.slice(1,4):[];
-  return '<div class="en-dev '+(r.ok?'ok':'mal')+'" role="status"><b>'+(r.ok?'¡Bien!':enX.nose?'Mirá cómo es':'Todavía no')+'</b>'+
-    (r.ok?'':'<p>'+enPorque(e)+'</p>')+(r.ok&&EN_OPC[e.type]?'':'<p class="en-sol"><small>Respuesta correcta</small><span lang="en">'+c+'</span></p>')+
+  var T=EN_T[e.type],J=enX.jue,c=T?T.sol(e):e.type==='true_false'?(e.answer?'Verdadero':'Falso'):EN_OPC[e.type]?enE(e.options[e.answer]):e.type==='match_pairs'?e.pairs.map(function(p){return enE(p[0])+' → '+enE(p[1]);}).join('<br>'):enE(e.answer[0]);
+  var ot=!EN_OPC[e.type]&&!T&&e.answer&&e.answer.length>1?e.answer.slice(1,4):[];
+  return '<div class="en-dev '+(r.ok?'ok':'mal')+'" role="status"><b>'+(enX.nose?'Mirá cómo es':enAnimo(r.ok))+(r.ok&&enX.comb>2?'<span class="en-mu">'+enX.comb+' seguidas</span>':'')+(J&&enX.gano?'<span class="en-mas">+'+enX.gano+'</span>':'')+'</b>'+
+    (r.ok?'':'<p>'+enPorque(e)+'</p>')+(!c||(T&&T.sinPie)||(r.ok&&EN_OPC[e.type])?'':'<p class="en-sol"><small>Respuesta correcta</small><span lang="en">'+c+'</span></p>')+
     (ot.length?'<p><small>También vale</small><span lang="en">'+ot.map(enE).join('<br>')+'</span></p>':'')+
-    (e.why?'<p>'+enMd(e.why)+'</p>':'')+(e.rule?'<p><small>Regla</small>'+enMd(e.rule)+'</p>':'')+
-    (e.example&&(!r.ok||e.type==='translation')?'<p><small>Otro ejemplo</small><em lang="en">'+enE(e.example[0])+'</em><br>'+enE(e.example[1])+'</p>':'')+'</div>';}
+    (e.parts?'<div class="en-frases">'+enPartes(e.parts)+'</div>':'')+(e.es?'<p><small>En español</small>'+enE(e.es)+'</p>':'')+(e.why?'<p>'+enMd(e.why)+'</p>':'')+(e.timeline?enLinea(e.timeline):'')+enUsUk(e)+(e.rule?'<p><small>Regla</small>'+enMd(e.rule)+'</p>':'')+
+    (EN_OPC[e.type]&&e.wrong&&e.type!=='true_false'?enOtras(e):'')+(e.example&&(!r.ok||J||e.type==='translation')?'<p><small>Otro ejemplo</small><em lang="en">'+enE(e.example[0])+'</em><br>'+enE(e.example[1])+'</p>':'')+'</div>';}
 function enSiguiente(){
-  enX.r=null;enX.sel=null;enX.nose=false;enX.i++;
+  enX.r=null;enX.sel=null;enX.nose=false;enX.pista=0;enX.gano=0;enX.i++;
   if(enX.i>=enX.lista.length&&enX.vuelta===1&&!enX.examen){var f=enX.lista.filter(function(e){var r=enX.res[e.id];return r&&!r.ok&&r.auto;});if(f.length){enX.lista=f;enX.i=0;enX.vuelta=2;}}
   enPintaEj();enArriba();}
-function enFinTanda(){var x=enX;enX=null;var t=enTotales(x.res);x.alFin(x.res,t);}
+function enFinTanda(){var x=enX;enX=null;var t=enTotales(x.res);x.alFin(x.res,t,x);}
+function enOtras(e){var l=Object.keys(e.wrong).filter(function(k){return e.options[k]!=null&&+k!==e.answer&&+k!==enX.sel;});return l.length?'<details><summary>Por qué no las otras</summary>'+l.map(function(k){return '<p><strong lang="en">'+enE(e.options[k])+'</strong><br>'+enMd(e.wrong[k])+'</p>';}).join('')+'</details>':'';}
+function enHayVoz(v){return enVoces.some(function(x){return x.lang.replace('_','-')===v;});}
+function enUsUk(e){if(!e.us&&!e.uk)return '';return '<div class="en-usuk">'+[['us','EE. UU.','en-US'],['uk','Reino Unido','en-GB']].map(function(a){return e[a[0]]?'<div><small>'+a[1]+'</small><b lang="'+a[2]+'">'+enE(e[a[0]])+'</b>'+(enHayVoz(a[2])?enBotonVoz({v:a[2],t:e[a[0]]},''):'')+'</div>':'';}).join('')+'</div>';}
 function enTotales(res){var o={ok:0,n:0,h:{}};Object.keys(res).forEach(function(k){var r=res[k],a=r.auto?'a':'s';o.h[r.h]=o.h[r.h]||{a:[0,0],s:[0,0]};if(r.auto){o.n++;if(r.ok)o.ok++;o.h[r.h].a[1]++;if(r.ok)o.h[r.h].a[0]++;}else{o.h[r.h].s[1]++;o.h[r.h].s[0]+=(r.v||0)/3;}});return o;}
 
 // ── voz del navegador ──
@@ -114,9 +124,9 @@ function enVoz(lang,otra){var v=enVoces.filter(function(x){return x.lang.replace
   var pr=/Samantha|Ava|Allison|Daniel|Serena|Kate|Google|Natural|Premium|Enhanced/i;v=v.slice().sort(function(a,b){return pr.test(b.name)-pr.test(a.name);});return v[otra&&v.length>1?1:0]||null;}
 function enDecir(t,alFin,otra){
   if(!('speechSynthesis' in window)){showToast('Este navegador no puede leer en voz alta');return;}
-  enCallar();var g=enL().cfg,ps=Array.isArray(t)?t:[[otra?'B':'A',t]],n=0,quien=[],yo={};enHabla=yo;
+  enCallar();var g=enL().cfg,ac=t&&t.v||g.voz;if(t&&t.v)t=t.t;var ps=Array.isArray(t)?t:[[otra?'B':'A',t]],n=0,quien=[],yo={};enHabla=yo;
   (function sig(){if(enHabla!==yo)return;if(n>=ps.length){enHabla=null;if(alFin)alFin();return;}var p=ps[n++];if(quien.indexOf(p[0])<0)quien.push(p[0]);
-    var u=new SpeechSynthesisUtterance(String(p[1]).replace(/\*\*|_/g,'')),b=quien.indexOf(p[0])%2===1,v=enVoz(g.voz,b);u.lang=g.voz;if(v){u.voice=v;u.lang=v.lang;}u.rate=+g.vel||0.9;if(b)u.pitch=0.8;yo.u=u;
+    var u=new SpeechSynthesisUtterance(String(p[1]).replace(/\*\*|_/g,'')),b=quien.indexOf(p[0])%2===1,v=enVoz(ac,b);u.lang=ac;if(v){u.voice=v;u.lang=v.lang;}u.rate=+g.vel||0.9;if(b)u.pitch=0.8;yo.u=u;
     u.onend=sig;u.onerror=function(e){if(enHabla===yo&&e.error!=='interrupted'&&e.error!=='canceled'){enHabla=null;showToast('No se pudo reproducir. Probá de nuevo');}};speechSynthesis.speak(u);})();}
 function enCallar(){enHabla=null;try{speechSynthesis.cancel();}catch(e){}}
 var enDichos=[];

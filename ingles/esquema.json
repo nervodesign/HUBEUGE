@@ -27,6 +27,7 @@
     "verbs",
     "phrases",
     "practice",
+    "games",
     "assessments",
     "notes",
     "mistakes",
@@ -223,6 +224,26 @@
    "if": {
     "properties": {
      "kind": {
+      "const": "games"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/games"
+      },
+      "minItems": 1
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "kind": {
       "const": "assessments"
      }
     }
@@ -374,6 +395,13 @@
         "type": "array",
         "items": {
          "$ref": "#/$defs/practice"
+        },
+        "minItems": 1
+       },
+       "games": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/games"
         },
         "minItems": 1
        },
@@ -720,8 +748,63 @@
       "translation",
       "dictation",
       "writing",
-      "speaking"
+      "speaking",
+      "spot_error",
+      "word_guess",
+      "classify",
+      "memory",
+      "conversation"
      ]
+    },
+    "es": {
+     "type": "string",
+     "minLength": 1
+    },
+    "us": {
+     "type": "string",
+     "minLength": 1
+    },
+    "uk": {
+     "type": "string",
+     "minLength": 1
+    },
+    "level": {
+     "enum": [
+      1,
+      2,
+      3
+     ]
+    },
+    "mistake": {
+     "$ref": "#/$defs/id"
+    },
+    "timeline": {
+     "$ref": "#/$defs/timeline"
+    },
+    "parts": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "prefixItems": [
+       {
+        "enum": [
+         "s",
+         "x",
+         "v",
+         "c",
+         "n",
+         "q"
+        ]
+       },
+       {
+        "type": "string",
+        "minLength": 1
+       }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+     },
+     "minItems": 1
     },
     "context": {
      "type": "string",
@@ -1074,6 +1157,249 @@
        "model"
       ],
       "properties": {}
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "enum": [
+         "spot_error"
+        ]
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "question",
+       "error",
+       "answer",
+       "why"
+      ],
+      "properties": {
+       "error": {
+        "type": "string",
+        "minLength": 1
+       },
+       "answer": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "minLength": 1
+        },
+        "minItems": 1
+       },
+       "options": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "minLength": 1
+        },
+        "minItems": 2
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "enum": [
+         "word_guess"
+        ]
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "question",
+       "answer",
+       "why"
+      ],
+      "properties": {
+       "answer": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "minLength": 1
+        },
+        "minItems": 1
+       },
+       "letters": {
+        "type": "string",
+        "minLength": 1
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "enum": [
+         "classify"
+        ]
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "groups",
+       "cards",
+       "why"
+      ],
+      "properties": {
+       "groups": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "minLength": 1
+        },
+        "minItems": 2,
+        "maxItems": 4
+       },
+       "cards": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "prefixItems": [
+          {
+           "type": "string",
+           "minLength": 1
+          },
+          {
+           "type": "integer",
+           "minimum": 0
+          }
+         ],
+         "minItems": 2,
+         "maxItems": 2
+        },
+        "minItems": 2
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "enum": [
+         "memory"
+        ]
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "pairs"
+      ],
+      "properties": {
+       "pairs": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "minItems": 2,
+         "maxItems": 3
+        },
+        "minItems": 2,
+        "maxItems": 8
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "type": {
+        "enum": [
+         "conversation"
+        ]
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "steps"
+      ],
+      "properties": {
+       "steps": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "who",
+          "says"
+         ],
+         "properties": {
+          "id": {
+           "$ref": "#/$defs/id"
+          },
+          "who": {
+           "type": "string",
+           "minLength": 1
+          },
+          "says": {
+           "type": "string",
+           "minLength": 1
+          },
+          "es": {
+           "type": "string",
+           "minLength": 1
+          },
+          "choices": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "required": [
+             "text",
+             "quality",
+             "why"
+            ],
+            "properties": {
+             "text": {
+              "type": "string",
+              "minLength": 1
+             },
+             "es": {
+              "type": "string",
+              "minLength": 1
+             },
+             "why": {
+              "type": "string",
+              "minLength": 1
+             },
+             "quality": {
+              "enum": [
+               "best",
+               "ok",
+               "off"
+              ]
+             },
+             "register": {
+              "enum": [
+               "formal",
+               "informal",
+               "professional",
+               "neutral"
+              ]
+             },
+             "next": {
+              "type": "string",
+              "minLength": 1
+             }
+            }
+           },
+           "minItems": 2
+          }
+         }
+        },
+        "minItems": 1
+       }
+      }
      }
     }
    ]
@@ -1634,6 +1960,10 @@
     "note": {
      "type": "string",
      "minLength": 1
+    },
+    "image": {
+     "type": "string",
+     "minLength": 1
     }
    }
   },
@@ -1847,6 +2177,197 @@
        "questions"
       ]
      }
+    }
+   ]
+  },
+  "games": {
+   "type": "object",
+   "required": [
+    "id",
+    "game",
+    "title"
+   ],
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "game": {
+     "enum": [
+      "sentence_builder",
+      "error_detective",
+      "tense_challenge",
+      "memory_match",
+      "word_challenge",
+      "verb_master",
+      "listen_guess",
+      "american_british",
+      "conversation",
+      "meeting",
+      "beat_mistakes",
+      "mixed"
+     ]
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1
+    },
+    "instructions": {
+     "type": "string",
+     "minLength": 1
+    },
+    "lesson": {
+     "$ref": "#/$defs/id"
+    },
+    "week": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 99
+    },
+    "order": {
+     "type": "number"
+    },
+    "topics": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/id"
+     }
+    },
+    "level": {
+     "enum": [
+      1,
+      2,
+      3
+     ]
+    },
+    "items": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/exercise"
+     },
+     "minItems": 1
+    },
+    "time_limit": {
+     "type": "number",
+     "minimum": 10,
+     "maximum": 3600
+    },
+    "review": {
+     "type": "boolean"
+    },
+    "scoring": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "first": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "retry": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "time_bonus": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 100
+      }
+     }
+    },
+    "source": {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": false,
+     "properties": {
+      "exercises": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/id"
+       },
+       "minItems": 1
+      },
+      "lessons": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/id"
+       },
+       "minItems": 1
+      },
+      "grammar": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/id"
+       },
+       "minItems": 1
+      },
+      "vocabulary": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/id"
+       },
+       "minItems": 1
+      },
+      "categories": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/id"
+       },
+       "minItems": 1
+      },
+      "verbs": {
+       "anyOf": [
+        {
+         "const": true
+        },
+        {
+         "type": "array",
+         "items": {
+          "$ref": "#/$defs/id"
+         },
+         "minItems": 1
+        }
+       ]
+      },
+      "mistakes": {
+       "type": "boolean"
+      },
+      "max": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 40
+      }
+     }
+    }
+   },
+   "allOf": [
+    {
+     "anyOf": [
+      {
+       "required": [
+        "lesson"
+       ]
+      },
+      {
+       "required": [
+        "week"
+       ]
+      }
+     ]
+    },
+    {
+     "anyOf": [
+      {
+       "required": [
+        "items"
+       ]
+      },
+      {
+       "required": [
+        "source"
+       ]
+      }
+     ]
     }
    ]
   },
