@@ -55,7 +55,7 @@ html body.s-casa #view-casa .cm-der .cm-mes+.cs-card{background:none!important;p
 html body.s-casa .gc-it{padding:11px 0!important;gap:14px!important;border-bottom:1px solid var(--nl)!important;background:none!important}html body.s-casa .gc-it:before{display:none!important}html body.s-casa #view-casa .cs-card:not(.cm-mes+*) .gc-it:last-child{border-bottom:0!important}
 html body.s-casa .gc-it .c div{font-size:16px!important;font-weight:400!important;color:var(--nt)}html body.s-casa .gc-it .c small{display:block;white-space:normal;line-height:1.35}html body.s-casa .gc-it .m b{font-size:16px;font-weight:500!important}html body.s-casa .cm-der .gc-it .m b{color:var(--nt)!important}html body.s-casa .cm-der .gc-chev{display:none}
 @media(hover:hover){html body.s-casa .cm-der .gc-it:hover .c div{color:var(--nb)}}
-@media(min-width:1000px){html body.s-casa #cs-root:has(>.cm-izq){display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:start}html body.s-casa .cm-izq{position:sticky;top:8px}html body.s-casa .cm-der>.cm-mes:first-of-type{margin-top:4px!important}}
+@media(min-width:1000px){html body.s-casa #cs-root:has(>.cm-izq){display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:start}html body.s-casa .cm-der>.cm-mes:first-of-type{margin-top:4px!important}}
 @media(max-width:900px){html body.s-casa .main{padding:calc(14px + env(safe-area-inset-top)) 18px 0!important}html body.s-casa #view-casa{padding:0!important}html body.s-casa .cs-hero{height:236px;margin:calc(-14px - env(safe-area-inset-top)) -18px 0;border-radius:0 0 32px 32px}html body.s-casa #view-casa .cs-card.cs-bal{margin:-92px 2px 0}html body.s-casa .cs-hero :is(.t,.ft,.cs-atras){margin-top:env(safe-area-inset-top)}
   html body.s-casa #view-casa .cs{padding-bottom:120px!important}html body.s-casa .cm-izq .cm-que{display:none}}
 
@@ -122,3 +122,10 @@ html body.s-casa .cs-hero.nf .ft{gap:8px}
 @media(max-width:360px){html body.s-casa .an-c:nth-child(even) small{visibility:hidden}}
 /* iPhone: el sistema difumina unos 40 px debajo de la hora (igual que en css/12-diseno-pro.css) */
 @media(max-width:900px){html body.s-casa .cs-hero{height:258px}html body.s-casa .cs-hero.nf{height:192px}html body.s-casa .cs-hero :is(.t,.ft,.cs-atras){top:40px}html body.s-casa .cs-sec{margin-top:26px}.cm-cab{padding-top:calc(40px + env(safe-area-inset-top))}html body.s-casa .ch-top{padding-top:36px!important}}
+/* Foto despejada: los botones van arriba, fuera de la foto, y la tarjeta apenas la pisa, para no tapar caras. Se ve entera hasta 350 px de alto. */
+html body.s-casa .cs-hero.cs-hero:not(.nf){height:auto;background:none!important;border-radius:0;padding-top:60px;overflow:visible}
+html body.s-casa .cs-hero:not(.nf) img{display:block;height:auto!important;min-height:220px;max-height:350px;object-fit:cover!important;object-position:50% 45%!important;border-radius:32px}
+html body.s-casa .cs-hero:not(.nf) :is(.t,.ft,.cs-atras){top:4px;background:var(--nc);color:var(--nb)!important}html body.s-casa .cs-hero:not(.nf) .t{background:none;padding:0 6px;color:var(--nt)!important}html body.s-casa .cs-hero:not(.nf) .t div{color:var(--nt)!important}
+html body.s-casa .cs-hero:not(.nf) .t{left:0}html body.s-casa .cs-hero:not(.nf) .cs-atras{left:0}html body.s-casa .cs-hero:not(.nf) .cs-atras~.t{left:52px}html body.s-casa .cs-hero:not(.nf) .ft{right:0}
+html body.s-casa #view-casa .cs-hero:not(.nf)~.cs-card.cs-bal{margin-top:-14px}
+@media(max-width:900px){html body.s-casa .cs-hero.cs-hero:not(.nf){padding-top:96px}html body.s-casa .cs-hero:not(.nf) img{max-height:340px}html body.s-casa .cs-hero:not(.nf) :is(.t,.ft,.cs-atras){top:40px}html body.s-casa .cs-hero:not(.nf) .cs-atras{left:18px}html body.s-casa .cs-hero:not(.nf) .t{left:14px}html body.s-casa .cs-hero:not(.nf) .cs-atras~.t{left:70px}html body.s-casa .cs-hero:not(.nf) .ft{right:18px}}
