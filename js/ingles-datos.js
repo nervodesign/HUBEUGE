@@ -38,7 +38,8 @@ async function enAbrirZ(d){if(d&&d.t)return JSON.parse(d.t);if(!d||!d.z)return {
 function enUrl(q){return SB_URL+'/rest/v1/hub_data?id=eq.'+EN_FILA+q;}
 // Baja lo nuevo y sube lo que falte. Pregunta primero solo por la fecha. Devuelve true si cambió algo acá.
 var enSinc=null;
-function enSincronizar(ya){if(enSinc)return enSinc;if(!ya&&!(enCo&&enCo.pend)&&Date.now()-enNube.t<600000)return Promise.resolve(false);
+function enHayCont(){return !!enCo&&Object.keys(EN_CONT).some(function(k){return Object.keys(enCo.c[k]).length;});}
+function enSincronizar(ya){if(enSinc)return enSinc;if(!ya&&!(enCo&&enCo.pend)&&Date.now()-enNube.t<(enHayCont()?600000:5000))return Promise.resolve(false);
   enSinc=enSincro().then(function(r){enNube={t:Date.now(),mal:''};return r;},function(e){enNube={t:Date.now(),mal:String(e&&e.message||e)};console.warn('English Academy, nube:',enNube.mal);return false;}).then(function(r){enSinc=null;return r;});return enSinc;}
 async function enSincro(){
   await enCoAbrir();var cambio=false;
@@ -68,8 +69,8 @@ function enCargar(){
   var pr=enBase?Promise.resolve(enBase):enBajar('programa').then(function(p){try{localStorage.setItem('hub_en_programa',JSON.stringify(p));}catch(e){}return enBase=p;}).catch(function(e){var p=JSON.parse(localStorage.getItem('hub_en_programa')||'null');if(!p)throw e;return p;});
   enCargando=Promise.all([pr,enCoAbrir()]).then(function(b){
     // primera vez en este dispositivo: espera a la nube para no mostrar el curso vacío
-    var hay=Object.keys(EN_CONT).some(function(k){return Object.keys(enCo.c[k]).length;});
-    if(!hay)return Promise.race([enSincronizar(),new Promise(function(k){setTimeout(k,8000);})]).then(function(){return b[0];});enSincronizar().then(function(r){if(r)enRefrescar(r);});return b[0];
+    var hay=enHayCont();
+    if(!hay)return Promise.race([enSincronizar(),new Promise(function(k){setTimeout(k,8000);})]).then(function(){return b[0];});enSincronizar().then(function(r){if(r||enNube.mal)enRefrescar(r);});return b[0];
   }).then(function(p){enC=enArmar(p);enCargando=null;enIndice();return enC;}).catch(function(e){enCargando=null;throw e;});
   return enCargando;}
 function enArmar(p){

@@ -124,10 +124,15 @@ function enVoz(lang,otra){var v=enVoces.filter(function(x){return x.lang.replace
   var pr=/Samantha|Ava|Allison|Daniel|Serena|Kate|Google|Natural|Premium|Enhanced/i;v=v.slice().sort(function(a,b){return pr.test(b.name)-pr.test(a.name);});return v[otra&&v.length>1?1:0]||null;}
 function enDecir(t,alFin,otra){
   if(!('speechSynthesis' in window)){showToast('Este navegador no puede leer en voz alta');return;}
-  enCallar();var g=enL().cfg,ac=t&&t.v||g.voz;if(t&&t.v)t=t.t;var ps=Array.isArray(t)?t:[[otra?'B':'A',t]],n=0,quien=[],yo={};enHabla=yo;
-  (function sig(){if(enHabla!==yo)return;if(n>=ps.length){enHabla=null;if(alFin)alFin();return;}var p=ps[n++];if(quien.indexOf(p[0])<0)quien.push(p[0]);
+  var ocup=speechSynthesis.speaking||speechSynthesis.pending;enCallar();enDespertar();var g=enL().cfg,ac=t&&t.v||g.voz;if(t&&t.v)t=t.t;var ps=Array.isArray(t)?t:[[otra?'B':'A',t]],n=0,quien=[],yo={};enHabla=yo;
+  var decir=function(u){try{speechSynthesis.resume();}catch(e){}speechSynthesis.speak(u);};
+  var sig=function(){clearTimeout(yo.w);if(enHabla!==yo)return;if(n>=ps.length){enHabla=null;if(alFin)alFin();return;}var p=ps[n++];if(quien.indexOf(p[0])<0)quien.push(p[0]);
     var u=new SpeechSynthesisUtterance(String(p[1]).replace(/\*\*|_/g,'')),b=quien.indexOf(p[0])%2===1,v=enVoz(ac,b);u.lang=ac;if(v){u.voice=v;u.lang=v.lang;}u.rate=+g.vel||0.9;if(b)u.pitch=0.8;yo.u=u;
-    u.onend=sig;u.onerror=function(e){if(enHabla===yo&&e.error!=='interrupted'&&e.error!=='canceled'){enHabla=null;showToast('No se pudo reproducir. Probá de nuevo');}};speechSynthesis.speak(u);})();}
+    // si la voz queda trabada, se reintenta una vez con la voz propia del dispositivo
+    var va=0,prueba=function(){if(enHabla!==yo||va)return;if(!yo.re){yo.re=1;var u2=new SpeechSynthesisUtterance(u.text);u2.lang=ac;u2.rate=u.rate;u2.onstart=u.onstart;u2.onend=u.onend;u2.onerror=u.onerror;u.onend=u.onerror=null;yo.u=u2;try{speechSynthesis.cancel();}catch(e){}setTimeout(function(){if(enHabla===yo)decir(u2);},120);yo.w=setTimeout(prueba,3000);}
+      else{enHabla=null;try{speechSynthesis.cancel();}catch(e){}showToast('La voz no arrancó. Cerrá la app, abrila y probá de nuevo');}};
+    u.onstart=function(){va=1;clearTimeout(yo.w);};yo.w=setTimeout(prueba,3000);u.onend=sig;u.onerror=function(e){if(enHabla===yo&&e.error!=='interrupted'&&e.error!=='canceled'){clearTimeout(yo.w);enHabla=null;showToast('No se pudo reproducir. Probá de nuevo');}};decir(u);};
+  if(ocup)setTimeout(sig,120);else sig();}
 function enCallar(){enHabla=null;try{speechSynthesis.cancel();}catch(e){}}
 var enDichos=[];
 function enBotonVoz(t,tx){if(!('speechSynthesis' in window))return '';enDichos.push(t);var i=enDichos.length-1;return '<button class="en-voz'+(tx===''?' ch':'')+'" '+(tx===''?'aria-label="Escuchar" ':'')+'onclick="event.stopPropagation();enDecir(enDichos['+i+'])">'+plIc('son',tx===''?18:20)+(tx===''?'':'<span>'+(tx||'Escuchar')+'</span>')+'</button>';}
@@ -141,9 +146,9 @@ function enGrabadorHTML(id){if(!navigator.mediaDevices||!window.MediaRecorder)re
   return '<div class="en-grab" id="en-grab"><button class="pl-btn g" onclick="enGrabar(\''+enE(id)+'\')">Grabarme</button><div id="en-grabs"></div><p class="en-pista">Las grabaciones quedan solo en este dispositivo.</p></div>';}
 function enGrabar(id){
   if(enGr){enGr.r.stop();return;}enCallar();
-  navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+  enCallar();enSesion('play-and-record');navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
     var r=new MediaRecorder(s),p=[];enGr={r:r,s:s};r.ondataavailable=function(e){if(e.data.size)p.push(e.data);};
-    r.onstop=function(){s.getTracks().forEach(function(t){t.stop();});var tirar=enGr&&enGr.tirar;enGr=null;enGrabBtn();if(tirar||!p.length)return;enDBx('readwrite',function(o){return o.put({id:id+'|'+Date.now(),ej:id,f:enHoy(),b:new Blob(p,{type:r.mimeType})});}).then(function(){enGrabLista(id);}).catch(function(){showToast('No se pudo guardar la grabación en este dispositivo');});};
+    r.onstop=function(){s.getTracks().forEach(function(t){t.stop();});var tirar=enGr&&enGr.tirar;enGr=null;enSesion();enGrabBtn();if(tirar||!p.length)return;enDBx('readwrite',function(o){return o.put({id:id+'|'+Date.now(),ej:id,f:enHoy(),b:new Blob(p,{type:r.mimeType})});}).then(function(){enGrabLista(id);}).catch(function(){showToast('No se pudo guardar la grabación en este dispositivo');});};
     r.start();enGrabBtn();
   }).catch(function(e){showToast(e&&e.name==='NotAllowedError'?'Para grabarte, permití el micrófono en el navegador':'No encontré un micrófono');});}
 function enGrabBtn(){var b=document.querySelector('#en-grab .pl-btn');if(b){b.textContent=enGr?'Terminar grabación':'Grabarme';b.classList.toggle('g',!enGr);}}

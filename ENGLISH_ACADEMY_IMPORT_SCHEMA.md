@@ -131,6 +131,8 @@ Cada ejemplo es un elemento de `items`. Son ejemplos de formato, no contenido de
 
 ### `lesson`
 
+**Portada e introducción (opcionales).** `intro`: dos o tres oraciones simples en español que cuentan qué se va a ver y para qué sirve; aparecen al abrir la clase, antes de los ejercicios. `cover`: la foto de portada, elegida entre `escribir`, `lampara`, `personas`, `manana`, `ciudad`, `escritorio`, `escuchar`, `equipo`, `charla`, `agenda`, `libros`, `musica`, `noche`, `telefono`, `historias`, `viaje`, `lista`, `recuerdos`, `reloj` y `festejo`. Conviene no repetir preguntas entre etapas.
+
 Obligatorios: `id`, `title`, `goal`, `minutes`, `explain` y `exercises`. Una clase completa lleva además `review`, `examples`, `vocabulary` (ids de palabras), `reading`, `listening`, `speaking`, `writing`, `summary`, `quiz` y `homework`. Las etapas son: Review, Learn, Vocabulary, Practice, Play & Learn (sus `games`), Reading, Listening, Speaking, Writing, Assessment (`quiz`) y Class Notes (`summary`, con versión para imprimir). Cada parte que está suma un paso.
 El ejemplo usa todos los tipos de bloque y de ejercicio.
 

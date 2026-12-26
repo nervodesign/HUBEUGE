@@ -1504,6 +1504,34 @@
       "minLength": 1
      }
     },
+    "intro": {
+     "type": "string",
+     "minLength": 1
+    },
+    "cover": {
+     "enum": [
+      "escribir",
+      "lampara",
+      "personas",
+      "manana",
+      "ciudad",
+      "escritorio",
+      "escuchar",
+      "equipo",
+      "charla",
+      "agenda",
+      "libros",
+      "musica",
+      "noche",
+      "telefono",
+      "historias",
+      "viaje",
+      "lista",
+      "recuerdos",
+      "reloj",
+      "festejo"
+     ]
+    },
     "minutes": {
      "type": "number",
      "exclusiveMinimum": 0
