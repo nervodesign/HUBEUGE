@@ -142,7 +142,7 @@ function fnBill(){var ci={};fnCierre().l.forEach(function(x){if(x.k==='ef'||x.k=
   return ord.filter(function(k,i){return ord.indexOf(k)===i&&MP[k]&&!(p[k]&&p[k].x);}).map(function(k){var o=p[k]||{};return {k:k,n:MP[k].l,s:o.s!==undefined?o.s:ci[fvNorm(MP[k].l)],t:o.t||(FN_TARJ[k]?'t':k==='usd_app'||k===fnArq()?'u':'p')};}).sort(function(a,b){return (a.t==='t')-(b.t==='t');});}
 function fnSu(l){return l.reduce(function(s,x){return s+(x.u?0:+x.m||0);},0);}
 function fnAnio(){var I=fnIngresos(),L=fnFijos(),B=fnBill(),e=fnSu(I),us=I.reduce(function(s,x){return s+(x.u?+x.m||0:0);},0),f=fnSu(L),q=e-f,g=fnDe(2027),bn=function(k){return (MP[k]||{}).l||'';},vs={};
-  fnVent(aM).forEach(function(x){Object.keys(x.c).forEach(function(c){if(g(c)==='v'&&c!=='otros')vs[c]=(vs[c]||0)+x.c[c];});});vs=Object.keys(vs).sort(function(a,b){return vs[b]-vs[a];});
+  fnVent(aM).forEach(function(x){Object.keys(x.c).forEach(function(c){if(g(c)==='v'&&c!=='otros'&&!fkOc(c,2027))vs[c]=(vs[c]||0)+x.c[c];});});vs=Object.keys(vs).sort(function(a,b){return vs[b]-vs[a];});
   var li=function(k,T,ti,ex,mas){return '<section class="bl"><div class="cab"><h2>'+ti+'</h2><b class="nu">'+f7P(fnSu(T))+'</b></div><p class="exp">'+ex+'</p><div class="fis" data-s="l'+k+'">'+T.map(function(x,n){return [x,n];}).sort(function(a,b){return a[0].d-b[0].d;}).map(function(p){var x=p[0];return '<button class="fil1 '+k+'" onclick="fnFicha(\''+k+'\','+p[1]+')"><i>'+(k==='i'?v3Ic('baja',18):f7Ic(x.cat,18))+'</i><span><b>'+calEsc(x.n)+'</b><small>El '+x.d+(bn(x.b)?', '+(k==='i'?'entra a ':'sale de ')+calEsc(bn(x.b)):'')+'</small></span><b class="nu">'+(x.m?f7P(x.m,x.u):'Poné el monto')+'</b></button>';}).join('')+'</div><button class="mas" onclick="fnFicha(\''+k+'\',-1)">+ '+mas+'</button></section>';};
   return '<div class="res"><img src="img/meses/1.jpg" alt=""><div><small>Te queda libre por mes</small><b class="nu gra1">'+f7P(q)+'</b><small>Entran '+f7P(e)+(us?' y '+f7P(us,1)+(fnUltTc()?', que son '+f7P(us*fnUltTc()):''):'')+'. Los fijos son '+f7P(f)+'</small></div></div>'+
     '<button class="ten" onclick="f7Tengo()"><span><b>Lo que tengo al '+fnFecC()+'</b><small>Ahorros, inversiones, préstamos y deudas</small></span><b class="nu">'+f7P(fnCSum(fnCierre()).tot)+'</b>'+v3Ic('chev',16)+'</button>'+
@@ -173,7 +173,7 @@ function fnGuarda(){var k=fnf.k,x=fnf.x,n=fnf.n,ni=ctEl('fnf-n'),no=ni?ni.value.
     MP=mpAll();p.b[x.k]={t:x.t};if(x.t!=='t'&&ctEl('fnf-m').value)p.b[x.k].s=m;fnPlanStore(p);}
   else if(k==='c'){var c0=fnCierre(),v0={n:no,m:m,u:x.u?1:0,k:x.k};if(fnf.nu)c0.l.push(v0);else c0.l[n]=v0;p.c=c0;fnPlanStore(p);}
   else if(k==='i'){var I=fnIngresos().slice(),v={n:no,m:m,d:x.d,b:x.b||''};if(x.u)v.u=1;if(fnf.nu)I.push(v);else I[n]=v;p.i=I;fnPlanStore(p);}
-  else{var a=fxLista(aM),q=a.find(function(z){return z.id===x.id;});if(q){if(no!==x.n)q.n=no;q.mp=x.b||'';q.monto=m;q.dia=x.d;}
+  else{var a=fxLista(aM),q=a.find(function(z){return z.id===x.id;});if(q){if(no!==x.n){q.n=no;if(p.n&&p.n[q.cat]){p.n[q.cat]=no;fnPlanStore(p);}}q.mp=x.b||'';q.monto=m;q.dia=x.d;}
     else{var cat=cgCrea(no,1,0);a=fxLista(aM);q=a.find(function(z){return z.cat===cat;});if(!q){q={id:'fx'+Date.now().toString(36),desc:no,cat:cat,manual:true,nuevo:m};a.push(q);}q.mp=x.b||'';q.monto=m;q.dia=x.d;if(fnDe(2027)(cat)!=='f'){p.g=p.g||{};p.g[cat]='f';fnPlanStore(p);}}fxStore(a);}
   fnCierra();fnListo(f,'Guardado: '+no);}
 function fnSaca(v){var k=fnf.k,x=fnf.x,n=fnf.n,f=fnFoto(),p=fnPlan();if(v){fnCierra();fnPasa(x.cat,'v');return;}

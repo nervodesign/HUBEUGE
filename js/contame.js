@@ -134,8 +134,8 @@ function cgPinta(){
   var cat=function(k){return [cg.cat===k&&!cg.sv,ic(k,(C[k]||{l:k}).l),"cgCat('"+k+"')",k];};
   if(fijo){var sv=f7Servicios(y,cg.f.getMonth()).filter(function(z){return z.s===(T==='serv');}),ya={};
     ops=sv.map(function(z){ya[z.cat]=1;return [cg.sv===z.id||(!cg.sv&&cg.cat===z.cat),(z.pago?v3Ic('chk',14,2):f7Ic(z.cat,15))+calEsc(z.d),"cgServ('"+calEsc(z.id)+"')",z.cat];});
-    var re=Object.keys(C).filter(function(k){return !ya[k]&&g(k)==='f'&&fnEsServ(k)===(T==='serv');});if(T==='serv'||cg.todasC||!sv.length)ops=ops.concat(re.map(cat));else mas=re.length;}
-  else{var ve=t==='gasto'?function(k){return g(k)==='v';}:0,l=cgMas('cat',t,99,CG_DEF[t].concat(Object.keys(C).filter(function(k){return cgTipo(k)===t;})),ve).filter(function(k){return !ve||ve(k)||k==='gasto_usd';});if(t==='gasto')l=l.filter(function(k){return k!=='gasto_usd';}).concat('gasto_usd');
+    var re=Object.keys(C).filter(function(k){return !ya[k]&&!fkOc(k)&&g(k)==='f'&&fnEsServ(k)===(T==='serv');});if(T==='serv'||cg.todasC||!sv.length)ops=ops.concat(re.map(cat));else mas=re.length;}
+  else{var ve=t==='gasto'?function(k){return g(k)==='v';}:0,l=cgMas('cat',t,99,CG_DEF[t].concat(Object.keys(C).filter(function(k){return cgTipo(k)===t;})),ve).filter(function(k){return !ve||ve(k)||k==='gasto_usd';});if(t==='gasto')l=l.filter(function(k){return k!=='gasto_usd';}).concat(fkOc('gasto_usd')?[]:'gasto_usd');
     if(t==='gasto'&&!cg.todasC&&l.length>8){mas=l.length-7;l=l.slice(0,7);}ops=l.map(cat);if(t==='ing')ops.splice(1,0,[cg.cat==='mfa',f7Ic('mfa',15)+'Sueldo MFA (USD)',"cgCat('mfa')",'mfa']);}
   if(cg.cat&&!cg.nue&&!ops.some(function(o){return o[3]===cg.cat;}))ops.unshift(cat(cg.cat));
   var h='<h3>'+{ing:'¿De dónde entró?',gasto:'¿En qué gastaste?',serv:'¿Qué servicio pagaste?',aho:'¿Cómo ahorraste?'}[T]+'</h3>'+(T==='gasto'?'<div class="cg-fv">'+cgChip(cg.fi,'Fijo','cgFijo(1)')+cgChip(!cg.fi,'Variable','cgFijo(0)')+'</div>':'')+
