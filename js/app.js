@@ -1633,7 +1633,7 @@ themeInit(); // aplicar el tema apenas se pueda, antes del primer render, para e
 // ═══════════════════════════════════════════════════════
 const GRUPOS={
   ingresos:{label:'Ingresos',cats:{
-    sueldo_nervo:{l:'Sueldo Nervo',c:'#5cb88a'},parque_futura:{l:'Parque Futura',c:'#3a8a62'},
+    sueldo_nervo:{l:'Sueldo Nervo',c:'#5cb88a'},parque_futura:{l:'Comisiones',c:'#3a8a62'},
     rendimientos:{l:'Rendimiento inversión',c:'#7dd4a8'},otros_ing:{l:'Otros ingresos',c:'#a8e6c6'}
   }},
   ahorros:{label:'Ahorros',cats:{
@@ -6640,7 +6640,7 @@ function fvParse(text){
   var sinMp=n;
   for(var i=0;i<FV_MP.length;i++){if(FV_MP[i][0].test(n)&&!(FV_MP[i][1]==='uala'&&/dolar/.test(n))){r.mp=FV_MP[i][1];sinMp=n.replace(FV_MP[i][0],' ');break;}}
   if(/credito/.test(n)&&r.mp==='bancocordoba_debito')r.mp='bancocordoba_credito';
-  if(r.tipo==='ing'){r.cat=/parque|futura/.test(n)?'parque_futura':/rendimiento|interes|plazo fijo/.test(n)?'rendimientos':/nervo|sueldo/.test(n)?'sueldo_nervo':'otros_ing';}
+  if(r.tipo==='ing'){r.cat=/parque|futura|comision/.test(n)?'parque_futura':/rendimiento|interes|plazo fijo/.test(n)?'rendimientos':/nervo|sueldo/.test(n)?'sueldo_nervo':'otros_ing';}
   else if(r.tipo==='aho'){r.cat=/uala/.test(n)&&/dolar|usd/.test(n)?'dolar_uala':/dolar|usd|verdes/.test(n)?'dolar_efectivo':'ahorro_ars';}
   else{
     (loadCustomCats()||[]).forEach(function(c){if(!r.cat&&c.label&&sinMp.indexOf(fvNorm(c.label))>=0)r.cat=c.key;});

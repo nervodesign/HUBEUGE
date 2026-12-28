@@ -38,24 +38,37 @@ function fnAnota(c,y,m){y=y||anioVer;m=m===undefined?aM:m;var g=fnDe(y)(c);if(g=
 function fnPasaF(){var g=fnDe(anioVer),C=allC(),q=fvNorm(f7.q).trim();if(!f7.fi&&!f7.ca&&!f7.mp&&!q)return null;
   return function(t){return (!f7.fi||g(t.cat)===f7.fi)&&(!f7.ca||t.cat===f7.ca)&&(!f7.mp||(f7.mp==='-'?!t.mp:t.mp===f7.mp))&&(!q||fvNorm((t.desc||'')+' '+(C[t.cat]||{l:t.cat}).l+' '+(t.mpLabel||'')+' '+t.monto).indexOf(q)>=0);};}
 function fnMeses(ra,pasa){if(ra==='6')return fnVent(aM,pasa);var g=fnDe(anioVer);if(ra==='mes')return [fnMesR(anioVer,aM,g,pasa)];return MS.map(function(_,m){return fnMesR(+ra,m,g,pasa);});}
-function fnPlanilla(i){var mes=f7.h==='mes',ra=mes?f7.ra:f7.rm,ch=function(on,t,ac){return '<button class="chp'+(on?' on':'')+'" aria-pressed="'+!!on+'" onclick="'+ac+'">'+t+'</button>';},g=fnDe(anioVer),cs={},ps={},C=allC();
+// Arriba solo dos renglones: qué período y cómo verlo. Los filtros van en una hoja aparte.
+function fnPeriodo(){var mes=f7.h==='mes',V=fnVent(aM),a=V[0],b=V[V.length-1],k=mes?f7.ra:f7.rm,act='',op=function(v,t,on){if(on)act=t;return '<option value="'+v+'"'+(on?' selected':'')+'>'+t+'</option>';},
+  h='<select aria-label="Qué período ver" onchange="fnPeriodoPone(this.value)">'+op('6',MS[a.m]+(a.y!==b.y?' '+a.y:'')+' a '+MS[b.m].toLowerCase()+' '+b.y,k==='6')+aniosDisp().map(function(y){return op(y,'Todo '+y,+k===y);}).join('')+
+    (mes?'':aniosDisp().map(function(y){return '<optgroup label="'+y+'">'+MESES.map(function(m,n){return op(y+'-'+n,m+' '+y,k==='mes'&&y===anioVer&&n===aM);}).join('')+'</optgroup>';}).join(''))+'</select>';return '<label class="per"><b>'+act+'</b>'+v3Ic('chev',14)+h+'</label>';}
+function fnPeriodoPone(v){var p=v.split('-');if(p.length===2){f7.rm='mes';if(+p[0]!==anioVer)finAnio(+p[0],+p[1]);else goFin('month',+p[1]);}else{f7[f7.h==='mes'?'ra':'rm']=v;f7Pinta(aM);}}
+function fnFiltros(){return [f7.fi&&[FN_G[f7.fi]||'Dólares','fi'],f7.ca&&[fnCat(f7.ca),'ca'],f7.mp&&[f7.mp==='-'?'Sin anotar':(MP[f7.mp]||{l:f7.mp}).l,'mp'],f7.q.trim()&&['“'+f7.q.trim()+'”','q']].filter(Boolean);}
+function fnBotones(ok){var n=fnFiltros().length;return '<div class="bts"><button class="'+(n?'hay':'')+'" onclick="fnFiltra()" aria-label="'+(n?'Filtros: '+n+' puestos':'Filtrar y buscar')+'">'+v3Ic('lupa',18)+(n?'<i>'+n+'</i>':'')+'</button>'+(ok?'<button class="mas1" onclick="f7Carga(\'gasto\')" aria-label="Cargar un movimiento">'+v3Ic('plus',18,1.8)+'</button>':'')+'</div>';}
+function fnPlanilla(i){var F=fnFiltros();
+  return '<div class="ho" role="group" aria-label="Cómo verla">'+[['mes','Por mes'],['mov','Movimientos']].map(function(x){return '<button class="'+(f7.h===x[0]?'on':'')+'" aria-pressed="'+(f7.h===x[0])+'" onclick="f7.h=\''+x[0]+'\';f7Pinta('+i+')">'+x[1]+'</button>';}).join('')+'</div>'+
+    (F.length?'<div class="chs pue">'+F.map(function(x){return '<button class="chp" aria-label="Sacar el filtro '+calEsc(x[0])+'" onclick="f7.'+x[1]+'=\'\';f7Pinta('+i+')">'+calEsc(x[0])+plIc('x',12)+'</button>';}).join('')+'</div>':'')+'<div id="fn-cu">'+fnCuerpo()+'</div>';}
+function fnFiltra(){fnHoja('fnfi','Filtrar la planilla','','<button type="button" class="cg-ok" onclick="fnFuera(\'fnfi\')">Ver la planilla</button><div class="fn-pie"><button type="button" onclick="f7.fi=f7.ca=f7.mp=f7.q=\'\';fnFuera(\'fnfi\');f7Pinta(aM)">Sacar los filtros</button></div>');fnFiltraPinta();}
+function fnFiltraPinta(){var g=fnDe(anioVer),cs={},ps={},C=allC(),op=function(v,t,s){return '<option value="'+calEsc(v)+'"'+(s===v?' selected':'')+'>'+calEsc(t)+'</option>';},L=function(t,h){return '<label class="fn-c"><span>'+t+'</span>'+h+'</label>';};
   todosAnios().forEach(function(a){a[1].forEach(function(M){(M.txns||[]).forEach(function(t){cs[t.cat]=1;if(t.mp)ps[t.mp]=1;});});});
-  var op=function(v,t,s){return '<option value="'+calEsc(v)+'"'+(s===v?' selected':'')+'>'+calEsc(t)+'</option>';};
-  return '<div class="ho">'+[['mes','Por mes'],['mov','Movimientos']].map(function(x){return '<button class="'+(f7.h===x[0]?'on':'')+'" aria-pressed="'+(f7.h===x[0])+'" onclick="f7.h=\''+x[0]+'\';f7Pinta('+i+')">'+x[1]+'</button>';}).join('')+'<span class="ra">'+
-      (mes?'':ch(ra==='mes',MESES[i],"f7.rm='mes';f7Pinta("+i+")"))+ch(ra==='6','6 meses',"f7."+(mes?'ra':'rm')+"='6';f7Pinta("+i+")")+aniosDisp().map(function(y){return ch(+ra===y,'Todo '+y,"f7."+(mes?'ra':'rm')+"='"+y+"';f7Pinta("+i+")");}).join('')+'</span></div>'+
-    '<div class="fil">'+[['','Todo'],['f','Fijos'],['v','Variables'],['ing','Ingresos'],['aho','Ahorro'],['usd','Dólares']].map(function(x){return ch(f7.fi===x[0],x[1],"f7.fi='"+x[0]+"';f7.ca='';f7Pinta("+i+")");}).join('')+'</div>'+
-    '<div class="bus"><label class="bq">'+v3Ic('lupa',16)+'<input type="search" aria-label="Buscar en la planilla" placeholder="Buscar" value="'+calEsc(f7.q)+'" oninput="f7.q=this.value;fnCuerpoP()"></label>'+
-      '<select aria-label="Categoría" onchange="f7.ca=this.value;f7Pinta('+i+')">'+op('','Categoría',f7.ca)+Object.keys(cs).filter(function(c){return !f7.fi||g(c)===f7.fi;}).sort(function(a,b){return fnCat(a).localeCompare(fnCat(b));}).map(function(c){return op(c,(C[c]||{l:c}).l,f7.ca);}).join('')+'</select>'+
-      '<select aria-label="Medio de pago" onchange="f7.mp=this.value;f7Pinta('+i+')">'+op('','Con qué',f7.mp)+Object.keys(ps).map(function(p){return op(p,(MP[p]||{l:p}).l,f7.mp);}).join('')+op('-','Sin anotar',f7.mp)+'</select>'+
-      (mes?'':'<select aria-label="Orden" onchange="f7.or=this.value;f7Pinta('+i+')">'+op('d','Por fecha',f7.or)+op('m','Por monto',f7.or)+'</select>')+'</div><div id="fn-cu">'+fnCuerpo()+'</div>';}
-function fnCuerpoP(){var e=ctEl('fn-cu');if(e)e.innerHTML=fnCuerpo();}
+  document.querySelector('#fnfi .cg-s').innerHTML='<div class="cg-ch">'+[['','Todo'],['f','Fijos'],['v','Variables'],['ing','Ingresos'],['aho','Ahorro'],['usd','Dólares']].map(function(x){return cgChip(f7.fi===x[0],x[1],"fnFiltraPone('fi','"+x[0]+"')");}).join('')+'</div>'+
+    L('Buscar','<input type="search" autocomplete="off" placeholder="Farmacia, luz, 15000…" value="'+calEsc(f7.q)+'" oninput="f7.q=this.value;f7Pinta(aM)">')+
+    L('Categoría','<select onchange="fnFiltraPone(\'ca\',this.value)">'+op('','Todas',f7.ca)+Object.keys(cs).filter(function(c){return !f7.fi||g(c)===f7.fi;}).sort(function(a,b){return fnCat(a).localeCompare(fnCat(b));}).map(function(c){return op(c,(C[c]||{l:c}).l,f7.ca);}).join('')+'</select>')+
+    L('Con qué pagaste','<select onchange="fnFiltraPone(\'mp\',this.value)">'+op('','Todos',f7.mp)+Object.keys(ps).map(function(p){return op(p,(MP[p]||{l:p}).l,f7.mp);}).join('')+op('-','Sin anotar',f7.mp)+'</select>')+
+    (f7.h==='mes'?'':L('Orden','<select onchange="fnFiltraPone(\'or\',this.value)">'+op('d','Por fecha',f7.or)+op('m','Por monto',f7.or)+'</select>'));}
+function fnFiltraPone(k,v){f7[k]=v;if(k==='fi')f7.ca='';f7Pinta(aM);fnFiltraPinta();}
+// Las columnas se reparten el ancho justo: siempre entran meses enteros, ninguno cortado.
+function fnAncho(){var e=document.querySelector('#f7-'+aM+' .pla');if(!e)return;var ce=!f7Compu(),W=e.clientWidth,n=parseInt(getComputedStyle(e.querySelector('.cu')).getPropertyValue('--n'),10),nom=ce?114:140,tot=ce?0:104,li=W-nom-tot,k=Math.max(1,Math.min(n+(ce?3:2),Math.floor(li/(ce?74:70))));
+  e.style.setProperty('--cw',(li/k).toFixed(3)+'px');e.style.setProperty('--nom',nom+'px');e.style.setProperty('--tot',(ce?li/k:tot).toFixed(3)+'px');
+  e.classList.toggle('ang',!ce&&li/k<78);var d=e.querySelector('td.hoy');if(d)e.scrollLeft=Math.max(0,Math.round((d.cellIndex-k)*li/k));}
+addEventListener('resize',function(){if(aSection==='fin'&&f7.v==='p')fnAncho();});
 function fnCuerpo(){var mes=f7.h==='mes',pasa=fnPasaF(),V=fnMeses(mes?f7.ra:f7.rm,pasa),g=fnDe(anioVer),C=allC(),sinF=!pasa,dol=sinF||(f7.fi==='usd'||f7.fi==='ing')&&!f7.ca&&!f7.mp&&!f7.q,h='',
-    lim=pasa?'<button class="ver" onclick="f7.fi=f7.ca=f7.mp=f7.q=\'\';f7Pinta(aM)">Sacar los filtros</button>':'',s=function(k){return V.map(function(x){return x.t[k];});};
+    s=function(k){return V.map(function(x){return x.t[k];});};
   if(mes){var filas=function(k){var c={};V.forEach(function(x){Object.keys(x.c).forEach(function(z){if(g(z)===k)c[z]=(c[z]||0)+x.c[z];});});return Object.keys(c).sort(function(a,b){return c[b]-c[a];}).map(function(z){return [fnCat(z),V.map(function(x){return x.c[z]||0;}),z];});};
     [['i','ing'],['f','f'],['v','v'],['a','aho']].forEach(function(x){var R=filas(x[1]);if(sinF||R.length)h+=fnCuadro(x[0],FN_G[x[1]],R,s(x[1]),V);});
     if(sinF)h+=fnCuadro('q','Te quedó',[['En pesos',V.map(function(x){return x.t.ing-x.t.f-x.t.v-x.t.aho;})]],null,V);
     if(dol)h+=fnDolares(V,filas('usd'));else if(f7.fi==='usd'||s('usd').some(Boolean)){var R=filas('usd');if(R.length)h+=fnCuadro('u','En dólares',R,null,V);}
-    return h?'<p class="exp">Tocá un número para ver, sumar o corregir. Lo que cambies acá cambia también en su mes.</p><div class="pla" tabindex="0" role="region" aria-label="Planilla por mes">'+h+'</div>'+lim:'<p class="exp">No encontré nada con esos filtros.</p>'+lim;}
+    return h?'<div class="pla" tabindex="0" role="region" aria-label="Planilla por mes">'+h+'</div><p class="exp">Tocá un número para corregirlo: cambia también en su mes.</p>':'<p class="exp">No encontré nada con esos filtros.</p>';}
   var tx=[];V.forEach(function(x){var M=fnMes(x.y,x.m);x.tx.forEach(function(t){tx.push([t,x.y,x.m,M.txns.indexOf(t)]);});});
   var tt=function(k){return fnT(s(k));},caja=function(k){var us=k==='usd',l=tx.filter(function(p){return g(p[0].cat)===k;}).sort(function(a,b){return f7.or==='m'?b[0].monto-a[0].monto:b[1]-a[1]||b[2]-a[2]||fnDia(b[0])-fnDia(a[0])||b[3]-a[3];}),mf=us&&dol?V.filter(function(x){return x.mfa;}).reverse():[],cl={f:'f',v:'v',ing:'i',aho:'a',usd:'u'}[k];
     if(!l.length&&!mf.length)return us||!sinF?'':'<table class="cu mv2 '+cl+' k-'+k+'"><caption><span>'+FN_G[k]+'</span><b>'+f7P(0)+'</b></caption><tbody><tr><td class="va">Todavía no hay movimientos</td></tr></tbody></table>';
@@ -66,7 +79,7 @@ function fnCuerpo(){var mes=f7.h==='mes',pasa=fnPasaF(),V=fnMeses(mes?f7.ra:f7.r
     fin=function(n,v,c,z){return '<div class="'+c+'"><small>'+n+'</small><b>'+(z||'')+f7P(v)+'</b></div>';},q=tt('ing')-tt('f')-tt('v')-tt('aho');
   h=['f','v','ing','aho','usd'].map(caja).join('');
   return (sinF?'<div class="tots">'+fin('Entró',tt('ing'),'i')+fin('Fijos',tt('f'),'f','− ')+fin('Variables',tt('v'),'v','− ')+fin('Ahorro',tt('aho'),'a','− ')+fin(q<0?'Te pasaste':'Te queda',q,'q')+'</div>':'<p class="exp">'+(tx.length===1?'1 movimiento':tx.length+' movimientos')+'</p>')+
-    (h?'<div class="cajas'+(f7.fi?' una':'')+'">'+h+'</div>':'<p class="exp">No encontré nada con esos filtros.</p>')+lim;}
+    (h?'<div class="cajas'+(f7.fi?' una':'')+'">'+h+'</div>':'<p class="exp">No encontré nada con esos filtros.</p>');}
 // Todo lo que entró y salió en dólares, mes a mes, con el sueldo pasado a pesos al valor de cada mes.
 function fnDolares(V,R){var C=V.map(function(x){return x.tx.reduce(function(s,t){return s+(USD_COMPRA_CATS.has(t.cat)?+t.montoUsd||0:0);},0);}),mfa=V.map(function(x){return x.mfa;}),L=[['Sueldo MFA',mfa,'mfa']],tot=V.map(function(x,n){return x.mfa+C[n]+(x.c.regalo_usd||0)-(x.c.gasto_usd||0);});
   if(C.some(Boolean))L.push(['Comprados',C]);R.forEach(function(r){L.push([r[0],r[2]==='gasto_usd'?r[1].map(function(v){return -v;}):r[1],r[2]]);});
