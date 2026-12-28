@@ -190,7 +190,7 @@ function plVerSesion(id){
     '<div class="pl-dos">'+plSegm([['gym','Gym'],['casa','Casa']],l.casa?'casa':'gym','plLugar')+'</div>'+
     '<div class="pl-lt" style="margin-top:24px"><span>Movilidad</span><span>'+p.mov.min+' minutos</span></div>'+plMira(p.mov.v[0],'Ver video')+
     d.bl.map(function(b,i){var s=b.m==='amrap'?plVal(b.min,x.s)+' minutos':plVal(b.s,x.s)+' series';return '<div class="pl-lt" style="margin-top:24px"><span>Circuito '+(i+1)+'</span><span>'+s+'</span></div><div class="pl-card">'+plMira(b.v,'Ver video')+plEjs(b,x.s,l,i)+'</div>';}).join('')+
-    '<details class="pl-mas"'+(pl_mas?' open':'')+' ontoggle="pl_mas=this.open"><summary>Impacto y sonido'+plIc('chev',18)+'</summary>'+plSegm([['con','Con impacto'],['sin','Sin impacto']],l.si?'sin':'con','plImpacto')+plSegm([['si','Suena siempre'],['mus','Con mi música']],l.musica?'mus':'si','plMusica')+'<p class="pl-nota">'+(l.musica?'Se mezcla con Spotify, pero con el iPhone en silencio no se escucha.':'Suena aunque el iPhone esté en silencio. Puede pausar la música de otra app.')+'</p><button class="pl-link" onclick="plProbar()">Probar sonido</button></details>'+
+    '<details class="pl-mas"'+(pl_mas?' open':'')+' ontoggle="pl_mas=this.open"><summary>Impacto y sonido'+plIc('chev',18)+'</summary>'+plSegm([['con','Con impacto'],['sin','Sin impacto']],l.si?'sin':'con','plImpacto')+plSegm([['mus','Con mi música'],['si','Suena siempre']],plConMus()?'mus':'si','plMusica')+'<p class="pl-nota">'+(plConMus()?'Se mezcla con Spotify, pero con el iPhone en silencio no se escucha.':'Suena aunque el iPhone esté en silencio. Puede pausar la música de otra app.')+'</p><button class="pl-link" onclick="plProbar()">Probar sonido</button></details>'+
     (x.h?'':'<label class="pl-cam" style="margin-top:24px">Hacerlo otro día<input type="date" value="'+x.f+'" onchange="plMover(\''+id+'\',this.value)"></label>'),
     x.h?'<button class="pl-btn g" onclick="plDeshacer(\''+id+'\')">Marcar como pendiente</button><button class="pl-btn" onclick="plEmpezar(\''+id+'\')">Repetir</button>':(cu&&cu.id===id?'<button class="pl-btn g" onclick="plDeCero(\''+id+'\')">Empezar de cero</button>':'')+'<button class="pl-btn" onclick="plEmpezar(\''+id+'\')">'+(cu&&cu.id===id?'Seguir entrenando':'Empezar')+'</button>');
   pl_hoja=id;pl_ult=['plVerSesion',id];}
@@ -262,14 +262,15 @@ function plAnotar(){if(pl_e)plRastro();if(pl_e&&pl_e.fase!=='fin')localStorage.s
 function plDespierta(){try{if(navigator.wakeLock&&!pl_lock)navigator.wakeLock.request('screen').then(function(w){if(!pl_e){w.release();return;}pl_lock=w;w.addEventListener('release',function(){pl_lock=null;});}).catch(function(){});}catch(e){}}
 
 // ── sonido ──
-function plAudio(){try{if(!pl_ac){var A=window.AudioContext||window.webkitAudioContext;pl_ac=new A();pl_ac.onstatechange=function(){if(pl_ac.state==='running')plSonar();};}
+// Sin elegir nada, los avisos conviven con Spotify. 'fuerte' es "Suena siempre".
+function plConMus(){return plL().aviso!=='fuerte';}
+function plAudio(){try{navigator.audioSession.type=plConMus()?'transient':'playback';}catch(e){}try{if(!pl_ac){var A=window.AudioContext||window.webkitAudioContext;pl_ac=new A();pl_ac.onstatechange=function(){if(pl_ac.state==='running')plSonar();};}
   // 'playback' suena aunque el iPhone esté en silencio; 'transient' convive con la música de otra app, pero respeta el silencio
-  try{navigator.audioSession.type=plL().musica?'transient':'playback';}catch(e){}
   plPiso();
   if(pl_ac.state!=='running')pl_ac.resume().then(plSonar).catch(function(){});}catch(e){}}
 // En "Suena siempre" se sostiene un audio mudo durante el entrenamiento: así el iPhone en silencio no calla los avisos.
 var pl_piso=null;
-function plPiso(){if(!pl_e||plL().musica||plL().mudo){plPisoFin();return;}try{if(!pl_piso){var n=8000,c=function(x){return String.fromCharCode(x&255,x>>8&255,x>>16&255,x>>24&255);};
+function plPiso(){if(!pl_e||plConMus()||plL().mudo){plPisoFin();return;}try{if(!pl_piso){var n=8000,c=function(x){return String.fromCharCode(x&255,x>>8&255,x>>16&255,x>>24&255);};
     pl_piso=new Audio('data:audio/wav;base64,'+btoa('RIFF'+c(36+n)+'WAVEfmt '+c(16)+'\x01\x00\x01\x00'+c(8000)+c(8000)+'\x01\x00\x08\x00data'+c(n)+Array(n+1).join('\x80')));pl_piso.loop=true;pl_piso.setAttribute('playsinline','');}
   if(pl_piso.paused){var p=pl_piso.play();if(p&&p.catch)p.catch(function(){});}}catch(e){}}
 function plPisoFin(){try{if(pl_piso)pl_piso.pause();}catch(e){}}
@@ -299,7 +300,7 @@ function plCuidar(){if(!pl_ac||plL().mudo)return;
 if(pl_ac.state!=='running'){if(Date.now()-(plCuidar.u||0)>900){plCuidar.u=Date.now();plAudio();}return;}
   if(!pl_pro||Math.abs(pl_pro.q-(pl_ac.currentTime-pl_pro.n)-plQueda())>0.25)plSonar();}
 function plProbar(){plAudio();var f=function(){if(pl_ac&&pl_ac.state==='running'){var n=pl_ac.currentTime+0.05;[5,4,3,2,1].forEach(function(i){plAviso(n+(5-i)*0.5,i);});plFinal(n+2.5);}};if(pl_ac&&pl_ac.state==='running')f();else if(pl_ac)pl_ac.resume().then(f).catch(function(){});}
-function plMusica(k){var l=plL();l.musica=k==='mus'?1:0;plGuardar(l);plProbar();plVerSesion(pl_hoja);}
+function plMusica(k){var l=plL();l.aviso=k==='mus'?'':'fuerte';plGuardar(l);plProbar();plVerSesion(pl_hoja);}
 function plMudo(){var l=plL();l.mudo=l.mudo?0:1;plGuardar(l);if(l.mudo){plCallar();plPisoFin();}else{plAudio();if(pl_ac&&pl_ac.state==='running'){plSonar();plAviso(pl_ac.currentTime,1);}}plPinta();}
 
 // ── reloj ──
