@@ -95,7 +95,7 @@ function v3HoyHTML(){
   var hechas=[];try{hechas=tarLoad().filter(function(t){return t.done&&t.doneAt&&calISO(new Date(t.doneAt))===hoy;});}catch(e){}
   var dia=v7Dia(evs,tars,hoy,hr*60+n.getMinutes())+hechas.map(function(t){return '<div class="v7-f he"><button class="v3-ck on" aria-label="Desmarcar: '+calEsc(t.t)+'" onclick="mdHecho(\''+t.id+'\')">'+v3Ic('chk',13,3)+'</button><span class="t"><mark>'+calEsc(t.t)+'</mark></span></div>';}).join('');
   if(!dia)dia='<div class="v7-f nada">Tu día está libre.</div>';
-  dia+='<div class="v3-add">'+v3Ic('plus',18)+'<input id="v3-tar-in" aria-label="Anotar algo para hoy" placeholder="Anotar algo para hoy" onkeydown="if(event.key===\'Enter\'){tarAgregarRapido(\'v3-tar-in\',calISO(new Date()));setTimeout(rMiDia,300);}"></div>';
+  dia='<div class="v3-add">'+v3Ic('plus',18)+'<input id="v3-tar-in" aria-label="Anotar algo para hoy" placeholder="Anotar algo para hoy" onkeydown="if(event.key===\'Enter\'){tarAgregarRapido(\'v3-tar-in\',calISO(new Date()));setTimeout(rMiDia,300);}"></div>'+dia;
   var pas=0,meta=10000;try{pas=pasosDe(hoy);meta=objCfg().pasos||10000;}catch(e){}
   var plh='<button class="v7-p" onclick="goSection(\'objetivo\')"><small>Pasos de hoy</small><b>'+(pas?pas.toLocaleString('es-AR'):'—')+'</b><small>'+(pas?'de '+meta.toLocaleString('es-AR'):'Todavía sin datos')+'</small></button>'+
     v7Plata(n).map(function(x){return '<button class="v7-p" onclick="'+x[5]+'"><small>'+x[3]+'</small><b>'+x[4]+'</b><small>'+(x[6]||'')+'</small></button>';}).join('');

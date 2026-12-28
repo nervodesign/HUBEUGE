@@ -1,0 +1,19 @@
+/* Hoy igual, con las tareas más finas y el renglón de anotar primero */
+.v7-dia>.v7-h{margin-bottom:0}html body #content-area .v7h .v7-dia>.v3-add{min-height:40px;gap:10px}
+html body #content-area .v7h .v3-add input{font-size:14px!important;min-height:38px}.v7h .v3-add svg{width:15px;height:15px;margin:0 1.5px}
+.v7-f,html body #content-area .v7-f b{font-size:14px}.v7-f{min-height:38px;padding:4px 0;gap:10px}
+html body #content-area .v7-dia .v7-f small{font-size:12.5px}.v7-f .t small{display:inline;margin:0 0 0 8px;white-space:nowrap}
+.v7-f .tr{width:18px;height:4px}.v7-f .pu{width:6px;height:6px}.v7-f mark{padding:1px 6px;margin-left:-6px}
+html body #content-area .v7h .v7-dia .v3-ck{width:18px;height:18px;border-width:1.4px!important}.v7-dia .v3-ck svg{width:10px;height:10px}
+@media(max-width:768px){.v7-f,html body #content-area .v7h .v7-dia>.v3-add{min-height:42px}html body #content-area .v7h .v3-add input{font-size:16px!important}}
+/* todo más delicado: proporciones de app de iPhone y líneas finitas que arrancan en el texto */
+.v7-f,html body #content-area .v7h .v7-dia>.v3-add{border:0!important;position:relative}.v7-dia>.v7-f::before{content:"";position:absolute;left:28px;right:0;top:0;height:.5px;background:var(--lin)}
+html body #content-area .v7-dia .v7-f b{font-family:Inter,sans-serif!important;font-weight:400!important}
+html body #content-area .v7h h2{font-size:17px!important}html body #content-area .v7-h button{font-size:13px}
+html body #content-area .v7h small{font-size:12.5px}html body #content-area .v7-p b{font-size:18px}html body #content-area .v7-p{padding:10px 0;border-top-width:.5px}
+.v7-sem>div{border-top-width:.5px;border-color:var(--lin)}html body #content-area .v7-d b{font-size:18px}html body #content-area .v7-d{font-size:13px}
+@media(min-width:769px){.v7-num{font-size:150px}.v7-top{gap:24px}html body:not(.s-casa) #content-area .v7h .v3-h1{font-size:28px!important;margin:4px 0 6px}html body #content-area .v7-sal p{font-size:14px}.v7-top .oso{width:132px;margin-bottom:-32px}.v7-cols{margin-top:32px}
+html body #content-area .v7h .en-tj{min-height:128px;padding:16px 16px 16px 32px!important;border-radius:20px 20px 20px 56px}html body #content-area .v7h .en-tj b{font-size:17px!important}html body #content-area .v7h .en-tj .v3-btn{min-height:36px!important;height:36px;font-size:13px!important}}
+@media(max-width:768px){.v7-num{font-size:88px}html body:not(.s-casa) #content-area .v7h .v3-h1{font-size:20px!important}html body #content-area .v7-sal p{font-size:13px}.v7-lado>.oso{width:84px}}
+/* opción elegida sin color propio ("Sin área"): letra blanca sobre fucsia, para que se lea */
+html body .nv-types .ar-chip.on:not([style*="background"]){background:#B53389;border-color:#B53389;color:#fff}

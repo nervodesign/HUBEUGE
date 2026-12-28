@@ -45,6 +45,7 @@ Este repositorio es **público**, y este archivo también: no escribir acá dato
 | `js/diseno-actual.js` | Aviso de actualización y capas `v3` a `v6` |
 | `js/finanzas-tablero.js` y `css/13-finanzas.css` | Tablero de cada mes de Finanzas (`f7Pinta`) y hoja de carga simple (`cgAbrir`, en `js/contame.js`). Todo lo anterior sigue dentro de "Ver todo el detalle" |
 | `css/12-diseno-pro.css` | Menú ciruela, Hoy, tira de arriba y barra del celu (Hoy, Agenda, chat al centro, Inglés, Salud). El resto se abre con `v7Menu()` |
+| `css/16-hoy-delicado.css` | Hoy en tamaño delicado (letra chica, líneas finas) y el renglón de anotar primero |
 | `js/oso.js` y `css/14-oso.css` | Osito dibujado que juega a las escondidas (Hoy y chat). Quieto si el dispositivo pide menos movimiento |
 | `css/15-casa.css` y `js/casa-diseno.js` | Diseño de Gastos casa, compartido por `index.html` y `casa.html`. Solo acomoda lo que `js/casa.js` ya dibujó (mueve los mismos botones); nunca guarda. Lee las cuentas con `csCuentas` |
 | `img/meses/`, `img/oso.png` | Foto de cada mes (origen en `CREDITOS.md`) y osito recortado |
