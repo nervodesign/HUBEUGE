@@ -152,3 +152,6 @@ html body .ci-mes button.on{outline:2px solid var(--tx);outline-offset:1px}.ci-m
 .pl-fin .os-bi,.pl-fin .os-bd,.pl-fin .os-cu{animation:none}.pl-fin .os-bi{transform:rotate(-54deg)}.pl-fin .os-bd{transform:rotate(54deg)}.pl-fin .oso{overflow:visible}
 @media(prefers-reduced-motion:no-preference){.pl-fin .oso{animation:plSalta .5s ease-in-out 6 alternate}.pl-fin .os-bi{animation:plBrI .45s ease-in-out infinite alternate}.pl-fin .os-bd{animation:plBrD .45s ease-in-out infinite alternate}}
 @keyframes plSalta{to{transform:translateY(-10px)}}@keyframes plBrI{from{transform:rotate(-44deg)}to{transform:rotate(-66deg)}}@keyframes plBrD{from{transform:rotate(44deg)}to{transform:rotate(66deg)}}
+/* volver un paso */
+html body #pl-ent .pl-pie .pl-atr{flex:none;width:60px;min-width:60px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px}
+@media(min-width:901px){#pl-ent .pl-pie .pl-atr{margin-right:auto}}
