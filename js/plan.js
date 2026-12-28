@@ -274,14 +274,23 @@ function plPiso(){if(!pl_e||plL().musica||plL().mudo){plPisoFin();return;}try{if
   if(pl_piso.paused){var p=pl_piso.play();if(p&&p.catch)p.catch(function(){});}}catch(e){}}
 function plPisoFin(){try{if(pl_piso)pl_piso.pause();}catch(e){}}
 function plBip(cu,hz,du){var o=pl_ac.createOscillator(),g=pl_ac.createGain();o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(0.0001,cu);g.gain.exponentialRampToValueAtTime(0.9,cu+0.015);g.gain.setValueAtTime(0.9,cu+du*0.6);g.gain.exponentialRampToValueAtTime(0.0001,cu+du);o.connect(g);g.connect(pl_ac.destination);o.start(cu);o.stop(cu+du+0.03);pl_osc.push(o);}
+// Reloj de crossfit (lo eligió la dueña): dos ondas casi iguales, de ataque seco y corte limpio.
+// El compresor y la curva le dan fuerza sin que sature, para que se oiga con música en el gimnasio.
+var pl_sal=null;
+function plSalida(){if(pl_sal&&pl_sal.context===pl_ac)return pl_sal;var e=pl_ac.createGain(),c=pl_ac.createDynamicsCompressor(),g=pl_ac.createGain(),w=pl_ac.createWaveShaper(),k=new Float32Array(1025);
+  for(var i=0;i<1025;i++)k[i]=Math.tanh((i-512)/512*3)*0.95;c.threshold.value=-26;c.ratio.value=8;c.attack.value=0.002;c.release.value=0.12;g.gain.value=0.65;w.curve=k;e.connect(c);c.connect(g);g.connect(w);w.connect(pl_ac.destination);return pl_sal=e;}
+function plTono(cu,hz,du,v){var f=pl_ac.createBiquadFilter(),g=pl_ac.createGain();f.type='lowpass';f.frequency.value=3800;g.gain.setValueAtTime(0.0001,cu);g.gain.exponentialRampToValueAtTime(v,cu+0.008);g.gain.setValueAtTime(v,cu+du-0.03);g.gain.exponentialRampToValueAtTime(0.0001,cu+du);f.connect(g);g.connect(plSalida());
+  [hz,hz+2.5].forEach(function(h){var o=pl_ac.createOscillator();o.type='square';o.frequency.value=h;o.connect(f);o.start(cu);o.stop(cu+du+0.02);pl_osc.push(o);});}
+// i = segundos que faltan: los dos primeros son más graves y cortos
+function plAviso(cu,i){if(i>3)plTono(cu,660,0.1,0.4);else plTono(cu,880,0.22,0.5);}
 function plCallar(){pl_osc.forEach(function(o){try{o.stop();}catch(e){}});pl_osc=[];}
 // Programa los pitidos en el reloj del audio: así salen a tiempo aunque la pantalla esté ocupada.
-// Cinco avisos que suben de a poco y un final largo.
+// Cinco avisos (los últimos tres, más agudos) y un final largo.
 var pl_pro=null;
 function plSonar(){plCallar();pl_pro=null;if(!pl_ac||pl_ac.state!=='running'||!pl_e||!pl_e.t||pl_e.t.queda!=null||plL().mudo)return;
-  var q=plQueda(),n=pl_ac.currentTime;if(q<=0)return;[5,4,3,2,1].forEach(function(i){if(q>i-0.05)plBip(n+Math.max(0,q-i),i>3?880:1175,0.16);});plFinal(n+q);pl_pro={n:n,q:q};}
+  var q=plQueda(),n=pl_ac.currentTime;if(q<=0)return;[5,4,3,2,1].forEach(function(i){if(q>i-0.05)plAviso(n+Math.max(0,q-i),i);});plFinal(n+q);pl_pro={n:n,q:q};}
 function plLogro(){try{if(typeof enFiesta==='function')setTimeout(function(){enFiesta(70);},250);if(pl_ac&&pl_ac.state==='running'&&!plL().mudo){var n=pl_ac.currentTime+0.05;[784,988,1175,1568].forEach(function(z,i){plBip(n+i*0.14,z,i===3?0.7:0.16);});}}catch(e){}}
-function plFinal(cu){plBip(cu,1319,0.28);plBip(cu+0.3,1760,0.8);}
+function plFinal(cu){plTono(cu,1175,1.1,0.55);}
 // Un video, una llamada o la pantalla apagada pueden dormir el audio: se despierta y se vuelve a poner en hora.
 // Si el audio dice que anda pero su reloj quedó clavado, se lo reinicia.
 var pl_late={c:-1,t:0};
@@ -289,9 +298,9 @@ function plCuidar(){if(!pl_ac||plL().mudo)return;
   if(pl_ac.state==='running'){if(pl_ac.currentTime!==pl_late.c)pl_late={c:pl_ac.currentTime,t:Date.now()};else if(Date.now()-pl_late.t>1200){pl_late.t=Date.now();pl_ac.suspend().then(function(){return pl_ac.resume();}).then(plSonar).catch(function(){});return;}}
 if(pl_ac.state!=='running'){if(Date.now()-(plCuidar.u||0)>900){plCuidar.u=Date.now();plAudio();}return;}
   if(!pl_pro||Math.abs(pl_pro.q-(pl_ac.currentTime-pl_pro.n)-plQueda())>0.25)plSonar();}
-function plProbar(){plAudio();var f=function(){if(pl_ac&&pl_ac.state==='running'){var n=pl_ac.currentTime+0.05;[0,1,2].forEach(function(i){plBip(n+i*0.4,1175,0.16);});plFinal(n+1.2);}};if(pl_ac&&pl_ac.state==='running')f();else if(pl_ac)pl_ac.resume().then(f).catch(function(){});}
+function plProbar(){plAudio();var f=function(){if(pl_ac&&pl_ac.state==='running'){var n=pl_ac.currentTime+0.05;[5,4,3,2,1].forEach(function(i){plAviso(n+(5-i)*0.5,i);});plFinal(n+2.5);}};if(pl_ac&&pl_ac.state==='running')f();else if(pl_ac)pl_ac.resume().then(f).catch(function(){});}
 function plMusica(k){var l=plL();l.musica=k==='mus'?1:0;plGuardar(l);plProbar();plVerSesion(pl_hoja);}
-function plMudo(){var l=plL();l.mudo=l.mudo?0:1;plGuardar(l);if(l.mudo){plCallar();plPisoFin();}else{plAudio();if(pl_ac&&pl_ac.state==='running'){plSonar();plBip(pl_ac.currentTime,1319,0.3);}}plPinta();}
+function plMudo(){var l=plL();l.mudo=l.mudo?0:1;plGuardar(l);if(l.mudo){plCallar();plPisoFin();}else{plAudio();if(pl_ac&&pl_ac.state==='running'){plSonar();plAviso(pl_ac.currentTime,1);}}plPinta();}
 
 // ── reloj ──
 function plQueda(){var t=pl_e.t;return t.queda!=null?t.queda:(t.fin-Date.now())/1000;}
