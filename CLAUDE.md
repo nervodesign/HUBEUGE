@@ -44,6 +44,7 @@ Este repositorio es **público**, y este archivo también: no escribir acá dato
 | `js/contame.js` y `css/11-contame.css` | Contame: chat para anotar gastos, ingresos, ahorros, tareas, listas y notas. Funciona en el dispositivo, sin servicios externos; la plata siempre se confirma antes de guardar |
 | `js/diseno-actual.js` | Aviso de actualización y capas `v3` a `v6` |
 | `js/finanzas-tablero.js` y `css/13-finanzas.css` | Tablero de cada mes de Finanzas (`f7Pinta`) y hoja de carga simple (`cgAbrir`, en `js/contame.js`). Todo lo anterior sigue dentro de "Ver todo el detalle" |
+| `js/finanzas-planilla.js` y `css/17-finanzas-nueva.css` | Planilla (por mes y movimientos, con filtros), corregir desde la planilla, plan 2027 y "Lo que tengo". Corregir usa los mismos movimientos del mes (`fnEdita`, respeta el año cerrado). Lo elegido en 2027 va en `hub_fin_plan` y `hub_fijos_cfg`: nunca toca movimientos. Fijo o variable lo decide `fnDe(año)`; los cambios a mano valen desde 2027. Todo el diseño va dentro de `.fz` |
 | `css/12-diseno-pro.css` | Menú ciruela, Hoy, tira de arriba y barra del celu (Hoy, Agenda, chat al centro, Inglés, Salud). El resto se abre con `v7Menu()` |
 | `css/16-hoy-delicado.css` | Hoy en tamaño delicado (letra chica, líneas finas) y el renglón de anotar primero |
 | `js/oso.js` y `css/14-oso.css` | Osito dibujado que juega a las escondidas (Hoy y chat). Quieto si el dispositivo pide menos movimiento |

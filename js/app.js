@@ -1686,6 +1686,7 @@ const MP_GROUPS={
     mercadopago:{l:'Mercado Pago',c:'#006EBD',bg:'#E4D2DE'},
     celesol:{l:'Celesol',c:'#1A5A3A',bg:'#EAF3DE'},
     personalpay:{l:'Personal Pay',c:'#0B5FA5',bg:'#DCE9F5'},
+    arq:{l:'ARQ',c:'#35603C',bg:'#E6F0E4'},
     billetera:{l:'Otra billetera',c:'#4A3878',bg:'#E8CFC3'}
   }},
   cuentas:{label:'Cuentas',items:{
@@ -1725,13 +1726,15 @@ function saveCustomCats(d){
   markUpdated('hub_custom_cats');
   sbSchedulePush();
 }
-loadCustomCats().forEach(c=>IS_VAR.add(c.key));
 function allC(){
   const r={};
   Object.values(GRUPOS).forEach(g=>Object.entries(g.cats).forEach(([k,v])=>r[k]=v));
-  loadCustomCats().forEach(c=>{r[c.key]={l:c.label,c:c.color};});
+  // Las propias se anotan acá, así también cuentan las que llegan de otro dispositivo.
+  loadCustomCats().forEach(c=>{r[c.key]={l:c.label,c:c.color};(c.g==='f'?IS_FIJO:IS_VAR).add(c.key);});
   return r;
 }
+// Categorías de cada grupo. Desde 2027 valen los fijos y variables que ella eligió (fnDe); hasta 2026, la lista de siempre.
+function catsGrupo(gk){const e=Object.entries(GRUPOS[gk].cats);if(anioVer<2027||typeof fnDe!=='function')return e;const g=fnDe(anioVer);return Object.entries(allC()).filter(([k])=>g(k)===(gk==='fijos'?'f':'v'));}
 let AC=allC(); // let en lugar de const para poder reasignar al agregar/quitar categorías custom
 // Inversiones — tipos y plataformas
 const INV_TIPOS={
@@ -1862,7 +1865,7 @@ function totalUSDPool(){
 // Total histórico ganado en USD MFA (sueldo), sin mezclar con lo comprado/regalado.
 function totalUSDMFA(){return S.meses.reduce((a,m)=>a+(m.usd_mfa||0),0);}
 function cT(i){const r={};S.meses[i].txns.forEach(t=>{r[t.cat]=(r[t.cat]||0)+t.monto;});return r;}
-function catGrp(i,gk){if(!GRUPOS[gk])return 0;return Object.keys(GRUPOS[gk].cats).reduce((a,ck)=>{const t=cT(i);return a+(t[ck]||0);},0);}
+function catGrp(i,gk){if(!GRUPOS[gk])return 0;return catsGrupo(gk).reduce((a,[ck])=>{const t=cT(i);return a+(t[ck]||0);},0);}
 function catOpts(){
   const base=Object.entries(GRUPOS).map(([gk,gv])=>`<optgroup label="${gv.label}">${Object.entries(gv.cats).map(([ck,cv])=>`<option value="${ck}">${cv.l}</option>`).join('')}</optgroup>`).join('');
   const custom=loadCustomCats();
@@ -2018,8 +2021,8 @@ function rMonth(i){
   const t5d=document.getElementById('t5-'+i);
   if(t5d){const top5=S.meses[i].txns.filter(t=>!IS_ING.has(t.cat)&&!IS_AHO.has(t.cat)).sort((a,b)=>b.monto-a.monto).slice(0,5);const t5html=top5.map((t,idx)=>{const cv=AC[t.cat]||{l:t.cat,c:'#707070'};return`<div class="t5"><span class="t5-rank">${idx+1}</span><div class="t5-info"><div class="t5-desc">${t.desc||cv.l}</div><div class="t5-cat">${cv.l}${t.fecha?' · '+t.fecha:''}</div></div><span class="t5-amt">${fmt(t.monto)}</span></div>`;}).join('');const pd=[],pl=[],pc2=[];const persKeys=['ropa','salidas','vacaciones','regalos','personales','cafe','delivery','otros'];persKeys.forEach(ck=>{const cv=GRUPOS.variables.cats[ck];const v=ct[ck]||0;if(v>0&&cv){pd.push(v);pl.push(cv.l);pc2.push(cv.c);}});t5d.innerHTML=`<div class="card" style="margin-bottom:0"><p class="st">Top 5 gastos <span class="stl"></span></p>${t5html||'<p style="color:var(--lino4);font-size:12px">Sin gastos.</p>'}</div><div class="card" style="margin-bottom:0"><p class="st">Personal / Ocio <span class="stl"></span></p><div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:11px;color:var(--lino4)">Total</span><span style="font-size:14px;font-weight:600">${fmt(pers)}</span></div><div style="position:relative;height:175px"><canvas id="ch-pers-${i}"></canvas></div></div>`;setTimeout(()=>mkDonut('ch-pers-'+i,pd,pl,pc2,'cp'+i),50);}
   const kpiD=document.getElementById('kpi-'+i);
-  if(kpiD){function buildKPI(gk,total,label){const items=Object.entries(GRUPOS[gk].cats).map(([ck,cv])=>({ck,cv,v:ct[ck]||0})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);const maxV=items.length?items[0].v:1;const prevTotal=i>0?catGrp(i-1,gk):0;const diff=prevTotal?total-prevTotal:0;const kpis=items.slice(0,4).map(({cv,v})=>`<div class="kpi-kcard"><div class="kc-lbl">${cv.l}</div><div class="kc-val">${fmt(v)}</div><div class="kc-pct">${pct(v,total)}%</div><div class="kc-bar"><div class="kc-fill" style="width:${pct(v,maxV)}%;background:${cv.c}"></div></div></div>`).join('');const rows=items.map(({ck,cv,v})=>{const pv=i>0?(cT(i-1)[ck]||0):0;const d=pv?v-pv:0;const dStr=pv&&Math.abs(d)>0?`<span style="color:${d>0?'var(--red2)':'var(--green2)'};font-size:10px">${d>0?'↑':'↓'}${fmt(Math.abs(d))}</span>`:'';return`<div class="kpi-row"><span class="kpi-dot" style="background:${cv.c}"></span><span class="kpi-name">${cv.l}</span><span class="kpi-val">${fmt(v)}</span><span class="kpi-pct">${pct(v,total)}%</span><span class="kpi-delta">${dStr}</span></div>`;}).join('');const dd=[],dl=[],dc=[];items.forEach(({cv,v})=>{dd.push(v);dl.push(cv.l);dc.push(cv.c);});const cid='ch-'+gk+'-'+i;return`<div class="kpi-panel"><div class="kpi-hdr"><div><div class="kpi-hdr-title">${label}</div><div style="font-size:10px;color:var(--lino4);margin-top:2px">${pct(total,ing)}% del ingreso</div></div><div class="kpi-hdr-right"><div class="kpi-hdr-total">${fmt(total)}</div>${prevTotal?`<div class="kpi-hdr-delta" style="color:${diff>0?'var(--red2)':'var(--green2)'}">${diff>0?'↑':'↓'} ${fmt(Math.abs(diff))} vs mes ant.</div>`:''}</div></div><div class="kpi-kpis">${kpis}</div><div class="kpi-body"><div class="kpi-chart-wrap"><div style="position:relative;width:140px;height:140px"><canvas id="${cid}"></canvas></div></div><div class="kpi-rows">${rows||'<p style="color:var(--lino4);font-size:11px;padding:8px 0">Sin gastos.</p>'}</div></div></div>`;}
-  kpiD.innerHTML=buildKPI('fijos',fijo,'Gastos Fijos')+buildKPI('variables',vari,'Gastos Variables · Personales');setTimeout(()=>{['fijos','variables'].forEach(gk=>{const items=Object.entries(GRUPOS[gk].cats).map(([ck,cv])=>({cv,v:ct[ck]||0})).filter(x=>x.v>0);mkDonut('ch-'+gk+'-'+i,items.map(x=>x.v),items.map(x=>x.cv.l),items.map(x=>x.cv.c),'ck'+gk+i);});},70);}
+  if(kpiD){function buildKPI(gk,total,label){const items=catsGrupo(gk).map(([ck,cv])=>({ck,cv,v:ct[ck]||0})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);const maxV=items.length?items[0].v:1;const prevTotal=i>0?catGrp(i-1,gk):0;const diff=prevTotal?total-prevTotal:0;const kpis=items.slice(0,4).map(({cv,v})=>`<div class="kpi-kcard"><div class="kc-lbl">${cv.l}</div><div class="kc-val">${fmt(v)}</div><div class="kc-pct">${pct(v,total)}%</div><div class="kc-bar"><div class="kc-fill" style="width:${pct(v,maxV)}%;background:${cv.c}"></div></div></div>`).join('');const rows=items.map(({ck,cv,v})=>{const pv=i>0?(cT(i-1)[ck]||0):0;const d=pv?v-pv:0;const dStr=pv&&Math.abs(d)>0?`<span style="color:${d>0?'var(--red2)':'var(--green2)'};font-size:10px">${d>0?'↑':'↓'}${fmt(Math.abs(d))}</span>`:'';return`<div class="kpi-row"><span class="kpi-dot" style="background:${cv.c}"></span><span class="kpi-name">${cv.l}</span><span class="kpi-val">${fmt(v)}</span><span class="kpi-pct">${pct(v,total)}%</span><span class="kpi-delta">${dStr}</span></div>`;}).join('');const dd=[],dl=[],dc=[];items.forEach(({cv,v})=>{dd.push(v);dl.push(cv.l);dc.push(cv.c);});const cid='ch-'+gk+'-'+i;return`<div class="kpi-panel"><div class="kpi-hdr"><div><div class="kpi-hdr-title">${label}</div><div style="font-size:10px;color:var(--lino4);margin-top:2px">${pct(total,ing)}% del ingreso</div></div><div class="kpi-hdr-right"><div class="kpi-hdr-total">${fmt(total)}</div>${prevTotal?`<div class="kpi-hdr-delta" style="color:${diff>0?'var(--red2)':'var(--green2)'}">${diff>0?'↑':'↓'} ${fmt(Math.abs(diff))} vs mes ant.</div>`:''}</div></div><div class="kpi-kpis">${kpis}</div><div class="kpi-body"><div class="kpi-chart-wrap"><div style="position:relative;width:140px;height:140px"><canvas id="${cid}"></canvas></div></div><div class="kpi-rows">${rows||'<p style="color:var(--lino4);font-size:11px;padding:8px 0">Sin gastos.</p>'}</div></div></div>`;}
+  kpiD.innerHTML=buildKPI('fijos',fijo,'Gastos Fijos')+buildKPI('variables',vari,'Gastos Variables · Personales');setTimeout(()=>{['fijos','variables'].forEach(gk=>{const items=catsGrupo(gk).map(([ck,cv])=>({cv,v:ct[ck]||0})).filter(x=>x.v>0);mkDonut('ch-'+gk+'-'+i,items.map(x=>x.v),items.map(x=>x.cv.l),items.map(x=>x.cv.c),'ck'+gk+i);});},70);}
   const txDiv=document.getElementById('tx-'+i);
   if(txDiv){if(!S.meses[i].txns.length){txDiv.innerHTML='<p style="color:var(--lino4);font-size:12px;padding:8px 0">Sin movimientos.</p>';}else{
     txDiv.innerHTML=[...S.meses[i].txns].reverse().map((t,ri)=>{const idx=S.meses[i].txns.length-1-ri;const cv=AC[t.cat]||{l:t.cat,c:'#707070'};const isIng=IS_ING.has(t.cat)||t.cat==='regalo_usd';const isUsdMov=IS_USD_MOV.has(t.cat);const usdqBadge=t.montoUsd?`<span style="background:#EAF3DE;color:#3B6D11;font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;white-space:nowrap">≈ ${fmtU(t.montoUsd)}</span>`:'';const mpv=MP[t.mp]||{};const mpBadge=t.mpLabel?`<span style="background:${mpv.bg||'#F2EDE8'};color:${mpv.c||'#C9667A'};font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;white-space:nowrap">${t.mpLabel}</span>`:'';const amt=isUsdMov?fmtU(t.monto):fmt(t.monto);return`<div class="tx-swipe-wrap" data-i="${i}" data-idx="${idx}"><div class="tx-swipe-bg">🗑</div><div class="txrow"><span class="txdate">${t.fecha||'—'}</span><span class="badge" style="background:${cv.c}28;color:${cv.c};border:1px solid ${cv.c}40">${cv.l}</span>${mpBadge}${usdqBadge}<span class="txdesc">${t.desc||''}</span><span class="txamt${isIng?' ing':''}">${isIng?'+':''}${amt}</span><button class="btn-del" onclick="delT(${i},${idx})">✕</button></div></div>`;}).join('');
@@ -2118,9 +2121,9 @@ function rAnual(){
   });
   const persKeys2=['ropa','salidas','vacaciones','regalos','personales','cafe','delivery','otros'];
   const grpTotales={
-    fijo:Object.keys(GRUPOS.fijos.cats).reduce((a,k)=>a+(catTotales[k]||0),0),
-    variable:Object.keys(GRUPOS.variables.cats).filter(k=>!persKeys2.includes(k)).reduce((a,k)=>a+(catTotales[k]||0),0),
-    personal:persKeys2.reduce((a,k)=>a+(catTotales[k]||0),0),
+    fijo:catsGrupo('fijos').reduce((a,[k])=>a+(catTotales[k]||0),0),
+    variable:catsGrupo('variables').filter(([k])=>!persKeys2.includes(k)).reduce((a,[k])=>a+(catTotales[k]||0),0),
+    personal:persKeys2.filter(k=>anioVer<2027||catsGrupo('variables').some(([c])=>c===k)).reduce((a,k)=>a+(catTotales[k]||0),0),
   };
   const tGastoReal=grpTotales.fijo+grpTotales.variable+grpTotales.personal;
   const top5cats=Object.entries(catTotales).filter(([,v])=>v>0).sort(([,a],[,b])=>b-a).slice(0,5);
