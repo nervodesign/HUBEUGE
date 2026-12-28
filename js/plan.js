@@ -116,6 +116,13 @@ function plHoyHTML(p,l){
   if(!pend.length&&sg&&d>=plHoy())a+=plClase(p,sg,cu,'Próxima clase');
   return h+'<div class="pl-cols"><div>'+a+'</div><div>'+plPasos(p,l,ses,n)+ciFila()+'</div></div>';
 }
+// Tarjeta de gym en la pantalla Hoy: la clase del día, o la próxima si hoy ya está.
+function plTarjetaHoy(){
+  var p=plP(),l=plL(),h=plHoy();if(!p||!l.ini)return '';
+  var hoy=plDelDia(h),x=hoy.find(function(y){return !y.h;}),ya=!x&&hoy.find(function(y){return y.h;}),y=x||ya||plSigue();if(!y)return '';
+  var d=p.dias[y.d],cu=plCurso(),med=!ya&&cu&&cu.id===y.id;
+  return '<div class="gy-tj'+(ya?' ok':'')+'"><button class="v" aria-label="Ver la clase en Salud" onclick="pl_tab=\'hoy\';pl_dia=plHoy();goSection(\'objetivo\')">'+plClaseFoto(d)+'<i>'+plIc(ya?'chk':'play',16)+'</i></button><span class="g"><small>'+(ya?'Clase de hoy lista':x?'Gym de hoy':'Próxima: '+plFecha(y.f).toLowerCase())+'</small><b>'+calEsc(d.n)+'</b><small>'+d.bl.length+' circuitos</small></span>'+
+    (ya?'':'<button class="v3-btn" onclick="plEmpezar(\''+y.id+'\')">'+(med?'Seguir':'Empezar')+'</button>')+'</div>';}
 function plComHecha(k){var l=plL(),d=pl_dia,x=l.com[d]||(l.com[d]={});x.ok=x.ok||{};
   if(x.ok[k])delete x.ok[k];else{x[k]=plComida(d,k);x.ok[k]=1;}
   plGuardar(l);
