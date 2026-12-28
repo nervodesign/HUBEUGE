@@ -1,4 +1,4 @@
-# English Academy: formato de importación 1.0
+# English Academy: formato de importación 1.1
 
 Este documento explica cómo armar el contenido de un curso de inglés para importarlo en la app.
 Está pensado para pegarlo entero en ChatGPT. El esquema formal está en `ingles/esquema.json` y hay un archivo de ejemplo por tipo en `ingles/ejemplos/`.
@@ -9,13 +9,13 @@ Está pensado para pegarlo entero en ChatGPT. El esquema formal está en `ingles
 2. Cada archivo lleva este sobre:
 
 ```json
-{"schema": "hubeuge-english", "version": "1.0", "kind": "lesson", "items": []}
+{"schema": "hubeuge-english", "version": "1.1", "kind": "lesson", "items": []}
 ```
 
 3. Para mandar varios tipos juntos usá `"kind": "bundle"` y en `items` un objeto con una lista por tipo. **Lo más cómodo es un bundle por semana**: sus 5 clases, sus temas, su vocabulario, sus juegos y su evaluación.
 
 ```json
-{"schema": "hubeuge-english", "version": "1.0", "kind": "bundle", "items": {"lesson": [], "grammar": [], "vocabulary": [], "games": [], "assessments": []}}
+{"schema": "hubeuge-english", "version": "1.1", "kind": "bundle", "items": {"lesson": [], "grammar": [], "vocabulary": [], "games": [], "assessments": []}}
 ```
 
    En un bundle poné solo los tipos que traigan algo: una lista vacía se marca como error.
@@ -29,6 +29,7 @@ Está pensado para pegarlo entero en ChatGPT. El esquema formal está en `ingles
 
 | `kind` | Qué es | Si se repite el `id` |
 |---|---|---|
+| `units` | Unidades: objetivos, vocabulario y Study Book de cada semana | Reemplaza |
 | `lesson` | Clases completas | Reemplaza |
 | `grammar` | Temas de la biblioteca de gramática | Reemplaza |
 | `vocabulary` | Palabras | Reemplaza y junta las categorías. La misma palabra con otro `id` no se duplica |
@@ -44,6 +45,425 @@ Está pensado para pegarlo entero en ChatGPT. El esquema formal está en `ingles
 | `program` | Título, temas y clases de cada semana | Reemplaza esa semana |
 | `categories` | Categorías nuevas de vocabulario | Reemplaza |
 | `bundle` | Varios tipos juntos | Según cada uno |
+
+## La unidad completa (nuevo en 1.1)
+
+El curso es una academia, no una serie de juegos. **Cada semana es una unidad** que desarrolla una capacidad comunicativa concreta, con cinco clases relacionadas. Mandala como un `bundle` con: 1 `units`, 5 `lesson`, sus `grammar`, su `vocabulary`, sus `games` y su `assessments`.
+
+Todo lo de la versión 1.0 sigue valiendo. Los campos de abajo son nuevos y se suman: para mejorar una clase que ya existe, mandala de nuevo entera **con el mismo `id`** y los mismos `id` de ejercicios que conserves.
+
+Lo que hace la app con esto:
+
+| Parte | Qué muestra |
+|---|---|
+| Unidad | Qué se logra, gramática, conocimientos previos, clases, juegos de cierre y evaluación |
+| Gramática | Los temas de la unidad, su estado, práctica de a 10 y los errores de la alumna |
+| Textos | Escribir, hablar, leer y escuchar, con cada corrección guardada. También textos propios |
+| Repaso | Junta solo lo que falló o vence: palabras, errores y ejercicios de la unidad |
+| Vocabulario | Essential, Extended y Review; por tema o por tipo; tarjetas, traducción, dictado, completar, clasificar y construir frases. **Las actividades las arma la app con `example`**: no hace falta mandarlas |
+| Study Book | Toda la teoría, tablas, ejemplos, vocabulario, ejercicios y solucionario aparte. Siempre abierto y para imprimir en A4 |
+| Progreso | Contenido, gramática al reconocer, aplicación, vocabulario, escritura, oral, errores que se repiten y evaluación, por separado |
+
+Reglas para que la unidad funcione:
+
+0. **Es un intensivo.** Pensalo como un curso completo de academia: mucha gramática bien explicada, producción en todas las clases y correcciones. Cada unidad lleva, como mínimo: 5 miniclases, 2 lecturas, 2 audios, 3 textos para escribir, 3 prácticas orales, 1 clase de pronunciación y 12 ejercicios por tema nuevo.
+1. **Integración.** La gramática y las palabras Essential de la unidad tienen que aparecer en sus lecturas, audios, conversaciones y consignas de escritura. Nada aislado.
+2. **Sin repetir.** La misma pregunta no puede estar en dos etapas (repaso, miniclase, práctica, juegos, lectura, evaluación). Para repetir un concepto, usá otra situación y otra oración. La app avisa si encuentra repetidas.
+3. **Duración real.** 40 o 20 minutos de verdad. Para calcular: opción múltiple 25 segundos, completar 35, corregir o traducir 50, Speaking 3 a 4 minutos, Writing 7. La app avisa si te pasás.
+4. **Vocabulario.** Entre 12 y 20 Essential por unidad, las que hacen falta para comunicarse; 6 a 12 Extended. `review`: palabras de unidades anteriores. La app agrega sola las que a la alumna le cuestan.
+5. **`example` de cada palabra:** una oración natural, de 4 a 10 palabras, que incluya la palabra escrita igual que en `en` (sin contar _to, a, an, the_).
+6. **Tipos de ejercicio.** Mezclá reconocer (`multiple_choice`, `true_false`, `match_pairs`, `classify`) y producir (`fill_blank`, `error_correction`, `translation`, `sentence_order`): el progreso los mide aparte. Mínimo 5 de cada uno por unidad.
+7. **Writing y Speaking.** La app solo revisa cosas simples (largo, mayúsculas, palabras usadas) y ofrece un pedido listo para que vos corrijas. Cuando te lo pasen, devolvé el texto corregido, el porqué y los errores como `mistakes`.
+
+### `units`
+
+Obligatorios: `id`, `title` y `week` (o `lessons`, si no es una semana del curso).
+
+| Campo | Qué es |
+|---|---|
+| `week` | Número de semana. Toma sola las clases `w01d1` a `w01d5` |
+| `can_do` | La capacidad comunicativa, en una oración: “Vas a poder…” |
+| `intro`, `why` | De qué trata y para qué sirve |
+| `connects` | Cómo se relaciona con lo anterior y con lo que sigue |
+| `goals`, `grammar_goals` | Objetivos comunicativos y gramaticales, 2 a 5 de cada uno |
+| `needs` | Conocimientos previos: `id` de un tema o un texto corto |
+| `topics` | Temas de gramática **nuevos** de la unidad |
+| `vocabulary` | `essential`, `extended` y `review`: listas de `id`. `groups`: `[{"title": "…", "words": ["id"]}]`, por tema |
+| `book` | Capítulos extra del Study Book: `[{"title": "…", "blocks": […]}]` |
+| `assessment` | `id` de su evaluación. Si falta, toma la semanal |
+
+```json
+{
+ "id": "demo-unit",
+ "title": "My routine",
+ "can_do": "Vas a poder contar cómo es tu día y preguntarle a otra persona por el suyo.",
+ "intro": "Es una unidad de muestra: tiene poco contenido y sirve para ver cómo funciona cada parte.",
+ "why": "Es de lo primero que se charla con alguien nuevo.",
+ "goals": [
+  "Contar tu día en orden",
+  "Decir con qué frecuencia hacés algo"
+ ],
+ "grammar_goals": [
+  "Presente simple para rutinas",
+  "La s de he, she, it"
+ ],
+ "needs": [
+  "El verbo _to be_"
+ ],
+ "connects": "Usa el orden de la oración que ya conocés y prepara las preguntas.",
+ "topics": [
+  "demo-routine"
+ ],
+ "lessons": [
+  "demo-d1",
+  "demo-d2"
+ ],
+ "vocabulary": {
+  "essential": [
+   "demo-get-up",
+   "demo-leave",
+   "demo-usually",
+   "demo-early",
+   "demo-busy",
+   "demo-commute"
+  ],
+  "extended": [
+   "demo-schedule",
+   "demo-wind-down"
+  ],
+  "review": [
+   "demo-home"
+  ],
+  "groups": [
+   {
+    "title": "Moverse durante el día",
+    "words": [
+     "demo-get-up",
+     "demo-leave",
+     "demo-commute"
+    ]
+   },
+   {
+    "title": "Cuándo y cómo",
+    "words": [
+     "demo-usually",
+     "demo-early",
+     "demo-busy"
+    ]
+   }
+  ]
+ },
+ "book": [
+  {
+   "title": "Expresiones para contar tu día",
+   "blocks": [
+    {
+     "table": {
+      "head": [
+       "English",
+       "Español"
+      ],
+      "rows": [
+       [
+        "First,",
+        "Primero,"
+       ],
+       [
+        "After that,",
+        "Después de eso,"
+       ],
+       [
+        "At the end of the day,",
+        "Al final del día,"
+       ]
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "assessment": "demo-test"
+}
+```
+
+### Campos nuevos de `lesson`
+
+**`miniclass`**: una clase guiada, como un video interactivo. La app muestra cada pantalla, la relata con voz y frena en las preguntas. De 4 a 8 pantallas y 3 a 5 minutos.
+
+- `slides[].title` (obligatorio) y `blocks`: lo que se ve. Poco texto: una idea por pantalla.
+- `slides[].lines`: el guion. `["es", "…"]` se lee en español y `["en", "…"]` en inglés; para un diálogo, poné el nombre de quien habla. Frases cortas, como las diría una profesora. No leas la pantalla palabra por palabra.
+- `slides[].ask`: un ejercicio que pueda corregir la app (no `writing` ni `speaking`). Cada dos o tres pantallas.
+- `slides[].image`: un SVG o `data:image`. Opcional; nunca un enlace.
+
+**`pronunciation`**: `title`, `focus` (la idea en una o dos oraciones), `blocks`, `words` `[["think", "/θɪŋk/", "consejo"]]`, `pairs` `[["ship", "sheep"]]` y `sentences` `[["English", "Español"]]`.
+
+**`coach`**: qué dice el profesor antes de cada etapa: qué se practica y por qué. Claves: `review`, `vocabulary`, `pronunciation`, `practice`, `reading`, `listening`, `speaking`, `writing` y `quiz`. Una o dos oraciones.
+
+```json
+{
+ "miniclass": {
+  "title": "La rutina en dos ideas",
+  "slides": [
+   {
+    "title": "Quién y qué hace",
+    "blocks": [
+     {
+      "parts": [
+       [
+        [
+         [
+          "s",
+          "I"
+         ],
+         [
+          "v",
+          "leave"
+         ],
+         [
+          "c",
+          "home early"
+         ]
+        ],
+        "Salgo de casa temprano."
+       ]
+      ]
+     }
+    ],
+    "lines": [
+     [
+      "es",
+      "Para contar una rutina, primero decimos quién, y después qué hace."
+     ],
+     [
+      "en",
+      "I leave home early."
+     ]
+    ]
+   },
+   {
+    "title": "Con he y she, el verbo cambia",
+    "blocks": [
+     {
+      "table": {
+       "head": [
+        "I / you / we / they",
+        "he / she / it"
+       ],
+       "rows": [
+        [
+         "work",
+         "works"
+        ],
+        [
+         "get up",
+         "gets up"
+        ]
+       ]
+      }
+     }
+    ],
+    "lines": [
+     [
+      "es",
+      "Con he, she o it, el verbo suma una ese."
+     ],
+     [
+      "en",
+      "She gets up at seven."
+     ],
+     [
+      "es",
+      "Ahora probá vos."
+     ]
+    ],
+    "ask": {
+     "id": "demo-m1",
+     "type": "multiple_choice",
+     "topic": "demo-routine",
+     "question": "My sister ____ at nine.",
+     "options": [
+      "start",
+      "starts"
+     ],
+     "answer": 1,
+     "why": "_My sister_ es _she_: el verbo lleva _s_.",
+     "wrong": {
+      "0": "Falta la _s_ de tercera persona."
+     }
+    }
+   },
+   {
+    "title": "Con qué frecuencia",
+    "blocks": [
+     {
+      "formula": "Sujeto + usually + verbo"
+     },
+     {
+      "tip": "La palabra de frecuencia va antes del verbo."
+     }
+    ],
+    "lines": [
+     [
+      "es",
+      "Si querés decir generalmente, usually va antes del verbo."
+     ],
+     [
+      "en",
+      "I usually have breakfast at home."
+     ]
+    ]
+   }
+  ]
+ },
+ "pronunciation": {
+  "title": "La s del final",
+  "focus": "La _s_ de _he, she, it_ no suena siempre igual.",
+  "words": [
+   [
+    "works",
+    "/wɜːrks/",
+    "suena como s"
+   ],
+   [
+    "leaves",
+    "/liːvz/",
+    "suena como un zumbido"
+   ],
+   [
+    "watches",
+    "/ˈwɑːtʃɪz/",
+    "suma una sílaba"
+   ]
+  ],
+  "pairs": [
+   [
+    "leave",
+    "live"
+   ],
+   [
+    "work",
+    "works"
+   ]
+  ],
+  "sentences": [
+   [
+    "She leaves early.",
+    "Sale temprano."
+   ]
+  ]
+ },
+ "coach": {
+  "practice": "Practicás la forma del verbo. Es lo que hace que una rutina suene bien.",
+  "writing": "Escribís sobre vos, con las palabras de hoy."
+ }
+}
+```
+
+### Campos nuevos de `vocabulary`
+
+| Campo | Formato |
+|---|---|
+| `ipa_us`, `ipa_uk` | Pronunciación en cada variante |
+| `us`, `uk` | Cómo se escribe en cada una, si cambia |
+| `register` | `formal`, `informal`, `professional` o `neutral` |
+| `meanings` | `[{"es": "…", "example": "…", "example_es": "…"}]` |
+| `examples`, `phrasals` | `[["English", "Español"]]` |
+| `forms` | Conjugaciones: `[["Past simple", "went"]]` |
+| `synonyms`, `antonyms` | Listas de palabras |
+| `family` | `[["decision", "sustantivo", "decisión"]]` |
+| `usage` | Diferencias de uso: texto o bloques |
+| `mistakes` | `[["mal", "bien", "por qué"]]` |
+
+Poné solo lo que aplique y sea correcto. Un campo que no corresponde se deja afuera.
+
+```json
+{
+ "id": "demo-get-up",
+ "en": "get up",
+ "es": "levantarse",
+ "type": "phrasal verb",
+ "ipa": "/ɡet ʌp/",
+ "level": "A2",
+ "categories": [
+  "routine"
+ ],
+ "example": "I get up at seven.",
+ "example_es": "Me levanto a las siete.",
+ "ipa_us": "/ɡet ˈʌp/",
+ "ipa_uk": "/ɡet ˈʌp/",
+ "register": "neutral",
+ "meanings": [
+  {
+   "es": "levantarse de la cama",
+   "example": "I get up early.",
+   "example_es": "Me levanto temprano."
+  },
+  {
+   "es": "ponerse de pie",
+   "example": "She gets up from the chair.",
+   "example_es": "Se levanta de la silla."
+  }
+ ],
+ "examples": [
+  [
+   "They get up late on Sundays.",
+   "Se levantan tarde los domingos."
+  ]
+ ],
+ "forms": [
+  [
+   "Presente (he, she, it)",
+   "gets up"
+  ],
+  [
+   "Past simple",
+   "got up"
+  ],
+  [
+   "Past participle",
+   "gotten up / got up"
+  ],
+  [
+   "-ing",
+   "getting up"
+  ]
+ ],
+ "synonyms": [
+  "rise"
+ ],
+ "antonyms": [
+  "go to bed"
+ ],
+ "phrasals": [
+  [
+   "get back",
+   "volver"
+  ],
+  [
+   "get in",
+   "entrar"
+  ]
+ ],
+ "collocations": [
+  "get up early",
+  "get up late"
+ ],
+ "usage": [
+  "_Wake up_ es despertarse; _get up_ es salir de la cama."
+ ],
+ "mistakes": [
+  [
+   "I get up me at seven.",
+   "I get up at seven.",
+   "En inglés no lleva _me_."
+  ]
+ ]
+}
+```
+
+### Campo nuevo de los ejercicios
+
+`more`: `[["English", "Español"]]`, dos o tres ejemplos nuevos que se abren desde la corrección.
 
 ## Semanas y clases
 

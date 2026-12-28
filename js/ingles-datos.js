@@ -7,7 +7,7 @@
 if(SB_SYNC_KEYS.indexOf('hub_en')<0)SB_SYNC_KEYS.push('hub_en');
 var EN_PASOS=[1,3,7,14,30];
 // Lo que se guarda como contenido. mistakes y results van al avance (hub_en).
-var EN_CONT={program:'Programa por semanas',categories:'Categorías de vocabulario',lesson:'Clases',grammar:'Temas gramaticales',vocabulary:'Vocabulario',exercises:'Ejercicios',verbs:'Verbos irregulares',phrases:'Frases de trabajo',practice:'Listening y speaking',games:'Juegos',assessments:'Evaluaciones',notes:'Notas de clase'};
+var EN_CONT={program:'Programa por semanas',units:'Unidades',categories:'Categorías de vocabulario',lesson:'Clases',grammar:'Temas gramaticales',vocabulary:'Vocabulario',exercises:'Ejercicios',verbs:'Verbos irregulares',phrases:'Frases de trabajo',practice:'Listening y speaking',games:'Juegos',assessments:'Evaluaciones',notes:'Notas de clase'};
 var EN_TIPOS=Object.assign({},EN_CONT,{mistakes:'Errores personales',results:'Resultados de tu profesor'});
 var EN_HAB={grammar:'Gramática',vocabulary:'Vocabulario',listening:'Listening',reading:'Reading',writing:'Writing',speaking:'Speaking'};
 var enC=null,enCargando=null,en_txt=null,en_obj=null;
@@ -75,7 +75,7 @@ function enCargar(){
   return enCargando;}
 function enArmar(p){
   var c={sem:p.semanas.map(function(s){return {n:s.n,title:s.title,temas:s.temas,clases:s.clases.slice()};}),cats:p.categorias.map(function(g){return {t:g.t,c:g.c.slice()};}),ej:{},orden:[]};
-  ['lesson','grammar','vocabulary','exercises','assessments','notes','games'].forEach(function(k){c[k]={};enVivos(k).forEach(function(x){c[k][x.id]=x;});});
+  ['units','lesson','grammar','vocabulary','exercises','assessments','notes','games'].forEach(function(k){c[k]={};enVivos(k).forEach(function(x){c[k][x.id]=x;});});
   c.verbos=enVivos('verbs').sort(function(a,b){return (a.rank||999)-(b.rank||999);});c.practica=enVivos('practice');c.frases=enVivos('phrases').map(function(f){return {t:f.title,items:f.items};});
   // semanas importadas: reemplazan a las del programa o se suman
   var sem=function(n){var s=c.sem.find(function(x){return x.n===n;});if(!s){s={n:n,title:'Semana '+n,temas:[],clases:[]};c.sem.push(s);}return s;};
@@ -91,7 +91,7 @@ function enArmar(p){
   Object.keys(c.exercises).forEach(function(id){var e=c.exercises[id],g=e.topic&&c.grammar[e.topic];if(g){g=c.grammar[e.topic]=Object.assign({},g);g.exercises=(g.exercises||[]).filter(function(x){return x.id!==id;}).concat([e]);}});
   // índice de todos los ejercicios, para los repasos
   var su=function(l){(l||[]).forEach(function(e){if(e&&e.id)c.ej[e.id]=e;});};
-  Object.keys(c.lesson).forEach(function(id){var L=c.lesson[id];su((L.review||{}).exercises);su(L.exercises);su(L.quiz);
+  Object.keys(c.lesson).forEach(function(id){var L=c.lesson[id];su((L.review||{}).exercises);su(L.exercises);su(L.quiz);if(L.miniclass)su(L.miniclass.slides.map(function(s){return s.ask;}));
     if(L.reading)su(L.reading.questions.map(function(e){return Object.assign({passage:{title:L.reading.title,text:L.reading.text},skill:'reading'},e);}));if(L.listening)su(L.listening.questions.map(function(e){return Object.assign({audio:{lines:L.listening.lines},skill:'listening'},e);}));});
   Object.keys(c.grammar).forEach(function(id){su(c.grammar[id].exercises);});Object.keys(c.exercises).forEach(function(id){su([c.exercises[id]]);});
   Object.keys(c.games).forEach(function(id){var g=c.games[id];if(g.review===false)return;su((g.items||[]).map(function(e){return Object.assign((g.topics||[])[0]?{topic:g.topics[0]}:{},e);}));});
@@ -124,7 +124,7 @@ function enSrs(x,r){x=x||{n:0};var h=enHoy(),antes=x.p&&x.p>h&&x.u;
   else if(r===1){x.p=plMas(h,EN_PASOS[Math.max(0,Math.min(4,(x.n||1)-1))]);if(!x.n)x.n=1;}
   else if(!antes){x.n=Math.min(6,(x.n||0)+1);x.p=plMas(h,EN_PASOS[Math.min(4,x.n-1)]*(x.f>4&&x.n>2?0.5:1)|0||1);delete x.m;}
   x.u=h;return x;}
-function enEstado(x){if(!x||!x.u)return 'Nueva';if(x.n>=6)return 'Dominada';if(x.m||(x.p&&x.p<=enHoy()))return 'Necesita repaso';return 'Aprendiendo';}
+function enEstado(x){if(!x||!x.u)return 'Nueva';if(x.n>=6)return 'Aprendida';if(x.m||(x.p&&x.p<=enHoy()))return 'Pendiente de repaso';return 'En aprendizaje';}
 function enVocHoy(){var l=enL(),h=enHoy();return Object.keys(l.voc).filter(function(id){var x=l.voc[id];return enC.vocabulary[id]&&x.p&&x.p<=h&&x.n<6;});}
 function enErrHoy(){var h=enHoy();return enL().err.filter(function(e){return e.e!=='ok'&&(!e.p||e.p<=h);});}
 function enEjHoy(){var l=enL(),h=enHoy();return Object.keys(l.ej).filter(function(id){var x=l.ej[id];return x.p&&x.p<=h&&enC.ej[id];});}

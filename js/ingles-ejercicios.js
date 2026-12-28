@@ -60,7 +60,7 @@ function enComprobar(){
   if(enX.r||(!enX.nose&&!enListo()))return;var e=enEj(),ab=e.type==='writing'||e.type==='speaking';
   if(ab){enX.r={};if(e.type==='writing'){clearTimeout(enBorrador.t);enL().txt[e.id]=enX.sel;enGuardar();}enPintaEj();return;}
   var ok=!enX.nose&&enCorregir(e,enX.sel);enX.r={auto:1,ok:ok};enAnotar(e,ok,1);enX.comb=ok&&enX.vuelta===1?(enX.comb||0)+1:0;enSon(ok?'bien':'casi',ok?enX.comb-1:0);if(!ok&&navigator.vibrate)try{navigator.vibrate(15);}catch(z){}enPintaEj();}
-function enAuto(v){enX.r={auto:0,ok:v>=2,v:v};enAnotar(enEj(),v>=2,0,v);enPintaEj();enSiguiente();}
+function enAuto(v){enX.r={auto:0,ok:v>=2,v:v};var pl=enL();pl.prod=pl.prod||{};if(!enX.jue)pl.prod[enEj().id]={f:enHoy(),v:v,h:enEj().type};enAnotar(enEj(),v>=2,0,v);enPintaEj();enSiguiente();}
 // Guarda el primer intento aparte de los siguientes. Lo fallado vuelve en los repasos.
 function enAnotar(e,ok,auto,v){
   var l=enL(),x=l.ej[e.id],h=enHoy(),hab=enHabDe(e),T=EN_T[e.type],nuevo=!x||x.u!==h;
@@ -97,7 +97,7 @@ function enCorreccion(e,r){
   if(e.type==='writing'||e.type==='speaking'){
     return '<div class="en-dev"><b>Una respuesta posible</b><p lang="en">'+enMd(e.model)+'</p>'+enBotonVoz(e.model,'Escuchar el modelo')+(e.model_es?'<details><summary>Ver traducción</summary><p>'+enMd(e.model_es)+'</p></details>':'')+
       (e.check&&e.check.length?'<b>Compará con lo tuyo</b><ul>'+e.check.map(function(c){return '<li>'+enMd(c)+'</li>';}).join('')+'</ul>':'')+
-      '<b>¿Cómo te salió?</b><p class="en-pista">Es tu propia valoración; se guarda aparte de lo que corrige la app.</p><div class="en-auto"><button onclick="enAuto(1)">Me costó</button><button onclick="enAuto(2)">Bien, con errores</button><button onclick="enAuto(3)">Me salió bien</button></div>'+
+      enCorrHTML(e)+'<b>¿Cómo te salió?</b><p class="en-pista">Es tu propia valoración; se guarda aparte de lo que corrige la app.</p><div class="en-auto"><button onclick="enAuto(1)">Me costó</button><button onclick="enAuto(2)">Bien, con errores</button><button onclick="enAuto(3)">Me salió bien</button></div>'+
       '<button class="pl-link" onclick="enErrNuevo(\''+enE(e.topic||'')+'\')">Anotar una corrección</button></div>';}
   var T=EN_T[e.type],J=enX.jue,c=T?T.sol(e):e.type==='true_false'?(e.answer?'Verdadero':'Falso'):EN_OPC[e.type]?enE(e.options[e.answer]):e.type==='match_pairs'?e.pairs.map(function(p){return enE(p[0])+' → '+enE(p[1]);}).join('<br>'):enE(e.answer[0]);
   var ot=!EN_OPC[e.type]&&!T&&e.answer&&e.answer.length>1?e.answer.slice(1,4):[];
@@ -105,7 +105,7 @@ function enCorreccion(e,r){
     (r.ok?'':'<p>'+enPorque(e)+'</p>')+(!c||(T&&T.sinPie)||(r.ok&&EN_OPC[e.type])?'':'<p class="en-sol"><small>Respuesta correcta</small><span lang="en">'+c+'</span></p>')+
     (ot.length?'<p><small>También vale</small><span lang="en">'+ot.map(enE).join('<br>')+'</span></p>':'')+
     (e.parts?'<div class="en-frases">'+enPartes(e.parts)+'</div>':'')+(e.es?'<p><small>En español</small>'+enE(e.es)+'</p>':'')+(e.why?'<p>'+enMd(e.why)+'</p>':'')+(e.timeline?enLinea(e.timeline):'')+enUsUk(e)+(e.rule?'<p><small>Regla</small>'+enMd(e.rule)+'</p>':'')+
-    (EN_OPC[e.type]&&e.wrong&&e.type!=='true_false'?enOtras(e):'')+(e.example&&(!r.ok||J||e.type==='translation')?'<p><small>Otro ejemplo</small><em lang="en">'+enE(e.example[0])+'</em><br>'+enE(e.example[1])+'</p>':'')+'</div>';}
+    (EN_OPC[e.type]&&e.wrong&&e.type!=='true_false'?enOtras(e):'')+(e.example&&(!r.ok||J||e.type==='translation')?'<p><small>Otro ejemplo</small><em lang="en">'+enE(e.example[0])+'</em><br>'+enE(e.example[1])+'</p>':'')+((e.more||[]).length?enMasDe('Más ejemplos',enEjemplos(e.more)):'')+(!r.ok&&enK&&!J&&!enX.examen&&enC.grammar[e.topic||enX.tema]?'<button class="pl-link iz" onclick="enConsulta(\''+enE(e.topic||enX.tema)+'\')">Ver la teoría de esto</button>':'')+'</div>';}
 function enSiguiente(){
   enX.r=null;enX.sel=null;enX.nose=false;enX.pista=0;enX.gano=0;enX.i++;
   if(enX.i>=enX.lista.length&&enX.vuelta===1&&!enX.examen){var f=enX.lista.filter(function(e){var r=enX.res[e.id];return r&&!r.ok&&r.auto;});if(f.length){enX.lista=f;enX.i=0;enX.vuelta=2;}}
@@ -115,36 +115,6 @@ function enOtras(e){var l=Object.keys(e.wrong).filter(function(k){return e.optio
 function enHayVoz(v){return enVoces.some(function(x){return x.lang.replace('_','-')===v;});}
 function enUsUk(e){if(!e.us&&!e.uk)return '';return '<div class="en-usuk">'+[['us','EE. UU.','en-US'],['uk','Reino Unido','en-GB']].map(function(a){return e[a[0]]?'<div><small>'+a[1]+'</small><b lang="'+a[2]+'">'+enE(e[a[0]])+'</b>'+(enHayVoz(a[2])?enBotonVoz({v:a[2],t:e[a[0]]},''):'')+'</div>':'';}).join('')+'</div>';}
 function enTotales(res){var o={ok:0,n:0,h:{}};Object.keys(res).forEach(function(k){var r=res[k],a=r.auto?'a':'s';o.h[r.h]=o.h[r.h]||{a:[0,0],s:[0,0]};if(r.auto){o.n++;if(r.ok)o.ok++;o.h[r.h].a[1]++;if(r.ok)o.h[r.h].a[0]++;}else{o.h[r.h].s[1]++;o.h[r.h].s[0]+=(r.v||0)/3;}});return o;}
-
-// ── voz del navegador ──
-var enVoces=[],enHabla=null;
-function enLeerVoces(){try{enVoces=speechSynthesis.getVoices().filter(function(v){return /^en[-_]/i.test(v.lang);});}catch(e){}}
-if('speechSynthesis' in window){enLeerVoces();try{speechSynthesis.addEventListener('voiceschanged',enLeerVoces);}catch(e){}}
-function enVoz(lang,otra){var v=enVoces.filter(function(x){return x.lang.replace('_','-').toLowerCase()===lang.toLowerCase();});if(!v.length)v=enVoces;
-  var pr=/Samantha|Ava|Allison|Daniel|Serena|Kate|Google|Natural|Premium|Enhanced/i;v=v.slice().sort(function(a,b){return pr.test(b.name)-pr.test(a.name);});return v[otra&&v.length>1?1:0]||null;}
-// Con el iPhone en silencio, la voz del navegador se calla salvo que haya un audio sonando: se sostiene uno mudo mientras habla.
-var enPiso=null,enPisoT=0;
-function enSosten(){if(enGr)return;clearTimeout(enPisoT);try{if(!enPiso){var n=8000,c=function(x){return String.fromCharCode(x&255,x>>8&255,x>>16&255,x>>24&255);};
-    enPiso=new Audio('data:audio/wav;base64,'+btoa('RIFF'+c(36+n)+'WAVEfmt '+c(16)+'\x01\x00\x01\x00'+c(8000)+c(8000)+'\x01\x00\x08\x00data'+c(n)+Array(n+1).join('\x80')));enPiso.loop=true;enPiso.setAttribute('playsinline','');}
-    var p=enPiso.play();if(p&&p.catch)p.catch(function(){});}catch(e){}}
-function enPisoFin(ya){clearTimeout(enPisoT);var f=function(){if(enPiso&&(ya||!enHabla))try{enPiso.pause();}catch(e){}};if(ya)f();else enPisoT=setTimeout(f,900);}
-function enDecir(t,alFin,otra){
-  if(!('speechSynthesis' in window)){showToast('Este navegador no puede leer en voz alta');return;}
-  var ocup=speechSynthesis.speaking||speechSynthesis.pending;enCallar();enDespertar();enSosten();var g=enL().cfg,ac=t&&t.v||g.voz;if(t&&t.v)t=t.t;var ps=Array.isArray(t)?t:[[otra?'B':'A',t]],n=0,quien=[],yo={};enHabla=yo;
-  var decir=function(u){try{speechSynthesis.resume();}catch(e){}speechSynthesis.speak(u);};
-  var sig=function(){clearTimeout(yo.w);if(enHabla!==yo)return;if(n>=ps.length){enHabla=null;enPisoFin();if(alFin)alFin();return;}var p=ps[n++];if(quien.indexOf(p[0])<0)quien.push(p[0]);
-    var u=new SpeechSynthesisUtterance(String(p[1]).replace(/\*\*|_/g,'')),b=quien.indexOf(p[0])%2===1,v=enVoz(ac,b);u.lang=ac;if(v){u.voice=v;u.lang=v.lang;}u.rate=+g.vel||0.9;if(b)u.pitch=0.8;yo.u=u;
-    // si la voz queda trabada, se reintenta una vez con la voz propia del dispositivo
-    var va=0,prueba=function(){if(enHabla!==yo||va)return;if(!yo.re){yo.re=1;var u2=new SpeechSynthesisUtterance(u.text);u2.lang=ac;u2.rate=u.rate;u2.onstart=u.onstart;u2.onend=u.onend;u2.onerror=u.onerror;u.onend=u.onerror=null;yo.u=u2;try{speechSynthesis.cancel();}catch(e){}setTimeout(function(){if(enHabla===yo)decir(u2);},120);yo.w=setTimeout(prueba,3000);}
-      else{enHabla=null;enPisoFin();try{speechSynthesis.cancel();}catch(e){}showToast('La voz no arrancó. Cerrá la app, abrila y probá de nuevo');}};
-    u.onstart=function(){va=1;clearTimeout(yo.w);};yo.w=setTimeout(prueba,3000);u.onend=sig;u.onerror=function(e){if(enHabla===yo&&e.error!=='interrupted'&&e.error!=='canceled'){clearTimeout(yo.w);enHabla=null;enPisoFin();showToast('No se pudo reproducir. Probá de nuevo');}};decir(u);};
-  if(ocup)setTimeout(sig,120);else sig();}
-function enCallar(){enHabla=null;enPisoFin();try{speechSynthesis.cancel();}catch(e){}}
-// cada botón lleva su propia frase: no depende de qué otra pantalla se dibuje después
-function enBotonVoz(t,tx){if(!('speechSynthesis' in window))return '';if(!t||typeof t==='object'&&!t.length&&!t.t)return '';return '<button data-voz="'+calEsc(JSON.stringify(t))+'" class="en-voz'+(tx===''?' ch':'')+'" '+(tx===''?'aria-label="Escuchar" ':'')+'onclick="event.stopPropagation();enDecir(JSON.parse(this.dataset.voz))">'+plIc('son',tx===''?18:20)+(tx===''?'':'<span>'+(tx||'Escuchar')+'</span>')+'</button>';}
-function enVelocidad(){var g=enL().cfg;return '<div class="en-vel"><div><span>Velocidad</span>'+[[0.6,'Lenta'],[0.9,'Media'],[1.05,'Natural']].map(function(v){return '<button class="'+(+g.vel===v[0]?'on':'')+'" aria-pressed="'+(+g.vel===v[0])+'" onclick="enCfg(\'vel\','+v[0]+',this)">'+v[1]+'</button>';}).join('')+'</div><div><span>Acento</span>'+[['en-US','EE. UU.'],['en-GB','Británico']].map(function(v){return '<button class="'+(g.voz===v[0]?'on':'')+'" aria-pressed="'+(g.voz===v[0])+'" onclick="enCfg(\'voz\',\''+v[0]+'\',this)">'+v[1]+'</button>';}).join('')+'</div></div>';}
-function enCfg(k,v,b){enL().cfg[k]=v;enGuardar();if(b){var c=b.closest('.en-vel'),t=document.createElement('div');t.innerHTML=enVelocidad();c.replaceWith(t.firstChild);}
-  if(k==='voz'&&enVoces.length&&!enVoces.some(function(x){return x.lang.replace('_','-')===v;}))showToast('Este dispositivo no tiene ese acento. Uso el que hay');}
 
 // ── grabador ──
 var enGr=null;

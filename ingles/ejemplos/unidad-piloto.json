@@ -1,0 +1,981 @@
+{
+ "schema": "hubeuge-english",
+ "version": "1.1",
+ "kind": "bundle",
+ "sample": true,
+ "items": {
+  "units": [
+   {
+    "id": "demo-unit",
+    "title": "My routine",
+    "cover": "reloj",
+    "can_do": "Vas a poder contar cómo es tu día y preguntarle a otra persona por el suyo.",
+    "intro": "Es una unidad de muestra: tiene poco contenido y sirve para ver cómo funciona cada parte.",
+    "why": "Es de lo primero que se charla con alguien nuevo.",
+    "goals": [
+     "Contar tu día en orden",
+     "Decir con qué frecuencia hacés algo"
+    ],
+    "grammar_goals": [
+     "Presente simple para rutinas",
+     "La s de he, she, it"
+    ],
+    "needs": [
+     "El verbo _to be_"
+    ],
+    "connects": "Usa el orden de la oración que ya conocés y prepara las preguntas.",
+    "topics": [
+     "demo-routine"
+    ],
+    "lessons": [
+     "demo-d1",
+     "demo-d2"
+    ],
+    "vocabulary": {
+     "essential": [
+      "demo-get-up",
+      "demo-leave",
+      "demo-usually",
+      "demo-early",
+      "demo-busy",
+      "demo-commute"
+     ],
+     "extended": [
+      "demo-schedule",
+      "demo-wind-down"
+     ],
+     "review": [
+      "demo-home"
+     ],
+     "groups": [
+      {
+       "title": "Moverse durante el día",
+       "words": [
+        "demo-get-up",
+        "demo-leave",
+        "demo-commute"
+       ]
+      },
+      {
+       "title": "Cuándo y cómo",
+       "words": [
+        "demo-usually",
+        "demo-early",
+        "demo-busy"
+       ]
+      }
+     ]
+    },
+    "book": [
+     {
+      "title": "Expresiones para contar tu día",
+      "blocks": [
+       {
+        "table": {
+         "head": [
+          "English",
+          "Español"
+         ],
+         "rows": [
+          [
+           "First,",
+           "Primero,"
+          ],
+          [
+           "After that,",
+           "Después de eso,"
+          ],
+          [
+           "At the end of the day,",
+           "Al final del día,"
+          ]
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "assessment": "demo-test"
+   }
+  ],
+  "lesson": [
+   {
+    "id": "demo-d1",
+    "title": "A normal day",
+    "goal": "Contar qué hacés en un día común.",
+    "goals": [
+     "Decir a qué hora hacés las cosas",
+     "Decir con qué frecuencia"
+    ],
+    "minutes": 20,
+    "cover": "manana",
+    "topics": [
+     "demo-routine"
+    ],
+    "intro": "Vas a contar tu rutina con oraciones cortas y completas. Sirve para presentarte y para charlar.",
+    "coach": {
+     "practice": "Practicás la forma del verbo. Es lo que hace que una rutina suene bien.",
+     "writing": "Escribís sobre vos, con las palabras de hoy."
+    },
+    "review": {
+     "intro": "Un minuto para entrar en tema.",
+     "exercises": [
+      {
+       "id": "demo-r1",
+       "type": "fill_blank",
+       "topic": "demo-routine",
+       "question": "My name ____ Ana.",
+       "answer": [
+        "is"
+       ],
+       "why": "Con _my name_ va _is_."
+      }
+     ]
+    },
+    "miniclass": {
+     "title": "La rutina en dos ideas",
+     "slides": [
+      {
+       "title": "Quién y qué hace",
+       "blocks": [
+        {
+         "parts": [
+          [
+           [
+            [
+             "s",
+             "I"
+            ],
+            [
+             "v",
+             "leave"
+            ],
+            [
+             "c",
+             "home early"
+            ]
+           ],
+           "Salgo de casa temprano."
+          ]
+         ]
+        }
+       ],
+       "lines": [
+        [
+         "es",
+         "Para contar una rutina, primero decimos quién, y después qué hace."
+        ],
+        [
+         "en",
+         "I leave home early."
+        ]
+       ]
+      },
+      {
+       "title": "Con he y she, el verbo cambia",
+       "blocks": [
+        {
+         "table": {
+          "head": [
+           "I / you / we / they",
+           "he / she / it"
+          ],
+          "rows": [
+           [
+            "work",
+            "works"
+           ],
+           [
+            "get up",
+            "gets up"
+           ]
+          ]
+         }
+        }
+       ],
+       "lines": [
+        [
+         "es",
+         "Con he, she o it, el verbo suma una ese."
+        ],
+        [
+         "en",
+         "She gets up at seven."
+        ],
+        [
+         "es",
+         "Ahora probá vos."
+        ]
+       ],
+       "ask": {
+        "id": "demo-m1",
+        "type": "multiple_choice",
+        "topic": "demo-routine",
+        "question": "My sister ____ at nine.",
+        "options": [
+         "start",
+         "starts"
+        ],
+        "answer": 1,
+        "why": "_My sister_ es _she_: el verbo lleva _s_.",
+        "wrong": {
+         "0": "Falta la _s_ de tercera persona."
+        }
+       }
+      },
+      {
+       "title": "Con qué frecuencia",
+       "blocks": [
+        {
+         "formula": "Sujeto + usually + verbo"
+        },
+        {
+         "tip": "La palabra de frecuencia va antes del verbo."
+        }
+       ],
+       "lines": [
+        [
+         "es",
+         "Si querés decir generalmente, usually va antes del verbo."
+        ],
+        [
+         "en",
+         "I usually have breakfast at home."
+        ]
+       ]
+      }
+     ]
+    },
+    "explain": [
+     {
+      "title": "Cómo se arma una rutina",
+      "blocks": [
+       "Una rutina es algo que se repite. En inglés va en **presente simple**.",
+       {
+        "formula": "Subject + verb + complement"
+       },
+       {
+        "vs": [
+         [
+          "She work here.",
+          "She works here.",
+          "Con _she_, el verbo lleva _s_."
+         ]
+        ]
+       },
+       {
+        "timeline": {
+         "spans": [
+          [
+           10,
+           90,
+           "every day"
+          ]
+         ],
+         "caption": "Pasa siempre, no solo ahora.",
+         "alt": "Un tramo largo que cruza el presente"
+        }
+       }
+      ]
+     }
+    ],
+    "examples": [
+     [
+      "I get up at seven.",
+      "Me levanto a las siete."
+     ],
+     [
+      "He usually leaves at eight.",
+      "Generalmente sale a las ocho."
+     ]
+    ],
+    "vocabulary": [
+     "demo-get-up",
+     "demo-leave",
+     "demo-usually",
+     "demo-early"
+    ],
+    "pronunciation": {
+     "title": "La s del final",
+     "focus": "La _s_ de _he, she, it_ no suena siempre igual.",
+     "words": [
+      [
+       "works",
+       "/wɜːrks/",
+       "suena como s"
+      ],
+      [
+       "leaves",
+       "/liːvz/",
+       "suena como un zumbido"
+      ],
+      [
+       "watches",
+       "/ˈwɑːtʃɪz/",
+       "suma una sílaba"
+      ]
+     ],
+     "pairs": [
+      [
+       "leave",
+       "live"
+      ],
+      [
+       "work",
+       "works"
+      ]
+     ],
+     "sentences": [
+      [
+       "She leaves early.",
+       "Sale temprano."
+      ]
+     ]
+    },
+    "exercises": [
+     {
+      "id": "demo-e1",
+      "type": "multiple_choice",
+      "topic": "demo-routine",
+      "question": "Which sentence is correct?",
+      "options": [
+       "She get up early.",
+       "She gets up early.",
+       "She gets early up."
+      ],
+      "answer": 1,
+      "why": "Con _she_, el verbo lleva _s_ y _up_ va pegado al verbo.",
+      "wrong": {
+       "0": "Falta la _s_.",
+       "2": "_Up_ no se separa acá."
+      },
+      "more": [
+       [
+        "He gets up late.",
+        "Se levanta tarde."
+       ]
+      ]
+     },
+     {
+      "id": "demo-e2",
+      "type": "fill_blank",
+      "topic": "demo-routine",
+      "question": "He ____ home at eight. (leave)",
+      "answer": [
+       "leaves"
+      ],
+      "why": "_He_ pide la _s_: _leaves_.",
+      "more": [
+       [
+        "She leaves at six.",
+        "Sale a las seis."
+       ],
+       [
+        "It leaves at ten.",
+        "Sale a las diez."
+       ]
+      ]
+     },
+     {
+      "id": "demo-e3",
+      "type": "sentence_order",
+      "topic": "demo-routine",
+      "words": [
+       "usually",
+       "I",
+       "at home",
+       "work"
+      ],
+      "answer": [
+       "I usually work at home"
+      ],
+      "why": "_Usually_ va antes del verbo."
+     },
+     {
+      "id": "demo-e4",
+      "type": "error_correction",
+      "topic": "demo-routine",
+      "question": "My brother work on Monday.",
+      "answer": [
+       "My brother works on Monday.",
+       "My brother works on Mondays."
+      ],
+      "why": "_My brother_ es _he_."
+     },
+     {
+      "id": "demo-e5",
+      "type": "translation",
+      "topic": "demo-routine",
+      "question": "Generalmente desayuno temprano.",
+      "answer": [
+       "I usually have breakfast early."
+      ],
+      "why": "El sujeto _I_ no se omite."
+     }
+    ],
+    "reading": {
+     "title": "Tom's morning",
+     "text": "Tom gets up early. He usually has breakfast at home.\n\nHe leaves at eight and his commute is short.",
+     "translation": "Tom se levanta temprano. Generalmente desayuna en casa.\n\nSale a las ocho y su viaje es corto.",
+     "questions": [
+      {
+       "id": "demo-l1",
+       "type": "multiple_choice",
+       "topic": "demo-routine",
+       "question": "Where does Tom have breakfast?",
+       "options": [
+        "At work",
+        "At home"
+       ],
+       "answer": 1,
+       "why": "El texto dice _at home_."
+      }
+     ]
+    },
+    "listening": {
+     "title": "Two mornings",
+     "lines": [
+      [
+       "Ana",
+       "Do you get up early?",
+       "¿Te levantás temprano?"
+      ],
+      [
+       "Ben",
+       "Yes, I usually get up at six.",
+       "Sí, generalmente a las seis."
+      ],
+      [
+       "Ana",
+       "At six? I leave home at nine!",
+       "¿A las seis? ¡Yo salgo de casa a las nueve!"
+      ]
+     ],
+     "questions": [
+      {
+       "id": "demo-a1",
+       "type": "true_false",
+       "topic": "demo-routine",
+       "question": "Ben gets up at nine.",
+       "answer": false,
+       "why": "Dice _at six_."
+      }
+     ]
+    },
+    "speaking": {
+     "question": "Tell me about your morning.",
+     "context": "Una compañera nueva te pregunta cómo empieza tu día.",
+     "useful": [
+      [
+       "I usually…",
+       "Generalmente…"
+      ],
+      [
+       "After that, I…",
+       "Después de eso…"
+      ]
+     ],
+     "model": "I usually get up at seven. After that, I have breakfast and leave home at eight.",
+     "model_es": "Generalmente me levanto a las siete. Después desayuno y salgo a las ocho.",
+     "check": [
+      "¿Dijiste _I_ en cada oración?"
+     ],
+     "topic": "demo-routine"
+    },
+    "writing": {
+     "question": "Write about your normal day.",
+     "context": "Tres o cuatro oraciones.",
+     "useful": [
+      [
+       "I usually…",
+       "Generalmente…"
+      ]
+     ],
+     "model": "I usually get up at seven. I leave home early. My sister works at home.",
+     "model_es": "Generalmente me levanto a las siete. Salgo temprano. Mi hermana trabaja en casa.",
+     "check": [
+      "¿Usaste _usually_?"
+     ],
+     "words_target": 20,
+     "topic": "demo-routine"
+    },
+    "summary": [
+     "La rutina va en presente simple.",
+     "Con _he, she, it_, el verbo lleva _s_."
+    ],
+    "quiz": [
+     {
+      "id": "demo-q1",
+      "type": "fill_blank",
+      "topic": "demo-routine",
+      "question": "Ana ____ at home. (work)",
+      "answer": [
+       "works"
+      ],
+      "why": "_Ana_ es _she_."
+     },
+     {
+      "id": "demo-q2",
+      "type": "multiple_choice",
+      "topic": "demo-routine",
+      "question": "We ____ at six.",
+      "options": [
+       "finish",
+       "finishes"
+      ],
+      "answer": 0,
+      "why": "Con _we_ no se agrega nada."
+     }
+    ],
+    "homework": "Contá tu mañana en voz alta."
+   },
+   {
+    "id": "demo-d2",
+    "title": "Busy days",
+    "goal": "Hablar de tu semana.",
+    "minutes": 10,
+    "cover": "agenda",
+    "topics": [
+     "demo-routine"
+    ],
+    "explain": [
+     {
+      "title": "Los días de la semana",
+      "blocks": [
+       "Los días van con _on_ y siempre con mayúscula.",
+       {
+        "examples": [
+         [
+          "I work on Fridays.",
+          "Trabajo los viernes."
+         ]
+        ]
+       }
+      ]
+     }
+    ],
+    "vocabulary": [
+     "demo-busy",
+     "demo-commute"
+    ],
+    "exercises": [
+     {
+      "id": "demo-e6",
+      "type": "fill_blank",
+      "topic": "demo-routine",
+      "question": "I work ____ Tuesdays.",
+      "answer": [
+       "on"
+      ],
+      "why": "Con los días va _on_."
+     }
+    ],
+    "summary": [
+     "Los días van con _on_."
+    ]
+   }
+  ],
+  "grammar": [
+   {
+    "id": "demo-routine",
+    "title": "Presente simple para rutinas",
+    "category": "tenses",
+    "level": "A2",
+    "what": [
+     "Cuenta lo que se repite."
+    ],
+    "purpose": [
+     "Para hablar de hábitos."
+    ],
+    "formulas": [
+     [
+      "Afirmativa",
+      "Subject + verb + complement",
+      "I work here."
+     ],
+     [
+      "Negativa",
+      "Subject + don't / doesn't + verb",
+      "I don't work here."
+     ],
+     [
+      "Pregunta",
+      "Do / Does + subject + verb",
+      "Do you work here?"
+     ]
+    ],
+    "signals": [
+     "every day",
+     "usually"
+    ],
+    "rules": [
+     "Con _he, she, it_, el verbo lleva _s_."
+    ],
+    "errors": [
+     [
+      "He work.",
+      "He works.",
+      "Falta la _s_."
+     ]
+    ],
+    "examples": [
+     [
+      "I work here.",
+      "Trabajo acá."
+     ],
+     [
+      "I live near.",
+      "Vivo cerca."
+     ],
+     [
+      "I read a lot.",
+      "Leo mucho."
+     ],
+     [
+      "I cook at night.",
+      "Cocino a la noche."
+     ],
+     [
+      "I walk to work.",
+      "Voy caminando al trabajo."
+     ],
+     [
+      "I study English.",
+      "Estudio inglés."
+     ],
+     [
+      "I drink tea.",
+      "Tomo té."
+     ],
+     [
+      "I call my mother.",
+      "Llamo a mi mamá."
+     ],
+     [
+      "I start early.",
+      "Empiezo temprano."
+     ],
+     [
+      "I finish late.",
+      "Termino tarde."
+     ]
+    ],
+    "summary": [
+     "Hábito: presente simple."
+    ]
+   }
+  ],
+  "vocabulary": [
+   {
+    "id": "demo-get-up",
+    "en": "get up",
+    "es": "levantarse",
+    "type": "phrasal verb",
+    "ipa": "/ɡet ʌp/",
+    "level": "A2",
+    "categories": [
+     "routine"
+    ],
+    "example": "I get up at seven.",
+    "example_es": "Me levanto a las siete.",
+    "ipa_us": "/ɡet ˈʌp/",
+    "ipa_uk": "/ɡet ˈʌp/",
+    "register": "neutral",
+    "meanings": [
+     {
+      "es": "levantarse de la cama",
+      "example": "I get up early.",
+      "example_es": "Me levanto temprano."
+     },
+     {
+      "es": "ponerse de pie",
+      "example": "She gets up from the chair.",
+      "example_es": "Se levanta de la silla."
+     }
+    ],
+    "examples": [
+     [
+      "They get up late on Sundays.",
+      "Se levantan tarde los domingos."
+     ]
+    ],
+    "forms": [
+     [
+      "Presente (he, she, it)",
+      "gets up"
+     ],
+     [
+      "Past simple",
+      "got up"
+     ],
+     [
+      "Past participle",
+      "gotten up / got up"
+     ],
+     [
+      "-ing",
+      "getting up"
+     ]
+    ],
+    "synonyms": [
+     "rise"
+    ],
+    "antonyms": [
+     "go to bed"
+    ],
+    "phrasals": [
+     [
+      "get back",
+      "volver"
+     ],
+     [
+      "get in",
+      "entrar"
+     ]
+    ],
+    "collocations": [
+     "get up early",
+     "get up late"
+    ],
+    "usage": [
+     "_Wake up_ es despertarse; _get up_ es salir de la cama."
+    ],
+    "mistakes": [
+     [
+      "I get up me at seven.",
+      "I get up at seven.",
+      "En inglés no lleva _me_."
+     ]
+    ]
+   },
+   {
+    "id": "demo-leave",
+    "en": "leave",
+    "es": "salir, irse",
+    "type": "verb",
+    "ipa": "/liːv/",
+    "level": "A2",
+    "categories": [
+     "routine"
+    ],
+    "example": "I leave home at eight.",
+    "example_es": "Salgo de casa a las ocho.",
+    "forms": [
+     [
+      "Past simple",
+      "left"
+     ],
+     [
+      "-ing",
+      "leaving"
+     ]
+    ],
+    "antonyms": [
+     "arrive"
+    ],
+    "collocations": [
+     "leave home"
+    ],
+    "family": [
+     [
+      "leave",
+      "verbo",
+      "irse"
+     ],
+     [
+      "leave",
+      "sustantivo",
+      "licencia"
+     ]
+    ],
+    "mistakes": [
+     [
+      "I leave of home.",
+      "I leave home.",
+      "No lleva _of_."
+     ]
+    ]
+   },
+   {
+    "id": "demo-commute",
+    "en": "commute",
+    "es": "viaje al trabajo",
+    "type": "noun",
+    "ipa": "/kəˈmjuːt/",
+    "level": "A2",
+    "categories": [
+     "travel"
+    ],
+    "example": "My commute is short.",
+    "example_es": "Mi viaje al trabajo es corto.",
+    "family": [
+     [
+      "commute",
+      "sustantivo",
+      "viaje diario"
+     ],
+     [
+      "commuter",
+      "sustantivo",
+      "persona que viaja"
+     ]
+    ],
+    "collocations": [
+     "long commute",
+     "short commute"
+    ]
+   },
+   {
+    "id": "demo-busy",
+    "en": "busy",
+    "es": "ocupado, ocupada",
+    "type": "adjective",
+    "ipa": "/ˈbɪzi/",
+    "level": "A2",
+    "categories": [
+     "organization"
+    ],
+    "example": "Mondays are busy.",
+    "example_es": "Los lunes son movidos.",
+    "synonyms": [
+     "full"
+    ],
+    "antonyms": [
+     "free"
+    ],
+    "note": "Se pronuncia _bizi_: la u suena como i."
+   },
+   {
+    "id": "demo-usually",
+    "en": "usually",
+    "es": "generalmente",
+    "type": "adverb",
+    "ipa": "/ˈjuːʒuəli/",
+    "level": "A2",
+    "categories": [
+     "routine"
+    ],
+    "example": "I usually have breakfast at home.",
+    "example_es": "Generalmente desayuno en casa.",
+    "synonyms": [
+     "normally"
+    ],
+    "antonyms": [
+     "rarely"
+    ]
+   },
+   {
+    "id": "demo-early",
+    "en": "early",
+    "es": "temprano",
+    "type": "adverb",
+    "ipa": "/ˈɜːrli/",
+    "level": "A2",
+    "categories": [
+     "routine"
+    ],
+    "example": "He starts work early.",
+    "example_es": "Empieza a trabajar temprano.",
+    "ipa_us": "/ˈɜːrli/",
+    "ipa_uk": "/ˈɜːli/",
+    "antonyms": [
+     "late"
+    ]
+   },
+   {
+    "id": "demo-schedule",
+    "en": "schedule",
+    "es": "agenda, horario",
+    "type": "noun",
+    "ipa": "/ˈskedʒuːl/",
+    "level": "A2",
+    "categories": [
+     "organization"
+    ],
+    "example": "My schedule is full today.",
+    "example_es": "Mi agenda está completa hoy.",
+    "ipa_us": "/ˈskedʒuːl/",
+    "ipa_uk": "/ˈʃedjuːl/",
+    "register": "professional",
+    "collocations": [
+     "busy schedule"
+    ]
+   },
+   {
+    "id": "demo-wind-down",
+    "en": "wind down",
+    "es": "relajarse, bajar un cambio",
+    "type": "phrasal verb",
+    "ipa": "/waɪnd daʊn/",
+    "level": "A2",
+    "categories": [
+     "routine"
+    ],
+    "example": "I wind down with a book.",
+    "example_es": "Me relajo con un libro.",
+    "register": "informal",
+    "synonyms": [
+     "relax"
+    ],
+    "forms": [
+     [
+      "Past simple",
+      "wound down"
+     ]
+    ]
+   },
+   {
+    "id": "demo-home",
+    "en": "home",
+    "es": "casa, hogar",
+    "type": "noun",
+    "ipa": "/hoʊm/",
+    "level": "A2",
+    "categories": [
+     "home"
+    ],
+    "example": "I work from home.",
+    "example_es": "Trabajo desde casa.",
+    "ipa_us": "/hoʊm/",
+    "ipa_uk": "/həʊm/"
+   }
+  ],
+  "assessments": [
+   {
+    "id": "demo-test",
+    "kind": "integrative",
+    "title": "Evaluación de la unidad",
+    "minutes": 3,
+    "parts": [
+     {
+      "skill": "grammar",
+      "exercises": [
+       {
+        "id": "demo-t1",
+        "type": "error_correction",
+        "topic": "demo-routine",
+        "question": "She have breakfast at eight.",
+        "answer": [
+         "She has breakfast at eight."
+        ],
+        "why": "_Have_ cambia a _has_ con _she_."
+       },
+       {
+        "id": "demo-t2",
+        "type": "multiple_choice",
+        "topic": "demo-routine",
+        "question": "They ____ on Saturdays.",
+        "options": [
+         "rest",
+         "rests"
+        ],
+        "answer": 0,
+        "why": "Con _they_ no se agrega nada."
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

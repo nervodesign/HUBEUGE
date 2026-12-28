@@ -1,0 +1,100 @@
+{
+ "schema": "hubeuge-english",
+ "version": "1.1",
+ "kind": "units",
+ "sample": true,
+ "items": [
+  {
+   "id": "demo-unit",
+   "title": "My routine",
+   "cover": "reloj",
+   "can_do": "Vas a poder contar cómo es tu día y preguntarle a otra persona por el suyo.",
+   "intro": "Es una unidad de muestra: tiene poco contenido y sirve para ver cómo funciona cada parte.",
+   "why": "Es de lo primero que se charla con alguien nuevo.",
+   "goals": [
+    "Contar tu día en orden",
+    "Decir con qué frecuencia hacés algo"
+   ],
+   "grammar_goals": [
+    "Presente simple para rutinas",
+    "La s de he, she, it"
+   ],
+   "needs": [
+    "El verbo _to be_"
+   ],
+   "connects": "Usa el orden de la oración que ya conocés y prepara las preguntas.",
+   "topics": [
+    "demo-routine"
+   ],
+   "lessons": [
+    "demo-d1",
+    "demo-d2"
+   ],
+   "vocabulary": {
+    "essential": [
+     "demo-get-up",
+     "demo-leave",
+     "demo-usually",
+     "demo-early",
+     "demo-busy",
+     "demo-commute"
+    ],
+    "extended": [
+     "demo-schedule",
+     "demo-wind-down"
+    ],
+    "review": [
+     "demo-home"
+    ],
+    "groups": [
+     {
+      "title": "Moverse durante el día",
+      "words": [
+       "demo-get-up",
+       "demo-leave",
+       "demo-commute"
+      ]
+     },
+     {
+      "title": "Cuándo y cómo",
+      "words": [
+       "demo-usually",
+       "demo-early",
+       "demo-busy"
+      ]
+     }
+    ]
+   },
+   "book": [
+    {
+     "title": "Expresiones para contar tu día",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "English",
+         "Español"
+        ],
+        "rows": [
+         [
+          "First,",
+          "Primero,"
+         ],
+         [
+          "After that,",
+          "Después de eso,"
+         ],
+         [
+          "At the end of the day,",
+          "Al final del día,"
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "assessment": "demo-test"
+  }
+ ]
+}
