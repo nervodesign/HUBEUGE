@@ -2460,8 +2460,8 @@ function rInv(){
   const tInteresesUSD=activos.reduce((a,{inv})=>a+(inv.moneda==='USD'?(inv.intereses||[]).reduce((s,r)=>s+r.monto,0):0),0);
 
   document.getElementById('inv-met').innerHTML=`
-    <div class="met gb"><div class="lbl">Portfolio ARS</div><div class="val" style="color:#185FA5">${fmt(tARS)}</div><div class="sub">${activos.filter(({inv})=>inv.moneda==='ARS').length} posiciones activas</div><div class="met-bar"></div></div>
-    <div class="met gi"><div class="lbl">Portfolio USD</div><div class="val" style="color:#3B6D11">${fmtU(tUSD)}</div><div class="sub">${activos.filter(({inv})=>inv.moneda==='USD').length} posiciones activas</div><div class="met-bar"></div></div>
+    <div class="met gb"><div class="lbl">Inversiones en pesos</div><div class="val" style="color:#185FA5">${fmt(tARS)}</div><div class="sub">${activos.filter(({inv})=>inv.moneda==='ARS').length} activas</div><div class="met-bar"></div></div>
+    <div class="met gi"><div class="lbl">Inversiones en dólares</div><div class="val" style="color:#3B6D11">${fmtU(tUSD)}</div><div class="sub">${activos.filter(({inv})=>inv.moneda==='USD').length} activas</div><div class="met-bar"></div></div>
     <div class="met gg"><div class="lbl">Intereses acumulados</div><div class="val" style="color:#854F0B">${fmt(tIntereses)}</div><div class="sub">${tInteresesUSD>0?fmtU(tInteresesUSD)+' en USD':historial.length+' desarmes en historial'}</div><div class="met-bar"></div></div>`;
 
   // Charts resumen por tipo y plataforma (solo activos)
@@ -2560,7 +2560,7 @@ function rInv(){
   const histEl=document.getElementById('inv-activos');
   if(historial.length){
     histEl.innerHTML+= `<div class="card" style="border-color:rgba(201,102,122,0.12)">
-      <p class="st" style="color:#8B6B5A">🗂 Historial — vendidos / desarmados <span class="stl"></span></p>
+      <p class="st" style="color:#8B6B5A">Historial: vendidos y desarmados <span class="stl"></span></p>
       <div style="overflow-x:auto">
         <table class="itbl">
           <thead><tr>
@@ -4543,7 +4543,7 @@ function rCuotas(){
   const totalMes=activas.reduce((a,c)=>a+c.monto,0);
   const totalRest=activas.reduce((a,c)=>a+(c.n-c.pagadas)*c.monto,0);
   const el=document.getElementById('cuotas-list');if(!el)return;
-  if(!cuotas.length){el.innerHTML='<div class="card" style="text-align:center;padding:28px;color:#B09890"><div style="font-size:32px;margin-bottom:8px">&#128179;</div><div style="font-size:14px;font-weight:700;color:#1A0F0A">Sin cuotas</div><div style="font-size:12px">Agrega una compra en cuotas arriba</div></div>';return;}
+  if(!cuotas.length){el.innerHTML='<div class="card" style="text-align:center;padding:28px;color:#B09890"><div style="font-size:14px;font-weight:700;color:#1A0F0A">Sin cuotas</div><div style="font-size:12px">Agrega una compra en cuotas arriba</div></div>';return;}
   let h='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px"><div class="met gb"><div class="lbl">Este mes</div><div class="val" style="color:#c85830">'+fmt(totalMes)+'</div><div class="sub">'+activas.length+' activas</div><div class="met-bar"></div></div><div class="met gr"><div class="lbl">Total restante</div><div class="val" style="color:#C9667A">'+fmt(totalRest)+'</div><div class="sub">hasta terminar</div><div class="met-bar"></div></div></div>';
   h+='<div class="card"><p class="st">Mis cuotas <span class="stl"></span></p><div style="display:flex;flex-direction:column;gap:10px">';
   cuotas.forEach(function(c,i){
@@ -7303,14 +7303,14 @@ function patPintar(){
   var g={tengo:[],deben:[],aparte:[]};P.forEach(function(p,i){g[patTipo(p)].push(i);});var ci=0;
   function grupo(k,tit){if(!g[k].length)return '';return '<div class="pt-sec">'+tit+'</div><div class="pt-grid">'+g[k].map(function(i){return tarjeta(P[i],i,ci++);}).join('')+'</div>';}
   var H=(S.patrimonio_hist||[]).slice(-12).reverse();var MS=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-  var hist=H.length?'<div class="pt-sec">CÓMO VENÍS MES A MES <small style="letter-spacing:0;font-weight:400">(tengo + me deben)</small></div><div class="pt-hist">'+H.map(function(h,j){var prev=H[j+1];var hT=function(x){return x.tengo+(x.deben||0);};var dif=prev?hT(h)-hT(prev):null;var d=calParse(h.f);
+  var hist=H.length?'<div class="pt-sec">Cómo venís mes a mes <small style="letter-spacing:0;font-weight:400">(tengo + me deben)</small></div><div class="pt-hist">'+H.map(function(h,j){var prev=H[j+1];var hT=function(x){return x.tengo+(x.deben||0);};var dif=prev?hT(h)-hT(prev):null;var d=calParse(h.f);
       return '<div class="pt-h"><b>'+MS[d.getMonth()]+' '+d.getFullYear()+'</b><span class="d">al '+d.getDate()+'/'+(d.getMonth()+1)+'</span><span>US$ '+patNum(hT(h))+'</span>'+(dif!=null?'<span class="'+(dif>=0?'up':'dn')+'">'+(dif>=0?'▲ +':'▼ ')+patNum(dif)+'</span>':'')+'<button title="Sacar" onclick="patHistDel(\''+h.f+'\')" style="border:0;background:transparent;cursor:pointer;opacity:.4;font-size:14px">×</button></div>';}).join('')+'</div>':'';
   card.innerHTML='<div class="pt"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><p class="st" style="margin:0">Mi plata hoy</p><span style="font-size:12px;color:#8E7B6B">Actualizado al '+fd.getDate()+'/'+(fd.getMonth()+1)+'/'+fd.getFullYear()+' · tocá un número para cambiarlo</span></div>'
-   +'<div class="pt-hero"><div><span>TENGO HOY</span><b>US$ '+patNum(t.tengo)+'</b></div><div><span>ME DEBEN</span><b class="sm">US$ '+patNum(t.deben)+'</b><small>Total con esto: US$ '+patNum(t.tengo+t.deben)+'</small></div>'+(t.ars?'<div><span>EN PESOS</span><b class="sm">$ '+patNum(t.ars)+'</b></div>':'')+'</div>'
-   +grupo('tengo','DÓNDE LA TENGO')+grupo('deben','ME DEBEN')+grupo('aparte','APARTE (NO SUMA)')
-   +'<div class="pt-sec">AGREGAR</div><div class="pt-add"><input class="l" id="pt-nl" placeholder="Ej: Plazo fijo"><input class="m" id="pt-nm" inputmode="decimal" placeholder="Monto"><select id="pt-nmo"><option>USD</option><option>ARS</option></select><button class="pt-b" onclick="patNueva()">Agregar</button></div>'
-   +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="pt-b sec" onclick="patFoto()">📸 Guardar hoy en el historial</button><span style="font-size:12px;color:#A8988A">Guarda el total de hoy (si ya guardaste este mes, lo reemplaza).</span></div>'
-   +'<div class="pt-sec">AGREGAR UN TOTAL AL HISTORIAL</div><div class="pt-add"><input type="date" id="pt-hf" class="m"><input class="m" id="pt-ht" inputmode="decimal" placeholder="Total US$"><button class="pt-b" onclick="patHistAdd()">Agregar</button></div>'
+   +'<div class="pt-hero"><div><span>Tengo hoy</span><b>US$ '+patNum(t.tengo)+'</b></div><div><span>Me deben</span><b class="sm">US$ '+patNum(t.deben)+'</b><small>Total con esto: US$ '+patNum(t.tengo+t.deben)+'</small></div>'+(t.ars?'<div><span>En pesos</span><b class="sm">$ '+patNum(t.ars)+'</b></div>':'')+'</div>'
+   +grupo('tengo','Dónde la tengo')+grupo('deben','Me deben')+grupo('aparte','Aparte (no suma)')
+   +'<div class="pt-sec">Agregar</div><div class="pt-add"><input class="l" id="pt-nl" placeholder="Ej: Plazo fijo"><input class="m" id="pt-nm" inputmode="decimal" placeholder="Monto"><select id="pt-nmo"><option>USD</option><option>ARS</option></select><button class="pt-b" onclick="patNueva()">Agregar</button></div>'
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="pt-b sec" onclick="patFoto()">Guardar hoy en el historial</button><span style="font-size:12px;color:#A8988A">Guarda el total de hoy (si ya guardaste este mes, lo reemplaza).</span></div>'
+   +'<div class="pt-sec">Agregar un total al historial</div><div class="pt-add"><input type="date" id="pt-hf" class="m"><input class="m" id="pt-ht" inputmode="decimal" placeholder="Total US$"><button class="pt-b" onclick="patHistAdd()">Agregar</button></div>'
    +hist+'</div>';
 }
 function patHistAdd(){var f=document.getElementById('pt-hf').value,t=parseFloat(String(document.getElementById('pt-ht').value).replace(/\./g,'').replace(',','.'));if(!f||isNaN(t)){showToast('Poné fecha y total');return;}

@@ -69,7 +69,7 @@ function ctPlata(c,t){
   if(!fe.f&&p.f>new Date())p.f.setMonth(p.f.getMonth()-1); // "el 30" dicho el 2 de enero es del mes pasado
   var n=fvNorm(base);
   if(c==='pago'){if(IS_ING.has(p.cat)||IS_AHO.has(p.cat))p.cat='otros';if(u){p.cat='gasto_usd';p.monto=u.v;}}
-  else if(c==='sueldo'){if(u){ctDice('Tu sueldo en dólares va en Finanzas, arriba del mes, con su tipo de cambio.',{b:[['Ir a Finanzas',function(){ctCerrar();goSection('fin');},'g']]});return;}
+  else if(c==='sueldo'){if(u){ctDice('Tu sueldo en dólares va en Finanzas, en Ingreso, con el valor del dólar.',{b:[['Ir a Finanzas',function(){ctCerrar();goSection('fin');f7Mfa();},'g']]});return;}
     p.cat=/parque|futura/.test(n)?'parque_futura':/rendimiento|interes|plazo fijo/.test(n)?'rendimientos':/nervo/.test(n)||!p.desc||/^sueldo$/i.test(p.desc)?'sueldo_nervo':'otros_ing';if(!p.desc&&p.cat==='sueldo_nervo')p.desc='Nervo';}
   else if(u){if(/regal/.test(n)){p.cat='regalo_usd';p.monto=u.v;}else{p.cat=/uala/.test(fvNorm(t))?'dolar_uala':'dolar_efectivo';p.usd=u.v;p.desc=p.desc||'Compra de dólares';
       if(!p.monto){ct.esp=p;ctDice('¿Cuántos pesos pagaste por los USD '+ctNum(u.v)+'? También podés decirme a cuánto lo compraste.');return;}ctPesos(p,p.monto);return;}}
