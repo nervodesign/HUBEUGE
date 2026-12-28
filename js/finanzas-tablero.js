@@ -110,8 +110,9 @@ function f7Pagos(V){var u=V[V.length-1],g=fnDe(anioVer),r={},n=0;u.tx.forEach(fu
 function f7Cambio(V){var u=V[V.length-1],a=V[V.length-2],g=fnDe(anioVer);if(!a||!a.hay||!u.hay)return '';var l=Object.keys(u.c).filter(function(c){return /^[fv]$/.test(g(c));}).map(function(c){return [c,u.c[c]-(a.c[c]||0),u.c[c]];}).filter(function(x){return Math.abs(x[1])>999;}).sort(function(p,q){return Math.abs(q[1])-Math.abs(p[1]);}).slice(0,4);if(!l.length)return '';
   return '<section class="car"><h2>Lo que más cambió</h2><p class="exp">Comparado con '+MESES[a.m].toLowerCase()+'</p>'+l.map(function(x){return '<div class="hb ca"><i>'+f7Ic(x[0],18)+'</i><span>'+calEsc(fnCat(x[0]))+'<small>'+f7P(x[2])+', el '+Math.round(x[2]/((u.t.f+u.t.v)||1)*100)+'% del total</small></span><b class="nu">'+f7P(Math.abs(x[1]))+(x[1]>0?' más':' menos')+'</b></div>';}).join('')+'</section>';}
 function f7Pinta(i,cuenta){
+  if(fnCe&&fnCe.i.isConnected){fnCe.pend=1;return;}
   var el=document.getElementById('f7-'+i);if(!el)return;AC=allC();var c=calcM(i),ok=finSePuede(anioVer,i),C=AC,hoy=new Date(),V=fnVent(i),u=V[V.length-1],v=f7.v,sc={};
-  el.querySelectorAll('[data-s]').forEach(function(e){sc[e.dataset.s]=e.scrollLeft;});
+  el.querySelectorAll('[data-s]').forEach(function(e){sc[e.dataset.s]=e.scrollLeft;});var pl0=v==='p'&&el.querySelector('.pla'),plk=f7.ra+f7.h+anioVer+i,plx=pl0&&f7.plk===plk?pl0.scrollLeft:-1;f7.plk=plk;
   var usdM=usdContribM(i),usdT=totalUSDPool(),pc=c.ing>0?Math.round(c.aho/c.ing*100):0,solo=c.ing<=0&&c.gas>0,gr=f7.usd?usdT:solo?c.gas:c.neto,
     chip=f7.usd?(usdM?'Este mes sumaste '+f7P(usdM,1):'Este mes todavía no sumaste dólares'):c.ing<=0?'Todavía no cargaste ingresos este mes':c.neto<0?'Gastaste más de lo que entró':pc>=S.meta?'Ahorraste el '+pc+'%, ¡cumpliste tu meta!':'Ahorraste el '+pc+'%, tu meta es '+S.meta+'%';
   // arriba de todo, siempre a mano: el mes, las tres vistas y cargar
@@ -128,7 +129,7 @@ function f7Pinta(i,cuenta){
       (ok?'<nav class="acs" aria-label="Cargar">'+F7_AC.map(function(x){return '<button onclick="f7Carga(\''+x[0]+'\')"><i>'+v3Ic(x[2],19,1.6)+'</i>'+x[1]+'</button>';}).join('')+'</nav>':'')+'</div>'+
       (f7Compu()?'<div class="tres"><div>'+f7Ingresos(i,u,ok)+f7BloqueC('f',i,V,ok)+f7Ritmo(i,V)+'</div><div>'+f7BloqueC('v',i,V,ok)+f7Cambio(V)+f7TuMes(i,c)+'</div><div>'+pl+mov+f7Meses(i,V)+f7Pagos(V)+'</div></div>':f7Ingresos(i,u,ok)+'<div class="dos">'+f7Bloque('f',i,V,ok)+f7Bloque('v',i,V,ok)+'</div><div class="dos">'+mov+pl+'</div><div class="dos gra4" data-s="g">'+f7Ritmo(i,V)+f7Meses(i,V)+f7Pagos(V)+f7Cambio(V)+'</div>'+f7TuMes(i,c));}
   el.className='f7 fz'+((v==='t'||v==='k')&&f7Compu()?' anc':'')+(v==='p'&&f7.h==='mes'?' anc':'')+(f7OcIng()?' oci':'');el.innerHTML=cab+'<div class="cue">'+cu+'</div>';
-  el.querySelectorAll('[data-s]').forEach(function(e){e.scrollLeft=sc[e.dataset.s]||0;});if(v==='p')fnAncho();
+  el.querySelectorAll('[data-s]').forEach(function(e){e.scrollLeft=sc[e.dataset.s]||0;});if(v==='p'){fnAncho();if(plx>=0){var pl1=el.querySelector('.pla');if(pl1)pl1.scrollLeft=plx;}}
   if(cuenta&&v==='t'&&!f7Oculto())animateCount(document.getElementById('f7-n-'+i),gr,{fmt:function(n){return f7P(n,f7.usd);},duration:700});}
 // Nada queda fijo tapando: en el celu, al bajar, el menú de Finanzas se guarda y vuelve cuando subís.
 function f7Baja(e){var b=document.body,t=e&&e.target;if(aSection!=='fin'||innerWidth>768){b.classList.remove('f7-baja');return;}var el=document.getElementById('f7-'+aM);if(!t||!el||!t.contains(el))return;var y=t===document?scrollY:t.scrollTop;if(y>120)b.classList.add('f7-baja');else if(y<20)b.classList.remove('f7-baja');}

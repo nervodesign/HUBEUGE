@@ -170,7 +170,7 @@ function cgGuardar(){var n=cgNum('cg-n');if(!(n>0)){ctEl('cg-n').focus();return;
   if(typeof t==='string'){showToast(t);return;}var js=JSON.stringify(t),creo=loadCustomCats().length>can;cgCerrar();
   if(fijo){var L=fxLoad()||fxInit(p.f.getMonth());if(!L.some(function(z){return z.cat===p.cat;})&&(nue||fnDe(y)(p.cat)==='f')){L.push({id:'fx'+Date.now().toString(36),desc:nue?no:fnCat(p.cat),cat:p.cat,mp:p.mp,manual:true,nuevo:n});fxStore(L);if(!nue)fo=0;}}
   if(ctEl('ct')){ct.m.push({a:1,p:p,e:'ok',ok:1,t:js});ctPinta();return;}
-  var ver=function(){if(creo)try{buildFinViews();renderAll();return;}catch(e){}if(aSection==='fin'){try{if(anioVer===p.f.getFullYear())rMonth(p.f.getMonth());}catch(e){}}else if(aSection==='midia')rMiDia();};ver();
+  var ver=function(){if(creo)try{buildFinViews();renderAll();return;}catch(e){}if(aSection==='fin'){try{if(aV==='month')rMonth(aM);else if(anioVer===p.f.getFullYear())rMonth(p.f.getMonth());}catch(e){}}else if(aSection==='midia')rMiDia();};ver();
   showUndoToast('Guardado: '+ctTxtMonto(p),function(){if(ctSaca(p,js)){if(nue)fnVuelve(fo);ver();}});}
 // Sueldo en dólares: se suma al del mes, con el valor del dólar (si ya había, queda el promedio).
 function cgMfa(n){var f=cg.f,y=f.getFullYear(),m=f.getMonth(),t=cgNum('cg-tc');if(!finSePuede(y,m)){showToast(CAL_MESES[m]+' de '+y+' ya está cerrado');return;}if(!t){ctEl('cg-tc').focus();showToast('Poné el valor del dólar');return;}
