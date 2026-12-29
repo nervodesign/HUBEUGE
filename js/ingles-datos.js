@@ -13,7 +13,7 @@ var EN_HAB={grammar:'Gramática',vocabulary:'Vocabulario',listening:'Listening',
 var enC=null,enCargando=null,en_txt=null,en_obj=null;
 
 function enL(){var t=localStorage.getItem('hub_en')||'';if(t!==en_txt||!en_obj){en_txt=t;try{en_obj=JSON.parse(t||'{}')||{};}catch(e){en_obj={};}
-    ['cl','ej','voc','ver','gram','seg','notas','txt','frase','xp','jue'].forEach(function(k){if(!en_obj[k]||typeof en_obj[k]!=='object'||Array.isArray(en_obj[k]))en_obj[k]={};});
+    ['cl','ej','voc','ver','gram','seg','notas','txt','frase','xp','jue','vid'].forEach(function(k){if(!en_obj[k]||typeof en_obj[k]!=='object'||Array.isArray(en_obj[k]))en_obj[k]={};});
     ['err','eval'].forEach(function(k){if(!Array.isArray(en_obj[k]))en_obj[k]=[];});
     en_obj.cfg=Object.assign({ini:'2026-12-28',dias:[1,2,3,4,5],voz:'en-US',vel:0.9},en_obj.cfg||{});}
   return en_obj;}

@@ -155,3 +155,10 @@ html body .ci-mes button.on{outline:2px solid var(--tx);outline-offset:1px}.ci-m
 /* volver un paso */
 html body #pl-ent .pl-pie .pl-atr{flex:none;width:60px;min-width:60px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px}
 @media(min-width:901px){#pl-ent .pl-pie .pl-atr{margin-right:auto}}
+html body .pl-lista .pl-card>button.pl-ej{width:100%}
+/* zoom al ejercicio de ahora: el video se agranda y se corre dentro del recuadro */
+.pl-esc{--alto:max(200px,calc(100dvh - 432px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}.ls .pl-esc{--alto:34dvh}.pl-e-c.gr .pl-esc{--alto:calc(100dvh - 330px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#pl-ent .pl-esc .pl-vid.zo{height:auto;min-height:0;aspect-ratio:var(--zar);width:min(100%,calc(var(--alto)*var(--zar)));margin:auto 0}.pl-esc:has(.zo){min-height:calc(var(--alto) + 60px)}
+.pl-vid.zo>*{position:absolute;width:var(--zw);height:var(--zh);left:var(--zl);top:var(--zt);right:auto;bottom:auto;max-width:none}
+.pl-vid.cam{animation:plCam .35s ease-out}@keyframes plCam{from{opacity:.25}}@media(prefers-reduced-motion:reduce){.pl-vid.cam{animation:none}}
+@media(min-width:769px){.pl-esc,.ls .pl-esc,.pl-e-c.gr .pl-esc{--alto:min(calc(100dvh - 236px),760px)}.pl-e-c:has(.zo){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}

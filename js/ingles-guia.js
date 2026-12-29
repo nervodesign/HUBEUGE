@@ -35,10 +35,9 @@ function enExplica(bl,guia){var o='',i=0;bl=bl||[];while(i<bl.length){var b=bl[i
 // ── introducción de la clase ──
 function enIntro(L){var g=(L.topics||[]).map(function(t){return enC.grammar[t];}).filter(Boolean)[0],me=L.goals||[],de=L.intro||(g&&[].concat(g.what||[]).filter(function(x){return typeof x==='string';})[0])||'',pa=g&&[].concat(g.purpose||[]).filter(function(x){return typeof x==='string';})[0];
   var f=g&&((g.formulas||[])[0]?enForma(g.formulas[0]):enFormas({structure:enArmados(g).slice(0,3)})),ej=(L.examples||[])[0];
-  return enTapa(L)+'<h2 class="g">'+enE(L.title)+'</h2><p class="en-pista">'+L.minutes+' minutos. Podés salir cuando quieras: seguís desde el mismo lugar.</p>'+
-    (de?'<h3>Qué vas a ver</h3>'+enCorto(de):'<p class="pl-p">'+enMd(L.goal)+'</p>')+(pa?'<div class="en-caja"><b>Para qué te sirve</b><p>'+enMd(pa)+'</p></div>':'')+
+  return (de?'<h3>Qué vas a ver</h3>'+enCorto(de):'<p class="pl-p">'+enMd(L.goal)+'</p>')+(pa?'<div class="en-caja"><b>Para qué te sirve</b><p>'+enMd(pa)+'</p></div>':'')+
     (f?'<h3>La idea en un vistazo</h3><div class="en-formas una">'+f+'</div>':ej?'<h3>Un ejemplo</h3>'+enEjemplos([ej]):'')+
-    (me.length?'<h3>Al terminar vas a poder</h3><ul class="en-metas">'+me.map(function(x){return '<li>'+plIc('chk',16)+'<span>'+enMd(x)+'</span></li>';}).join('')+'</ul>':'')+'<h3>El recorrido</h3>'+enMapa();}
+    (me.length?'<h3>Al terminar vas a poder</h3><ul class="en-metas">'+me.map(function(x){return '<li>'+plIc('chk',16)+'<span>'+enMd(x)+'</span></li>';}).join('')+'</ul>':'');}
 
 // ── tema de la biblioteca: guía a la vista, detalle plegado ──
 function enTemaCuadros(g){var ps=enTemaPartes(g),ya={'Fórmulas':1,'Línea de tiempo':1,'Palabras que te avisan':1,'Errores típicos de quienes hablamos español':1,'Ejemplos':1,'Resumen rápido':1},vi={},que=[].concat(g.what||[]);
