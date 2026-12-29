@@ -52,7 +52,7 @@ function hoja(ov){var sh=q('.cs-sh',ov);if(!sh)return;titulos(sh);if(sh.dataset.
 function mas(ver){var m=q('#cm-mas');if(!m){m=nuevo('cm-mas');m.id='cm-mas';document.body.appendChild(m);}
   if(!ver){m.classList.remove('on');return barra();}
   var c=cuentas(),f=function(t,n,s){var b=q('#gbar [onclick*="csTabIr(\''+t+'\')"] svg');return '<button onclick="csTabIr(\''+t+'\');window.scrollTo(0,0)"><i>'+(b?b.outerHTML:'')+'</i><span>'+n+'<small>'+s+'</small></span>'+ic('de',18)+'</button>';};
-  m.innerHTML='<div class="cm-cab"><h2>Más</h2><span class="cm-dos"><span class="av e">E</span><span class="av g">G</span></span></div><div class="cm-cu">'+(c?'<div class="cm-que">'+barras(c)+'</div>':'')+'<nav>'+f('resumen','Resumen','Por mes y por año')+f('obj','Objetivos','Cumplidos y deseos')+f('pf','Parque Futura','Departamentos e ingresos')+f('cfg','Ajustes','Avisos, categorías y horarios')+(q('.gon-top button')?'<button class="cm-salir"><i>'+ic('sale',20)+'</i><span>Cerrar sesión</span></button>':'')+'</nav></div>';
+  m.innerHTML='<div class="cm-cab"><h2>Más</h2><span class="cm-dos"><span class="av e">E</span><span class="av g">G</span></span></div><div class="cm-cu">'+(c?'<div class="cm-que">'+barras(c)+'</div>':'')+'<nav>'+f('resumen','Resumen','Por mes y por año')+f('obj','Objetivos','Cumplidos y deseos')+f('pf','Parque Futura','Departamentos, cobros y contratos')+f('cfg','Ajustes','Avisos, categorías y horarios')+(q('.gon-top button')?'<button class="cm-salir"><i>'+ic('sale',20)+'</i><span>Cerrar sesión</span></button>':'')+'</nav></div>';
   var s=q('.cm-salir',m);if(s)s.onclick=function(){q('.gon-top button').click();};m.classList.add('on');barra();}
 function barra(){var b=q('#gbar');if(!b)return;var m=q('#cm-mas.on');
   if(!q('.cm-mas-b',b)){var n=nuevo('cm-nuevo',ic('mas',26)+'<span>Nuevo gasto</span>','button');n.setAttribute('aria-label','Agregar gasto');n.onclick=function(){csGastoAbrir();};b.appendChild(n);
@@ -60,6 +60,9 @@ function barra(){var b=q('#gbar');if(!b)return;var m=q('#cm-mas.on');
     if(q('.gon-top button')){var s=nuevo('cm-sal-b',ic('sale',20)+'<span>Cerrar sesión</span>','button');s.onclick=function(){q('.gon-top button').click();};b.appendChild(s);}
     qq('button[onclick]',b).forEach(function(x){var t=x.getAttribute('onclick').match(/csTabIr\('(\w+)'/);if(!t)return;x.classList.add('cm-t-'+t[1]);if(t[1]==='pf')q('span:last-child',x).textContent='Parque Futura';});}
   var on=q('button.on',b);q('.cm-mas-b',b).classList.toggle('cm-on',!!m||!!(on&&/cm-t-(resumen|obj|pf|cfg)/.test(on.className)));b.classList.toggle('cm-ab',!!m);}
+// Parque Futura es una sola: en Mi agenda abre su sección y en la app de Gon, su página. Con ya=1 (o casa.html#pf) se ve lo que se anotaba acá.
+var ir=window.csTabIr;window.csTabIr=function(t,ya){if(t!=='pf'||ya)return ir(t);if(q('#sidebar'))goSection('parque');else location.href='parque.html';};
+if(location.hash==='#pf'&&!q('#sidebar')){try{history.replaceState(null,'',location.pathname);}catch(e){}setTimeout(function(){window.csTabIr('pf',1);},0);}
 window.addEventListener('cstab',function(){mas(false);});
 document.addEventListener('keydown',function(e){if(!document.body.classList.contains('s-casa'))return;if(e.key==='Enter'&&e.target.matches&&e.target.matches('.gc-it[role=button]'))e.target.click();});
 function mirar(el,op,fn){if(!el)return;new MutationObserver(fn).observe(el,op);fn();}

@@ -1,10 +1,10 @@
-// Pone en index.html y casa.html la versión (?v=...) de cada archivo CSS y JS según su contenido.
+// Pone en index.html, casa.html y parque.html la versión (?v=...) de cada archivo CSS y JS según su contenido.
 // Correr SIEMPRE antes de subir un cambio: así los dispositivos nunca mezclan partes viejas y nuevas.
 // Uso: node herramientas/versiones.mjs            actualiza
 //      node herramientas/versiones.mjs --revisar  solo avisa si falta actualizar
 import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto';
 const R = path.join(import.meta.dirname, '..'); let falta = false;
-for (const n of ['index.html', 'casa.html']) {
+for (const n of ['index.html', 'casa.html', 'parque.html']) {
   const H = path.join(R, n), antes = fs.readFileSync(H, 'utf8');
   const ahora = antes.replace(/((?:href|src)=")((?:css|js)\/[^"?]+)(?:\?v=[^"]*)?"/g, (_, ini, a) => `${ini}${a}?v=${createHash('sha256').update(fs.readFileSync(path.join(R, a))).digest('hex').slice(0, 10)}"`);
   if (antes === ahora) continue;
