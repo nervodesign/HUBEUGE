@@ -4,13 +4,6 @@ html body #content-area .sa .pl-cab h1{font:500 20px/1.2 var(--f-tit)!important}
 .sa .pl-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
 .sa-dia{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;min-height:44px;margin:0 0 8px;color:var(--su);font-size:14px}.sa-dia h2{flex:none}html body #content-area .sa-dia .pl-link{width:auto;margin-left:auto}.sa-dia .pl-barra{flex:1;min-width:160px}
 /* calendario */
-.sa-cal{border:1px solid var(--li);border-radius:20px;padding:8px 12px 12px;background:var(--ca)}.sa-cal .pl-sem{max-width:none;margin:0}html body #content-area .sa-cal .pl-sem span{color:var(--tx);font-weight:500}
-.sa-cal .g{display:grid;grid-template-columns:20px repeat(7,minmax(0,1fr));align-items:center;text-align:center}.sa-cal .g .s{text-align:left}
-html body #content-area .sa-cal .g button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;border-radius:14px;text-align:center}
-.sa-cal .g button>span{width:36px;height:36px;border-radius:36px;display:grid;place-items:center;background:conic-gradient(var(--fa) var(--a),var(--fl) 0)}.sa-cal .g b{width:30px;height:30px;border-radius:30px;background:var(--ca);display:grid;place-items:center;font-weight:400}
-html body #content-area .sa-cal .g .hoy b{color:var(--fa);font-weight:500!important}.sa-cal .g .on b{background:var(--fa)}html body #content-area .sa-cal .g .on b{color:#fff}
-.sa-cal .g .ok>span{background:var(--ve)}.sa-cal .g .ok b{background:var(--ve);color:#fff}.sa-cal i{width:6px;height:6px;border-radius:6px;display:block}.sa-cal i.si{background:#CC8799}.sa-cal i.ok{background:var(--ve)}
-html body #content-area .sa-cal .ley{display:flex;gap:16px;justify-content:center;margin:4px 0 0}.sa-cal .ley span{display:flex;align-items:center;gap:6px}
 html body #content-area .sa .pl-plan{border:0;border-radius:0;padding:12px 0;margin:0;background:none;gap:12px}.sa .pl-plan .pl-ani{width:52px;height:52px}.sa .pl-plan>svg{color:var(--su)}.sa .iz>.pl-card{margin:0!important}html body #content-area .sa .iz>.pl-card{border-width:1px 0;border-radius:0;padding:0}
 /* clase: foto al costado */
 .sa .pl-clase{aspect-ratio:auto;display:grid;grid-template-columns:120px minmax(0,1fr);background:var(--fl);border-radius:20px;margin:0 0 12px}.sa .pl-clase::after{display:none}.sa .pl-clase .fo{position:relative;overflow:hidden;min-height:176px;background:#54193F}.sa .pl-clase .fo img{z-index:0;min-height:100%}
@@ -22,7 +15,7 @@ html body #content-area .sa-ayu{margin:0 0 12px}.sa-com{display:flex;align-items
 .sa-ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(min-width:900px){.sa .pl-cols{grid-template-columns:400px minmax(0,1fr);gap:40px}.sa>.ep-cab .pl-seg{max-width:440px}.sa .pl-clase{grid-template-columns:200px minmax(0,1fr)}.sa .ep-gr section p{margin:0 0 4px}.sa .ep-gr .pl-fila .t{display:flex;justify-content:space-between;gap:12px}.sa-prog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}}
 /* celu: calendario, después el día, y al final lo demás */
-@media(max-width:899px){.sa .pl-cols{gap:12px}.sa .pl-cols>.iz{display:contents}.sa .pl-cols>.iz>*{order:3}.sa .pl-cols>.iz>.sa-cal{order:0}.sa .pl-cols>div:last-child{order:1}html body #content-area .sa-cal .g button{min-height:50px}.sa-prog{display:grid;gap:24px}}
+@media(max-width:899px){.sa .pl-cols{gap:12px}.sa .pl-cols>.iz{display:contents}.sa .pl-cols>.iz>*{order:3}.sa .pl-cols>div:last-child{order:1}.sa-prog{display:grid;gap:24px}}
 /* progreso */
 html body #content-area .sa-prog :is(b,small,p,span,em,button,th,td,input,a,.pl-lt,.nv-sec,.ob-tip,.tr-tip,.ob-hist){font-size:14px!important;line-height:1.4;letter-spacing:0;text-transform:none!important}
 html body #content-area .sa-prog .ob-steps b{font:500 20px/1.2 var(--f-tit)!important}
@@ -46,3 +39,5 @@ html body #content-area .sa-sc .g .on{background:var(--fa)}html body #content-ar
 html body #content-area .sa-ing .f .pl-link{min-width:56px;text-align:right;justify-content:flex-end}html body .sa-op .pl-link{min-width:56px;text-align:right;justify-content:flex-end}
 html body #content-area .sa .sa-sc .g button small{font-size:12px!important;letter-spacing:-.02em}.sa-ing .f{min-height:36px}
 html body .pl-in .sa-an{display:block}html body .pl-in .sa-an :is(textarea,input){width:100%;max-width:none;box-sizing:border-box;text-align:left}
+/* Pasar de un día a otro en Hoy */
+html body #content-area .sa-fl{width:44px;min-height:44px;display:grid;place-items:center;color:var(--su);flex:none;padding:0}html body #content-area .sa-fl.a svg{transform:scaleX(-1)}html body #content-area .sa-nav{gap:0}.sa-nav .sa-fl.a{margin-left:-14px}.sa-nav .sa-fl:not(.a){margin-right:auto}

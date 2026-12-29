@@ -128,3 +128,6 @@ html body .nv-fab.nv-fab{background:#B53389!important;color:#fff!important;borde
 @media(max-width:768px){html body .nv-fab.nv-fab{bottom:calc(92px + env(safe-area-inset-bottom))}html body.s-calendario .main{padding-bottom:150px!important}}
 /* iPhone: el sistema difumina unos 40 px debajo de la hora. En el celu, el encabezado empieza más abajo. En lo que tapa toda la pantalla (chat, menú, clase) no difumina: ahí no sumar margen. */
 @media(max-width:768px){html body:not(.s-casa) #v7-tira{padding-top:calc(36px + env(safe-area-inset-top))}}
+/* Encabezado ciruela en el celular, en todas las secciones menos Gastos casa (Finanzas ya lo tenía) */
+@media(max-width:768px){html body:not(.s-casa) #v7-tira{background:var(--cir);padding-bottom:10px}html body:not(.s-casa) #v7-tira button{color:#fff}
+  html body:not(.s-casa):not(.s-fin) #v7-tira{border-radius:0 0 24px 24px}html body:not(.s-casa):not(.s-fin) .main{padding-top:16px!important}}

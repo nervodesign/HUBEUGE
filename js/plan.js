@@ -56,7 +56,7 @@ function plIrDia(iso){pl_dia=iso;rObjetivo();}
 function plSalud(){
   var el=document.getElementById('obj-root');if(!el)return;
   var p=plP(),l=plL(),c='';
-  if(!pl_dia||(!el.querySelector('.sa-cal,.sa-sc')&&pl_dia<plHoy()))pl_dia=plHoy();
+  if(!pl_dia||(!el.querySelector('.sa-nav,.sa-sc')&&pl_dia<plHoy()))pl_dia=plHoy();
   if(pl_tab==='prog'){c='<div class="sa-prog"><div><div id="pl-ctrl">'+(p?plControles(p,l):'')+'</div>'+
       '<div class="pl-lt">También en Salud</div><div class="pl-card">'+plFila('Mi ciclo','Menstruación, síntomas y próxima fecha','ciAbrir()','abajo')+plFila('Mis metas','Pasos, días de gym y comidas','objAjustes()','abajo')+plFila('Hábitos','Lo que querés sostener cada día',"goSection('habits')",'abajo')+plFila('Turnos y registro','Turnos médicos y comidas que anotaste',"goSection('nutricion')",'abajo')+'</div></div><div id="obj-prog"></div></div>';}
   else if(!p)c='<div class="pl-vacio"><h2>Sumá tu plan</h2><p>Elegí el archivo de tu plan una sola vez. Queda guardado en tus datos privados y lo ves en todos tus dispositivos.</p><label class="pl-btn">Elegir archivo<input type="file" accept=".json,application/json" onchange="plCargar(this.files[0]);this.value=\'\'"></label></div>'+(pl_tab==='hoy'?ciFila():'')+(plLibros().length?plLibrosHTML():'');
@@ -90,7 +90,7 @@ function plClase(p,x,cu,tag){
 function plPaso(o){var ic='<i>'+plIc('chk',14)+'</i>';
   return '<div class="pl-com'+(o.ok?' ok':'')+'"><button class="v" onclick="'+o.ver+'">'+(o.img||'')+'<span class="t"><small>'+o.c+'</small><b>'+o.t+'</b></span></button>'+
     (o.til?'<button class="pl-ck'+(o.ok?' on':'')+'" aria-pressed="'+!!o.ok+'" aria-label="'+o.a+' hecho" onclick="'+o.til+'"><i>'+plIc('chk',14)+'</i></button>':'<span class="pl-ck'+(o.ok?' on':'')+'">'+ic+'</span>')+'</div>';}
-// Todo lo que hay para completar un día: sirve para la lista y para el aro del calendario.
+// Todo lo que hay para completar un día: sirve para la lista y para contar cuántas van.
 function plCosas(p,l,d){
   var ses=plDelDia(d),o=[],ct=!l.ini?-1:d===l.ini?0:d===plMas(l.ini,12)?1:d===plMas(l.ini,26)?2:-1;
   if(ct>=0)o.push({c:'Para comparar tu progreso',t:ct?'Hacer el control':'Anotar tus medidas de inicio',ver:'plControl('+ct+')',ok:!!l.ctrl[ct]});
@@ -102,15 +102,7 @@ function plCosas(p,l,d){
   var ps=pasosDe(d),me=objCfg().pasos;
   o.push({c:'Meta: '+fmtN(me),t:ps?fmtN(ps)+' pasos':'Anotar tus pasos',ver:"pasosManual('"+d+"')",ok:ps>=me});
   return o;}
-// Calendario de 4 semanas: el aro muestra cuánto completaste de cada día.
-function plCal(p,l){
-  var d=pl_dia,b=l.ini||plLunes(plHoy()),an=!!l.ini&&d<l.ini,k=an?-1:Math.floor(plDif(b,d)/28),a=an?plLunes(d):plMas(b,k*28),f=plMas(a,27),h=plHoy(),co=function(x){var z=calParse(x);return z.getDate()+' de '+CAL_MESES[z.getMonth()].toLowerCase();},c='';
-  for(var i=0;i<28;i++){var x=plMas(a,i),o=plCosas(p,l,x),n=o.filter(function(z){return z.ok;}).length,cl=plDelDia(x),t=n===o.length;
-    if(i%7===0)c+='<small class="s">'+(l.ini&&k===0&&p.semanas[i/7]?'S'+(i/7+1):'')+'</small>';
-    c+='<button class="'+(x===d?'on ':'')+(x===h?'hoy ':'')+(t?'ok':'')+'"'+(x===d?' aria-current="date"':'')+' aria-label="'+plFecha(x)+': '+n+' de '+o.length+(cl.length?', con clase':'')+'" onclick="plIrDia(\''+x+'\')"><span style="--a:'+Math.round(n/o.length*360)+'deg"><b>'+(t?plIc('chk',16):calParse(x).getDate())+'</b></span><i class="'+(cl.length?cl.every(function(z){return z.h;})?'ok':'si':'')+'"></i></button>';}
-  return '<div class="sa-cal"><div class="pl-sem"><button aria-label="4 semanas antes" onclick="plIrDia(\''+plMas(d,-28)+'\')">'+plIc('chev',18)+'</button><span>'+(an?'Empezás el '+plFecha(l.ini).toLowerCase():co(a)+' al '+co(f))+'</span><button aria-label="4 semanas después" onclick="plIrDia(\''+plMas(d,28)+'\')">'+plIc('chev',18)+'</button></div>'+
-    '<div class="g"><small></small>'+PL_DIAS.map(function(z){return '<small aria-hidden="true">'+z.charAt(0)+'</small>';}).join('')+c+'</div><p class="ley"><span><i class="si"></i>Clase pendiente</span><span><i class="ok"></i>Clase hecha</span></p></div>';}
-function plDiaCab(tx,n){return '<div class="sa-dia"><h2>'+(pl_dia===plHoy()?'Hoy, ':'')+(pl_dia===plHoy()?plFecha(pl_dia).toLowerCase():plFecha(pl_dia))+'</h2><span>'+tx+'</span>'+(pl_dia===plHoy()?'':'<button class="pl-link" onclick="plIrDia(plHoy())">Volver a hoy</button>')+'</div>';}
+function plDiaCab(tx,n){var f=function(k,t){return n?'<button class="sa-fl'+(k<0?' a':'')+'" aria-label="'+t+'" onclick="plIrDia(\''+plMas(pl_dia,k)+'\')">'+plIc('chev',18)+'</button>':'';};return '<div class="sa-dia'+(n?' sa-nav':'')+'">'+f(-1,'Día anterior')+'<h2>'+(pl_dia===plHoy()?'Hoy, ':'')+(pl_dia===plHoy()?plFecha(pl_dia).toLowerCase():plFecha(pl_dia))+'</h2>'+f(1,'Día siguiente')+'<span>'+tx+'</span>'+(pl_dia===plHoy()?'':'<button class="pl-link" onclick="plIrDia(plHoy())">Volver a hoy</button>')+'</div>';}
 function plCaminata(){var l=plL();if(l.cam[pl_dia])delete l.cam[pl_dia];else l.cam[pl_dia]=1;plGuardar(l);rObjetivo();}
 function plClaseHecha(id){var l=plL();if(l.ses[id])delete l.ses[id];else l.ses[id]={f:pl_dia<plHoy()?pl_dia:plHoy()};plGuardar(l);rObjetivo();if(l.ses[id])showToast('Clase hecha: vas '+plAvance().h+' de '+plAvance().n);}
 function plComo(){var p=plP();plAbrir('<h2 class="g">Cómo funciona</h2><ol class="pl-ol"><li><b>Mirá Hoy.</b> Tenés la clase, las comidas y los pasos del día. Tildá cada cosa cuando la hacés.</li><li><b>Tocá Empezar para entrenar.</b> Ves el video y la app te marca cada ejercicio y cada descanso, con sonido: te avisa en los últimos 5 segundos y cuando termina.</li><li><b>Elegí tus comidas en Comer.</b> Cada día trae un menú de tu guía, con las cantidades. Podés elegir otra comida, cambiar un alimento o anotar qué comiste.</li><li><b>Terminá la clase y avanzás.</b> Sube tu porcentaje y aparece la clase que sigue. Son '+plAvance().n+' en '+p.semanas.length+' semanas.</li><li><b>¿Te adelantaste o estabas probando?</b> Tocá Atrás para volver un paso, o No la hice al final para que la clase quede pendiente.</li><li><b>¿No pudiste un día?</b> Abrí la clase y pasala a otra fecha.</li></ol>');}
@@ -121,7 +113,7 @@ function plHoyHTML(p,l){
   pend.forEach(function(x){a+=plClase(p,x,cu,d===plHoy()?'Clase de hoy':'Clase de ese día');});
   // al completar la clase del día (o si hay descanso) aparece la que sigue
   if(!pend.length&&sg&&d>=plHoy())a+=plClase(p,sg,cu,'Próxima clase');
-  return '<div class="pl-cols"><div class="iz">'+plCal(p,l)+plTarjeta(p,l)+ciFila()+'<button class="pl-link iz" onclick="plComo()">Cómo funciona el plan</button></div><div>'+plDiaCab(o.filter(function(x){return x.ok;}).length+' de '+o.length+' hechas')+a+'<div class="pl-card">'+o.map(plPaso).join('')+'</div></div></div>';
+  return '<div class="pl-cols"><div class="iz">'+plTarjeta(p,l)+ciFila()+'<button class="pl-link iz" onclick="plComo()">Cómo funciona el plan</button></div><div>'+plDiaCab(l.ini>plHoy()?'Empezás el '+plFecha(l.ini).toLowerCase():o.filter(function(x){return x.ok;}).length+' de '+o.length+' hechas',1)+a+'<div class="pl-card">'+o.map(plPaso).join('')+'</div></div></div>';
 }
 // El gym en Hoy, abajo de las tareas: una tarjeta como la de inglés, con la foto del video de la clase.
 // Muestra la de hoy; si hoy no toca, la que quedó pendiente; si está todo al día, la próxima.
