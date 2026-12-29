@@ -16,7 +16,7 @@ function leer(c){var m;if(c.charAt(0)==='#'){c=c.slice(1);if(c.length<5)c=c.repl
 function noche(c,k){if(mem[k][c])return mem[k][c];var v=leer(c),o=c;
   if(v&&!v.some(isNaN)){var x=aLch(v[0],v[1],v[2]),L=x[0],C=x[1],h=x[2],n=null,PH=-.17; // PH: el tono ciruela
     if(k==='t'){if(L<.72){n=L<.35?.93:L<.6?.93-(L-.35)*.62:.78;if(C>.09)C=Math.min(C,.15);else{C=Math.min(C,.02);}}}
-    else if(k==='f'){if(L>.68&&!(v[3]<.5&&L>.97)){n=L>.985?.185:L>.9?.185+(.985-L)*1.15:.283+(.9-L)*.45;if(C<.03&&L>.93||C<.012){C=.028;h=PH;}else C=Math.min(.075,C*1.3);}
+    else if(k==='f'){if(L>.68&&!(v[3]<.5&&L>.97)){n=L>.985?.185:L>.9?.185+(.985-L)*1.15:.283+(.9-L)*.45;if(C>.012&&(h<-.8||h>1.9)){n=Math.max(n,.3);C=Math.min(.065,C*2.4);}else if(C<.03&&L>.93||C<.012){C=.028;h=PH;}else C=Math.min(.075,C*1.3);}
       else if(L<.55&&C>.05&&(h<-.8||h>.2))n=.6;} // marcas de color oscuras: un poco más claras
     else if(L>.72){n=.31+(1-L)*.5;if(C<.05){C=.03;h=PH;}else C=Math.min(.09,C);}
     if(n!=null){var r=aRgb(n,C,h);o=v[3]<1?'rgba('+r.join(',')+','+v[3]+')':'rgb('+r.join(',')+')';vuelta[k][o.replace(/\s/g,'')]=c;}}
