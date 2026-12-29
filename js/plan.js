@@ -121,7 +121,7 @@ function plTarjetaHoy(){
   var p=plP(),l=plL(),h=plHoy();if(!p||!l.ini)return '';
   var hoy=plDelDia(h),x=hoy.find(function(y){return !y.h;}),ya=!x&&hoy.find(function(y){return y.h;}),y=x||ya||plSigue();if(!y)return '';
   var d=p.dias[y.d],cu=plCurso(),med=!ya&&cu&&cu.id===y.id;
-  return '<div class="gy-tj'+(ya?' ok':'')+'"><button class="v" aria-label="Ver la clase en Salud" onclick="pl_tab=\'hoy\';pl_dia=plHoy();goSection(\'objetivo\')">'+plClaseFoto(d)+'<i>'+plIc(ya?'chk':'play',16)+'</i></button><span class="g"><small>'+(ya?'Clase de hoy lista':x?'Gym de hoy':'Próxima: '+plFecha(y.f).toLowerCase())+'</small><b>'+calEsc(d.n)+'</b><small>'+d.bl.length+' circuitos</small></span>'+
+  return '<div class="gy-tj'+(ya?' ok':'')+'"><button class="v" aria-label="Ver la clase en Salud" onclick="pl_tab=\'hoy\';pl_dia=plHoy();goSection(\'objetivo\')">'+plClaseFoto(d)+'<i>'+plIc(ya?'chk':'play',16)+'</i></button><span class="g"><small>'+(ya?'<span class="he">Gym de hoy, hecho</span>':x?'Gym de hoy':'Próxima: '+plFecha(y.f).toLowerCase())+'</small><b>'+calEsc(d.n)+'</b><small>'+(ya&&ya.h.min?ya.h.min+' minutos':d.bl.length+' circuitos')+'</small></span>'+
     (ya?'':'<button class="v3-btn" onclick="plEmpezar(\''+y.id+'\')">'+(med?'Seguir':'Empezar')+'</button>')+'</div>';}
 function plComHecha(k){var l=plL(),d=pl_dia,x=l.com[d]||(l.com[d]={});x.ok=x.ok||{};
   if(x.ok[k])delete x.ok[k];else{x[k]=plComida(d,k);x.ok[k]=1;}
