@@ -36,7 +36,8 @@ function reglas(tx){var o='';trozos(tx).forEach(function(d){var i=d.indexOf(':')
   o+=p+':'+valor(v,k)+';';});return o;}
 function parte(s){var o=[],n=0,a=0;for(var i=0;i<s.length;i++){var c=s[i];if(c==='('||c==='[')n++;else if(c===')'||c===']')n--;else if(c===','&&!n){o.push(s.slice(a,i));a=i+1;}}o.push(s.slice(a));return o;}
 function sel(s){return parte(s).map(function(x){x=x.trim();return /^html(?![\w-])/.test(x)?x.replace(/^html/,'html.osc'):/^:root/.test(x)?x.replace(/^:root/,':root.osc'):'.osc '+x;}).join(',');}
-function recorre(l){var o='';for(var i=0;i<l.length;i++){var r=l[i];if(r.type===1){var t=r.selectorText;if(/hub-login/.test(t))continue;var b=reglas(r.style.cssText);if(b)o+=sel(t)+'{'+b+'}';}
+function recorre(l){var o='';for(var i=0;i<l.length;i++){var r=l[i];if(r.type===1){var t=r.selectorText;if(/hub-login|\.ef(d|-|\{|,|$)/.test(t))continue; // la entrada y el edificio amarillo quedan igual de noche
+    var b=reglas(r.style.cssText);if(b)o+=sel(t)+'{'+b+'}';}
   else if(r.type===4||r.type===12){var d=recorre(r.cssRules);if(d)o+=(r.type===4?'@media ':'@supports ')+r.conditionText+'{'+d+'}';}}return o;}
 function armar(){var o='';prep=1;[].forEach.call(document.styleSheets,function(s){if(s.ownerNode===hoja||(s.media.mediaText&&!matchMedia(s.media.mediaText).matches&&s.media.mediaText!=='print'))return;try{o+=recorre(s.cssRules);}catch(e){}});prep=0;
   if(!hoja){hoja=document.createElement('style');hoja.id='hoja-oscura';}hoja.textContent=o+'html.osc{color-scheme:dark}';document.head.appendChild(hoja);}

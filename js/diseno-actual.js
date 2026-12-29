@@ -87,25 +87,28 @@ function v7Semana(n){
     ts.forEach(function(t){if(t.fecha===iso)L.push([t.hora||'98',calEsc(t.t),'']);});L.sort(function(a,b){return a[0].localeCompare(b[0]);});
     h+='<button class="v7-d'+(L.length?'':' li')+'" onclick="goSection(\'calendario\')"><span class="n"><b>'+d.getDate()+'</b>'+D[d.getDay()]+'</span><span class="q">'+(L.length?L.slice(0,2).map(function(x){return '<span><i style="'+(x[2]?'background:'+x[2]:'')+'"></i>'+x[1]+'</span>';}).join('')+(L.length>2?'<small>y '+(L.length-2)+' más</small>':''):'Libre')+'</span></button>';}
   return h;}
+// Cuadros: encabezado con ícono, título y una acción a la derecha. Los usan Hoy, Salud y Parque Futura.
+var CJ_I={com:'<path d="M7 3v7a2.5 2.5 0 0 0 5 0V3M9.500 12.500V21M17 3c-2 1.500-2.500 4-2.500 6.500V13H17m0-10v18"/>',ed:'<path d="M5 21V4h14v17M3 21h18M9 8h.01M15 8h.01M9 12h.01M15 12h.01M10 21v-4h4v4"/>',bol:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',av:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"/>',per:'<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/>',pc:'<path d="M6 18 18 6"/><circle cx="7.500" cy="7.500" r="2.500"/><circle cx="16.500" cy="16.500" r="2.500"/>'};
+function cjIc(k,z){return CJ_I[k]?'<svg width="'+z+'" height="'+z+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+CJ_I[k]+'</svg>':v3Ic(k,z);}
+function cjCab(ic,t,x){return '<header class="cj-h"><i class="cj-i">'+cjIc(ic,18)+'</i><h2>'+t+'</h2>'+(x||'')+'</header>';}
+function cjPasos(p,meta){return cjCab('salud','Pasos','<span class="cj-n"><b>'+(p?p.toLocaleString('es-AR'):'—')+'</b> de '+meta.toLocaleString('es-AR')+'</span>')+'<span class="cj-b"><i style="width:'+Math.min(100,p/meta*100)+'%"></i></span>';}
 function v3HoyHTML(){
   var n=new Date(),hoy=calISO(n),hr=n.getHours(),sal=hr<12?'Buen día':hr<19?'Buenas tardes':'Buenas noches';
   var DIAS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
   var evs=[];try{evs=calDelDia(hoy);}catch(e){}
   var tars=[];try{tars=tarLoad().filter(function(t){return !t.done&&t.fecha&&t.fecha<=hoy;}).sort(tarOrden);}catch(e){}
   var hechas=[];try{hechas=tarLoad().filter(function(t){return t.done&&t.doneAt&&calISO(new Date(t.doneAt))===hoy;});}catch(e){}
-  var gy='';try{gy=plTarjetaHoy();}catch(e){console.log(e);}
   var dia=v7Dia(evs,tars,hoy,hr*60+n.getMinutes())+hechas.map(function(t){return '<div class="v7-f he"><button class="v3-ck on" aria-label="Desmarcar: '+calEsc(t.t)+'" onclick="mdHecho(\''+t.id+'\')">'+v3Ic('chk',13,3)+'</button><span class="t"><mark>'+calEsc(t.t)+'</mark></span></div>';}).join('');
-  if(!dia)dia='<div class="v7-f nada">Tu día está libre.</div>';dia+=gy;
-  dia='<div class="v3-add">'+v3Ic('plus',18)+'<input id="v3-tar-in" aria-label="Anotar algo para hoy" placeholder="Anotar algo para hoy" onkeydown="if(event.key===\'Enter\'){tarAgregarRapido(\'v3-tar-in\',calISO(new Date()));setTimeout(rMiDia,300);}"></div>'+dia;
+  dia='<div class="v3-add">'+v3Ic('plus',18)+'<input id="v3-tar-in" aria-label="Anotar algo para hoy" placeholder="Anotar algo para hoy" onkeydown="if(event.key===\'Enter\'){tarAgregarRapido(\'v3-tar-in\',calISO(new Date()));setTimeout(rMiDia,300);}"></div>'+(dia||'<div class="v7-f nada">Tu día está libre.</div>');
   var pas=0,meta=10000;try{pas=pasosDe(hoy);meta=objCfg().pasos||10000;}catch(e){}
-  var plh='<button class="v7-p" onclick="goSection(\'objetivo\')"><small>Pasos de hoy</small><b>'+(pas?pas.toLocaleString('es-AR'):'—')+'</b><small>'+(pas?'de '+meta.toLocaleString('es-AR'):'Todavía sin datos')+'</small></button>'+
-    v7Plata(n).map(function(x){return '<button class="v7-p" onclick="'+x[5]+'"><small>'+x[3]+'</small><b>'+x[4]+'</b><small>'+(x[6]||'')+'</small></button>';}).join('');
+  var pl=v7Plata(n).map(function(x){return '<button class="cj-r" onclick="'+x[5]+'"><span><b>'+x[3]+'</b><small>'+(x[6]||'')+'</small></span><strong>'+x[4]+'</strong></button>';}).join('');
   var _p=[];if(evs.length)_p.push(evs.length===1?'una cosa en la agenda':evs.length+' cosas en la agenda');if(tars.length)_p.push(tars.length===1?'una tarea':tars.length+' tareas');var subt=_p.length?'Hoy tenés '+_p.join(' y ')+'.':'El día es todo tuyo.';
-  var en='';try{en=enTarjetaHoy();}catch(e){console.log(e);}
-  return '<div class="v3h v7h"><header class="v7-top"><div class="v7-num m'+(n.getMonth()+1)+'" aria-hidden="true" style="--foto:url(../'+v7Foto(n.getMonth())+')">'+n.getDate()+'</div><div class="v7-sal"><p>'+DIAS[n.getDay()]+' '+n.getDate()+' de '+CAL_MESES[n.getMonth()]+'</p><h1 class="v3-h1">'+sal+', Euge</h1><p class="s">'+subt+'</p></div>'+(en?'':v7Oso())+'</header>'+
-    '<div class="v7-cols"><section class="v7-dia"><div class="v7-h"><h2>Tu día</h2><button onclick="tarAbrir()">'+v3Ic('plus',16,2)+'Nueva tarea</button></div>'+dia+'</section>'+
-    '<section class="v7-lado">'+'<div class="v7-pl">'+plh+'</div>'+(en?v7Oso('aso'):'')+en+'</section></div>'+
-    '<section class="v7-sem"><h2>Lo que viene</h2><div>'+v7Semana(n)+'</div></section></div>';
+  var gy='',en='';try{gy=plTarjetaHoy();}catch(e){console.log(e);}try{en=enTarjetaHoy();}catch(e){console.log(e);}
+  return '<div class="v3h v7h hy"><header class="v7-top"><div class="v7-num m'+(n.getMonth()+1)+'" aria-hidden="true" style="--foto:url(../'+v7Foto(n.getMonth())+')">'+n.getDate()+'</div><div class="v7-sal"><p>'+DIAS[n.getDay()]+' '+n.getDate()+' de '+CAL_MESES[n.getMonth()]+'</p><h1 class="v3-h1">'+sal+', Euge</h1><p class="s">'+subt+'</p></div>'+v7Oso()+'</header>'+
+    '<div class="hy-g"><section class="cj hy-dia v7-dia">'+cjCab('obj','Tu día','<button class="cj-l" onclick="tarAbrir()">'+v3Ic('plus',16,2)+'Nueva tarea</button>')+dia+'</section>'+
+    '<div class="hy-la"><section class="cj">'+cjCab('fin','Tu plata')+pl+'</section><button class="cj cj-pas" onclick="goSection(\'objetivo\')">'+cjPasos(pas,meta)+'</button></div>'+
+    (gy?'<div class="hy-gy'+(en?'':' solo')+'">'+gy+'</div>':'')+(en?'<div class="hy-en'+(gy?'':' solo')+'">'+en+'</div>':'')+
+    '<section class="cj v7-sem">'+cjCab('cal','Lo que viene','<button class="cj-l" onclick="goSection(\'calendario\')">Ver agenda</button>')+'<div>'+v7Semana(n)+'</div></section></div></div>';
 }
 function v3Init(){try{v3Nav();}catch(e){console.log(e);}try{v3Tabbar();}catch(e){console.log(e);}try{if(aSection==='midia')rMiDia();}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(v3Init,0);});else setTimeout(v3Init,0);

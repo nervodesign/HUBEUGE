@@ -82,10 +82,6 @@ function plAnillo(pc){return '<span class="pl-ani"><svg viewBox="0 0 64 64" aria
 function plTarjeta(p,l){var v=plAvance(),y=plSigue();
   return '<button class="pl-plan" onclick="plTab(\'entrenar\')">'+plAnillo(v.pc)+'<span class="t"><b>'+v.h+' de '+v.n+' clases</b><small>'+(y?'Vas por la semana '+(y.s+1)+', día '+(y.d+1):'Plan completo')+'</small></span>'+plIc('chev',16)+'</button>';}
 function plClaseFoto(d){var f=d.foto||{v:d.bl[0].v,x:0,y:0,w:1};return /^[\w-]{11}$/.test(f.v)?'<img src="https://i.ytimg.com/vi/'+f.v+'/oardefault.jpg" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'" style="width:'+100/f.w+'%;left:'+(-f.x/f.w*100)+'%;transform:translateY('+(-f.y*100)+'%)">':'';}
-function plClase(p,x,cu,tag){
-  var d=p.dias[x.d],cam=p.semanas[x.s].cam[x.d],med=cu&&cu.id===x.id,av=med?(cu.b+1)/(d.bl.length+1)*100:0;
-  return '<div class="pl-clase"><div class="fo">'+plClaseFoto(d)+'</div><div class="b"><small>'+tag+'</small><h2>'+calEsc(d.n)+'</h2><p>'+d.bl.length+' circuitos · '+calEsc(d.d)+(cam?'. Además, '+cam+' minutos de caminata':'')+'</p>'+
-    (med?'<span class="pl-barra" role="img" aria-label="Avance de la clase: '+Math.round(av)+'%"><i style="width:'+Math.max(2,av)+'%"></i></span>':'')+'<div class="bo"><button class="pl-btn" onclick="plEmpezar(\''+x.id+'\')">'+(med?'Seguir entrenando':'Empezar')+'</button><button class="pl-link" onclick="plVerSesion(\''+x.id+'\')">Ver ejercicios</button>'+(med?'<button class="pl-link" onclick="plDeCero(\''+x.id+'\')">Empezar de cero</button>':'')+'</div></div></div>';}
 // Un paso de "Tu día": t=título, c=aclaración, ver=qué abre, ok=hecho, til=qué hace al tildar (sin til, se marca solo)
 function plPaso(o){var ic='<i>'+plIc('chk',14)+'</i>';
   return '<div class="pl-com'+(o.ok?' ok':'')+'"><button class="v" onclick="'+o.ver+'">'+(o.img||'')+'<span class="t"><small>'+o.c+'</small><b>'+o.t+'</b></span></button>'+
@@ -106,15 +102,24 @@ function plDiaCab(tx,n){var f=function(k,t){return n?'<button class="sa-fl'+(k<0
 function plCaminata(){var l=plL();if(l.cam[pl_dia])delete l.cam[pl_dia];else l.cam[pl_dia]=1;plGuardar(l);rObjetivo();}
 function plClaseHecha(id){var l=plL();if(l.ses[id])delete l.ses[id];else l.ses[id]={f:pl_dia<plHoy()?pl_dia:plHoy()};plGuardar(l);rObjetivo();if(l.ses[id])showToast('Clase hecha: vas '+plAvance().h+' de '+plAvance().n);}
 function plComo(){var p=plP();plAbrir('<h2 class="g">Cómo funciona</h2><ol class="pl-ol"><li><b>Mirá Hoy.</b> Tenés la clase, las comidas y los pasos del día. Tildá cada cosa cuando la hacés.</li><li><b>Tocá Empezar para entrenar.</b> Ves el video y la app te marca cada ejercicio y cada descanso, con sonido: te avisa en los últimos 5 segundos y cuando termina.</li><li><b>Elegí tus comidas en Comer.</b> Cada día trae un menú de tu guía, con las cantidades. Podés elegir otra comida, cambiar un alimento o anotar qué comiste.</li><li><b>Terminá la clase y avanzás.</b> Sube tu porcentaje y aparece la clase que sigue. Son '+plAvance().n+' en '+p.semanas.length+' semanas.</li><li><b>¿Te adelantaste o estabas probando?</b> Tocá Atrás para volver un paso, o No la hice al final para que la clase quede pendiente.</li><li><b>¿No pudiste un día?</b> Abrí la clase y pasala a otra fecha.</li></ol>');}
+// La clase grande: la de ese día o, si es descanso o ya está hecha, la próxima.
+function plClaseGrande(p,x,tag,delDia){
+  var d=p.dias[x.d],cu=plCurso(),sig=cu&&cu.id===x.id,cam=p.semanas[x.s].cam[x.d],b=function(c,t,f){return '<button class="'+c+'" onclick="'+f+'(\''+x.id+'\')">'+t+'</button>';};
+  return '<section class="gy-h"><div class="tx"><small>'+tag+'</small><h2>'+calEsc(d.n)+'</h2><p>'+calEsc(d.d)+(cam?'. Además, '+cam+' minutos de caminata':'')+'</p><p>'+p.mov.min+' min de movilidad · '+d.bl.length+' circuitos</p>'+
+    (sig?'<span class="gy-av" role="img" aria-label="Clase empezada"><i style="width:'+Math.round((cu.b+1)/(d.bl.length+1)*100)+'%"></i></span>':'')+
+    '<div class="bo">'+b('pl-btn',sig?'Seguir entrenando':x.h?'Repetir':'Empezar','plEmpezar')+'<div>'+b('gh','Ver ejercicios','plVerSesion')+(delDia?b('gh',x.h?'Marcar pendiente':'Ya la hice','plClaseHecha'):'')+(sig?b('gh','Empezar de cero','plDeCero'):'')+'</div></div></div><div class="fo">'+plClaseFoto(d)+'</div></section>';}
 function plHoyHTML(p,l){
-  var d=pl_dia,ses=plDelDia(d),cu=plCurso(),a='',pend=ses.filter(function(x){return !x.h;}),hec=ses.filter(function(x){return x.h;}),sg=plSigue(),o=plCosas(p,l,d);
-  hec.forEach(function(x){a+='<button class="pl-hecha" onclick="plVerSesion(\''+x.id+'\')"><span class="pl-pto on">'+plIc('chk',14)+'</span><span class="t"><b>'+calEsc(p.dias[x.d].n)+'</b><small>Clase hecha'+(x.h.min?' en '+x.h.min+' minutos':'')+'</small></span>'+plIc('chev',16)+'</button>';});
-  if(!ses.length)a+='<div class="pl-hecha"><span class="t"><b>Día de descanso</b><small>'+(sg?'Movete a tu ritmo. Tus pasos también suman.':'Completaste todas las clases del plan.')+'</small></span></div>';
-  pend.forEach(function(x){a+=plClase(p,x,cu,d===plHoy()?'Clase de hoy':'Clase de ese día');});
-  // al completar la clase del día (o si hay descanso) aparece la que sigue
-  if(!pend.length&&sg&&d>=plHoy())a+=plClase(p,sg,cu,'Próxima clase');
-  return '<div class="pl-cols"><div class="iz">'+plTarjeta(p,l)+ciFila()+'<button class="pl-link iz" onclick="plComo()">Cómo funciona el plan</button></div><div>'+plDiaCab(l.ini>plHoy()?'Empezás el '+plFecha(l.ini).toLowerCase():o.filter(function(x){return x.ok;}).length+' de '+o.length+' hechas',1)+a+'<div class="pl-card">'+o.map(plPaso).join('')+'</div></div></div>';
-}
+  var d=pl_dia,ses=plDelDia(d),o=plCosas(p,l,d),sg=plSigue(),x=ses.find(function(y){return !y.h;})||(d>=plHoy()&&sg&&!ses.length?sg:ses[0])||sg,del=ses.indexOf(x)>=0,esHoy=d===plHoy();
+  var g=!x?'<section class="gy-h"><div class="tx"><small>Plan completo</small><h2>Terminaste todas las clases</h2></div></section>':
+    plClaseGrande(p,x,del?(x.h?'Clase hecha'+(x.h.min?' en '+x.h.min+' minutos':''):esHoy?'Clase de hoy':'Clase de ese día'):(ses.length?'Próxima clase, ':'Descanso. Próxima clase, ')+plFecha(x.f).toLowerCase(),del);
+  var esCom=function(y){return PL_COM.some(function(k){return k[1]===y.a;});},com=o.filter(esCom);
+  var otros=o.filter(function(y){return !esCom(y)&&!/^Meta: /.test(y.c)&&!(y.a==='Clase'&&del&&y.ver.indexOf("'"+x.id+"'")>=0);}),ps=pasosDe(d),me=objCfg().pasos||10000;
+  var S=x?plSesiones().filter(function(y){return y.s===x.s;}):[],prox=plSesiones().filter(function(y){return !y.h&&(!x||y.id!==x.id);}).slice(0,3);
+  return plDiaCab(l.ini>plHoy()?'Empezás el '+plFecha(l.ini).toLowerCase():o.filter(function(y){return y.ok;}).length+' de '+o.length+' hechas',1)+'<div class="gy-g">'+g+
+    '<section class="cj gy-pl">'+cjCab('obj','Tu plan')+plTarjeta(p,l)+'<div class="gy-s">'+S.map(function(y){var f=calParse(y.h?y.h.f:y.f);return '<button class="'+(y.h?'ok':y.id===x.id?'va':'')+'" aria-label="'+calEsc(p.dias[y.d].n)+(y.h?', hecha':'')+'" onclick="plVerSesion(\''+y.id+'\')"><i>'+(y.h?plIc('chk',14):f.getDate())+'</i><small>'+PL_DIAS[(f.getDay()+6)%7].slice(0,3)+'</small></button>';}).join('')+'</div></section>'+
+    '<section class="cj gy-co">'+cjCab('com',esHoy?'Comidas de hoy':'Comidas del día','<button class="cj-l" onclick="plTab(\'comer\')">Ver la semana</button>')+'<div class="gy-cg">'+com.map(function(y){return '<div class="gy-c'+(y.ok?' ok':'')+'"><button class="v" onclick="'+y.ver+'">'+y.img+'<small>'+y.c+'</small><b>'+y.t+'</b></button><button class="pl-ck'+(y.ok?' on':'')+'" aria-pressed="'+!!y.ok+'" aria-label="'+y.a+' hecho" onclick="'+y.til+'"><i>'+plIc('chk',14)+'</i></button></div>';}).join('')+'</div></section>'+
+    (prox.length?'<section class="cj gy-pr">'+cjCab('cal','Próximas clases','<button class="cj-l" onclick="plTab(\'entrenar\')">Ver todas</button>')+prox.map(function(y){return '<button class="gy-p" onclick="plVerSesion(\''+y.id+'\')"><span class="pl-mini">'+plClaseFoto(p.dias[y.d])+'</span><span class="t"><b>'+calEsc(p.dias[y.d].n)+'</b><small>'+plFecha(y.f).split(' de ')[0]+' · '+p.dias[y.d].bl.length+' circuitos</small></span>'+plIc('chev',16)+'</button>';}).join('')+'</section>':'')+
+    '<div class="gy-la"><section class="cj"><button class="cj-pas" aria-label="Anotar pasos" onclick="pasosManual(\''+d+'\')">'+cjPasos(ps,me)+'</button>'+otros.map(plPaso).join('')+'</section><section class="cj gy-ci">'+ciFila()+plFila('Cómo funciona el plan','','plComo()')+'</section></div></div>';}
 // El gym en Hoy, abajo de las tareas: una tarjeta como la de inglés, con la foto del video de la clase.
 // Muestra la de hoy; si hoy no toca, la que quedó pendiente; si está todo al día, la próxima.
 function plTarjetaHoy(){
