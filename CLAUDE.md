@@ -50,6 +50,7 @@ Este repositorio es **público**, y este archivo también: no escribir acá dato
 | `js/oso.js` y `css/14-oso.css` | Osito dibujado que juega a las escondidas (Hoy y chat). Quieto si el dispositivo pide menos movimiento |
 | `css/15-casa.css` y `js/casa-diseno.js` | Diseño de Gastos casa, compartido por `index.html` y `casa.html`. Solo acomoda lo que `js/casa.js` ya dibujó (mueve los mismos botones); nunca guarda. Lee las cuentas con `csCuentas` |
 | `js/parque.js` y `css/23-parque.css` | Pantallas de Parque Futura: edificio, planilla, carpeta de cada depto (`pqFicha`), porcentajes, año y "Empezar año". Las cuentas y los PDF siguen en `js/app.js` (`pf…`). `pqMod` guarda con Deshacer; `l.pm` marca un porcentaje distinto solo ese mes; `pqAlqPoner` cambia el alquiler desde un mes sin tocar los anteriores ni los cerrados |
+| `js/parque-carpeta.js` | Dentro de la carpeta de cada depto: alquiler base y aumentos en orden (`i.aum=[{m,f,fr}]`, `pqAumGuardar` no toca meses cerrados), garantes con todos sus datos y documentos (`i.docs`, solo en `casa-docs`, que es privado; nunca en `hub-adjuntos`) |
 | `css/22-cuadros.css` | Fondo suave y cuadros blancos (`.cj`, `cjCab`) de Hoy, Salud y Parque Futura |
 | `img/meses/`, `img/oso.png` | Foto de cada mes (origen en `CREDITOS.md`) y osito recortado |
 | `css/1-base.css` a `css/7-relieve.css` | Estilos originales y capas de tema |

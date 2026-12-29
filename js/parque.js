@@ -41,15 +41,13 @@ function pqRepartir(uid){var k=pf_mes,s=pq.solo,n=pqN(pfUni(pfLoad(),uid));
 // ── alquiler: cada monto rige desde un mes ──
 function pqAlqDe(i,k){var a=(i.aum||[]).filter(function(x){return x&&x.m;}),z=a[a.length-1];if(a.length<2||!z.f||z.f.slice(0,7)<=k)return i.alq;var r=a[0];a.forEach(function(x,j){if(j&&x.f&&x.f.slice(0,7)<=k)r=x;});return r.m;}
 function pqAlqPoner(d,i,m,k){
-  var a=(i.aum||[]).filter(function(x){return x&&(x.m||x.f);});if(!a.some(function(x){return x.m;}))a=i.alq?[{m:i.alq,f:i.ini||''}]:[];
+  var a=pqAumLista(d,i);
   var pri=a.shift(),ex=a.find(function(x){return x.f&&x.f.slice(0,7)===k;});
   if(!pri)pri={m:m,f:i.ini||k+'-01'};else if(!a.length&&pri.f&&pri.f.slice(0,7)>=k)pri.m=m;else if(ex)ex.m=m;else a.push({m:m,f:k+'-01'});
   a.sort(function(x,y){return (x.f||'9999')<(y.f||'9999')?-1:1;});i.aum=[pri].concat(a);
   var z=i.aum.filter(function(x){return x.m;}).pop();i.alq=z.m;if(a.length&&z.f)i.ultAj=z.f;
   var sig=a.find(function(x){return x.f&&x.f.slice(0,7)>k;}),hasta=sig?sig.f.slice(0,7):'9999';
   Object.keys(d.meses).forEach(function(x){var me=d.meses[x],l=me.lin&&me.lin[i.u];if(x<k||x>=hasta||me.cerrado||!l||l.vacio||!l.alq)return;if(l.inq===i.id||(!l.inq&&l.n===i.n))l.alq=m;});}
-function pqAlqGuardar(uid){var m=pfNum(document.getElementById('pq-al-m').value),k=document.getElementById('pq-al-k').value;if(!m){document.getElementById('pq-al-m').focus();return;}
-  pq.al=false;pqMod(function(d){pqAlqPoner(d,pqInq(d,uid),m,k);},'Alquiler nuevo desde '+pqMesN(k));}
 
 // ── armar un mes nuevo ──
 function pqMesNuevo(d,k){var an=pfMesMov(k,-1),ant=d.meses[an],lin={};
@@ -102,7 +100,7 @@ function pqEst(x){return !x?['va','Vacío']:x.l.incob&&x.deudaInc?['in','Incobra
 function pqVer(v,m){pq.v=v;if(m)pq.m=m;pq.f='';rParque();}
 function pqMover(n){pf_mes=pfMesMov(pf_mes,n);rParque();}
 function pqIr(k,uid){pf_mes=k;pq.v='mes';pq.f=uid||'';rParque();}
-function pqFicha(uid,al){pq.f=uid;pq.al=!!al;rParque();if(uid){var f=document.querySelector('.pq-fi');if(f){f.scrollTop=0;(al?document.getElementById('pq-al-m'):f).focus({preventScroll:!al});}}}
+function pqFicha(uid,al){if(uid!==pqv.f||al){pqv.t='mes';pqv.f=uid;}pqv.ed=-1;pq.f=uid;pq.al=!!al;rParque();if(uid){var f=document.querySelector('.pq-fi');if(f){f.scrollTop=0;(al?document.getElementById('pq-al-m'):f).focus({preventScroll:!al});}}}
 function pqSeg(o,on,fn){return '<div class="pq-seg">'+o.map(function(x){return '<button class="'+(x[0]===on?'on':'')+'" aria-pressed="'+(x[0]===on)+'" onclick="'+fn.replace('$',x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';}
 function pqIn(id,v,ch,x){return '<input id="'+id+'" inputmode="decimal" value="'+v+'" onfocus="this.select()" onchange="'+ch+'"'+(x||'')+'>';}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&aSection==='parque'&&pq.f&&!document.querySelector('.nv-modal.on'))pqFicha('');});
@@ -163,7 +161,7 @@ function pqDatosHTML(d){var L=d.unidades.map(function(u){return [u,pqInq(d,u.id)
 // ── la carpeta de cada depto ──
 function pqFichaHTML(d,uid){
   var k=pf_mes,u=pfUni(d,uid),x=pfLinea(d,k,uid),i=x&&x.l.inq&&d.inquilinos.find(function(y){return y.id===x.l.inq;})||pqInq(d,uid),e=pqEst(x),cer=d.meses[k].cerrado,p=pfPctDe(d,k,uid),piso=u.gasMed==='PA'?'Planta alta':u.gasMed==='PB'?'Planta baja':'En la base';
-  var re=function(a,b,v,c){return '<div class="re '+(c||'')+'"><span>'+a+(b?'<small>'+b+'</small>':'')+'</span><b>'+v+'</b></div>';},h='<div class="pq-ve" onclick="if(event.target===this)pqFicha(\'\')"><div class="pq-fi" role="dialog" aria-modal="true" aria-label="'+calEsc(pqN(u))+'" tabindex="-1"><header><strong>'+pqN(u)+'</strong><span><b>'+(x?calEsc(x.n||''):i?calEsc(i.n):'Vacío')+'</b><small>'+piso+'</small></span><button class="ce" aria-label="Cerrar" onclick="pqFicha(\'\')">'+plIc('x',20)+'</button></header><div class="cu"><section>';
+  var re=function(a,b,v,c){return '<div class="re '+(c||'')+'"><span>'+a+(b?'<small>'+b+'</small>':'')+'</span><b>'+v+'</b></div>';},h='<div class="pq-ve" onclick="if(event.target===this)pqFicha(\'\')"><div class="pq-fi" role="dialog" aria-modal="true" aria-label="'+calEsc(pqN(u))+'" tabindex="-1"><header><strong>'+pqN(u)+'</strong><span><b>'+(x?calEsc(x.n||''):i?calEsc(i.n):'Vacío')+'</b><small>'+piso+'</small></span><button class="ce" aria-label="Cerrar" onclick="pqFicha(\'\')">'+plIc('x',20)+'</button></header>'+(i?'<div class="pqt">'+pqSeg([['mes','El mes y el alquiler'],['datos','Datos y documentos']],pqv.t,"pqTab('$')")+'</div>':'')+'<div class="cu">';if(i&&pqv.t==='datos')return h+pqDatosFicha(d,i)+'</div></div></div>';h+='<section>';
   if(x){var ov=x.l.ov||{},pc=function(c){return ov[PQ_SERV[c]]!=null&&ov[PQ_SERV[c]]!==''?'a mano':pfIn(p[c])+'%';};
     h+='<h3>'+pfMesLbl(k)+'<em class="'+e[0]+'">'+e[1]+'</em></h3>'+re('Alquiler','',$m(x.alq))+(u.gasMed?re('Gas',pc('pGas'),$m(x.gas)):'')+re('Luz',pc('pEpec'),$m(x.epec))+re('Agua',pc('pAgua'),$m(x.agua))+x.extras.map(function(q){return re(calEsc(q.c||'Otro cargo'),'',$m(q.m));}).join('')+re('Total','',$m(x.tot),'to')+
       (x.l.pagos||[]).map(function(q,n){return '<div class="re pg"><span>Pagó'+(q.f?' el '+pfFecha(q.f).slice(0,5):'')+'</span><b>'+$m(q.m)+'</b><button aria-label="Borrar este pago" onclick="pqPagoX(\''+uid+'\','+n+')">'+plIc('x',16)+'</button></div>';}).join('')+
@@ -173,13 +171,8 @@ function pqFichaHTML(d,uid){
       '<div class="pq-en"><button onclick="pfPDF(\''+k+'\',\''+uid+'\')">'+cjIc('bol',18)+'Resumen en PDF</button><button onclick="pfWhats(\''+k+'\',\''+uid+'\')">'+pfxIc('wa',18)+'WhatsApp</button><button onclick="pfImagen(\''+k+'\',\''+uid+'\')">'+pfxIc('img',18)+'Imagen</button><button class="'+(x.l.env?'si':'')+'" onclick="pfEnv(\''+k+'\',\''+uid+'\')">'+plIc('chk',16)+(x.l.env?'Enviado '+pfEnvTxt(x.l.env):'Marcar enviado')+'</button></div><button class="cj-l pq-edi" onclick="pfLineaAbrir(\''+uid+'\')">Cambiar algo de este mes</button>';
   }else h+='<h3>'+pfMesLbl(k)+'<em>Vacío</em></h3>'+re('Servicios a tu cargo','',$m(pfVacio(d,k,uid)))+(i&&!cer?'<button class="pqsi" onclick="pfOcupar(\''+uid+'\')">Cobrarle este mes a '+calEsc(i.n)+'</button>':i?'':'<button class="pqsi" onclick="pfInqNuevo(\''+uid+'\')">Registrar un inquilino nuevo</button>'+(cer?'':'<button class="cj-l pq-edi" onclick="pfOcupar(\''+uid+'\')">Ocuparlo solo este mes</button>'))+'<button class="cj-l pq-edi" onclick="pf_mes=\''+k+'\';pqVer(\'pct\')">Repartir sus porcentajes</button>';
   h+='</section>';
-  if(i){var pa=pfProxAjuste(i),g=(i.gar||[]).map(function(y){return y.n;}).join(', '),io=i.ingreso||{};
-    h+='<section><h3>Datos del inquilino<button class="cj-l" onclick="pfInqAbrir(\''+i.id+'\')">Editar</button></h3>'+[['Teléfono',i.tel],['Mail',i.mail],['DNI',i.dni],['Contrato',i.ini||i.fin?pfFecha(i.ini)+' al '+pfFecha(i.fin):''],['Aumento',i.frec?i.frec+(pa?', próximo '+pfFecha(pa):''):''],['Garante',g],['Depósito',io.dep?$m(io.dep):''],['Llaves',io.llaves],['Notas',i.notas]].filter(function(q){return q[1];}).map(function(q){return '<div class="da"><span>'+q[0]+'</span><b>'+calEsc(String(q[1]))+'</b></div>';}).join('')+
-      (i.activo?pq.al?pqAlqHTML(d,i,uid):'<button class="pq-sua" onclick="pqFicha(\''+uid+'\',1)">Actualizar alquiler</button>':'')+
-      '<div class="pq-en"><button onclick="pfFichaPDF(\''+i.id+'\')">Ficha en PDF</button>'+(i.activo?'<button onclick="pfInqAbrir(\''+i.id+'\',\'salida\')">Registrar salida</button>':'')+'</div></section>';}
+  if(i)h+='<section>'+pqAumHTML(d,i)+'</section>';
   return h+'</div></div></div>';}
-function pqAlqHTML(d,i,uid){var pa=pfProxAjuste(i),ab=Object.keys(d.meses).filter(function(k){return !d.meses[k].cerrado;}).sort(),H=pfMesKey(),ini=ab.find(function(k){return k>=pfMesMov(H,-6);})||H,op=[],k=ini<H?ini:H,def=pa?pa.slice(0,7):pf_mes;for(var n=0;n<19;n++){op.push(k);k=pfMesMov(k,1);}if(op.indexOf(def)<0)def=op.indexOf(pf_mes)>=0?pf_mes:H;
-  var act=pqAlqDe(i,pfMesMov(def,-1));return '<div class="pq-alq"><b>Alquiler nuevo</b><small>Ahora paga '+$m(act)+(i.frec?', ajuste '+i.frec.toLowerCase():'')+'</small><label>Monto<input id="pq-al-m" inputmode="decimal" placeholder="$0" oninput="var v=pfNum(this.value),a='+(act||0)+';document.getElementById(\'pq-al-p\').textContent=v&&a?(v>=a?\'+\':\'\')+pfIn(Math.round((v/a-1)*1000)/10)+\'%\':\'\'"></label><label>Rige desde<select id="pq-al-k">'+op.map(function(x){return '<option value="'+x+'"'+(x===def?' selected':'')+'>'+pfMesLbl(x)+'</option>';}).join('')+'</select></label><p>Los meses anteriores quedan como estaban. <b id="pq-al-p"></b></p><div class="pq-en"><button onclick="pqFicha(\''+uid+'\')">Cancelar</button><button class="pqsi" onclick="pqAlqGuardar(\''+uid+'\')">Guardar</button></div></div>';}
 
 // ── porcentajes ──
 function pqTablaPct(d,k,val,set,dis,rep){var su={PA:0,PB:0,pEpec:0,pAgua:0},f=function(v){return pfIn(Math.round(v*100)/100);},ok=function(v){return '<b class="'+(Math.abs(v-100)<.6?'bi':'ma')+'">'+f(v)+'%</b>';};

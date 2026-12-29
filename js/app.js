@@ -6028,9 +6028,9 @@ function pfFichaPDF(id){
   var kv=function(arr){return '<div class="kv">'+arr.filter(function(a){return a[1];}).map(function(a){return '<b>'+a[0]+'</b><span>'+calEsc(String(a[1]))+'</span>';}).join('')+'</div>';};
   var ing=i.ingreso||{},sal=i.salida||{};
   var c='<div class="pg">'+pfMembrete('Ficha del locatario')+'<h1>'+calEsc(i.n)+'</h1><div class="per">Unidad '+u.n+' · '+(i.activo?'Contrato vigente':'Ex locatario/a')+' · Emitida el '+pfHoyTxt()+'</div>'+
-    '<h2>Datos personales</h2>'+kv([['DNI',i.dni],['Teléfono',i.tel],['Correo electrónico',i.mail]])+
+    '<h2>Datos personales</h2>'+kv([['DNI',i.dni],['Domicilio',i.dom],['Teléfono',i.tel],['Correo electrónico',i.mail]])+
     '<h2>Contrato de locación</h2>'+kv([['Canon mensual vigente',i.alq?$m(i.alq):''],['Inicio',pfFecha(i.ini)],['Vencimiento',pfFecha(i.fin)],['Actualización',i.frec],['Último ajuste',pfFecha(i.ultAj)],['Próximo ajuste',pfFecha(pfProxAjuste(i))],['Proporción energía eléctrica',u.pEpec+'%'],['Proporción agua',u.pAgua+'%'],['Proporción gas',u.gasMed?u.pGas+'%':'']])+
-    '<h2>Garantes</h2>'+((i.gar||[]).length?'<table class="gar">'+i.gar.map(function(g){return '<tr><td><b>'+calEsc(g.n)+'</b>'+(g.obs?'<br><span style="color:#6B7A90;font-size:12px">'+calEsc(g.obs)+'</span>':'')+'</td><td class="r">DNI '+calEsc(g.dni||'')+'</td></tr>';}).join('')+'</table>':'<div class="kv"><span style="grid-column:1/-1">Sin garantes registrados</span></div>')+
+    '<h2>Garantes</h2>'+((i.gar||[]).length?'<table class="gar">'+i.gar.map(function(g){var co=[g.dom,g.tel,g.mail].filter(Boolean).map(calEsc).join(' · ');return '<tr><td><b>'+calEsc(g.n)+'</b>'+(co?'<br><span style="color:#6B7A90;font-size:12px">'+co+'</span>':'')+(g.obs?'<br><span style="color:#6B7A90;font-size:12px">'+calEsc(g.obs)+'</span>':'')+'</td><td class="r">DNI '+calEsc(g.dni||'')+'</td></tr>';}).join('')+'</table>':'<div class="kv"><span style="grid-column:1/-1">Sin garantes registrados</span></div>')+
     (Object.keys(ing).length?'<h2>Acta de ingreso</h2>'+kv([['Fecha',pfFecha(ing.f)],['Depósito en garantía',ing.dep?$m(ing.dep):''],['Medidor energía eléctrica',ing.luz],['Medidor gas',ing.gas],['Medidor agua',ing.agua],['Llaves entregadas',ing.llaves],['Estado / inventario',ing.estado]]):'')+
     (Object.keys(sal).length?'<h2>Acta de salida</h2>'+kv([['Fecha',pfFecha(sal.f)],['Medidor energía eléctrica',sal.luz],['Medidor gas',sal.gas],['Medidor agua',sal.agua],['Llaves devueltas',sal.llaves],['Estado del inmueble',sal.estado],['Depósito devuelto',sal.dep?$m(sal.dep):''],['Descuentos / deudas',sal.desc]]):'')+
     (i.notas?'<h2>Observaciones</h2><div class="kv"><span style="grid-column:1/-1;white-space:pre-wrap">'+calEsc(i.notas)+'</span></div>':'')+
@@ -6055,11 +6055,11 @@ function pfInqAbrir(id,foco,nuevo){
   document.getElementById('pf-i-tit').textContent=(nuevo?'Nuevo inquilino · ':'')+u.n+(i.n?' — '+i.n:'');
   var f=function(lbl,k,v,t){return '<label>'+lbl+'<input data-k="'+k+'" '+(t?'type="'+t+'"':'')+' value="'+calEsc(v==null?'':v)+'"></label>';};
   document.getElementById('pf-i-body').innerHTML=
-    '<div class="sec-h" style="margin-top:0">Datos</div><div class="pf-f">'+f('Nombre','n',i.n)+f('DNI','dni',i.dni)+f('Teléfono (con código, ej 549351…)','tel',i.tel)+f('Mail','mail',i.mail)+'</div>'+
+    '<div class="sec-h" style="margin-top:0">Datos</div><div class="pf-f">'+f('Nombre','n',i.n)+f('DNI','dni',i.dni)+f('Teléfono (con código, ej 549351…)','tel',i.tel)+f('Correo','mail',i.mail)+f('Domicilio','dom',i.dom)+'</div>'+
     '<div class="sec-h">Contrato</div><div class="pf-f">'+f('Alquiler actual ($)','alq',i.alq?Number(i.alq).toLocaleString('es-AR',{maximumFractionDigits:2}):'')+f('Inicio','ini',i.ini,'date')+f('Fin','fin',i.fin,'date')+
       '<label>Frecuencia de ajuste<select data-k="frec">'+['','Mensual','Bimestral','Trimestral','Cuatrimestral','Semestral','Anual'].map(function(o){return '<option '+(o===i.frec?'selected':'')+'>'+o+'</option>';}).join('')+'</select></label>'+f('Último ajuste','ultAj',i.ultAj,'date')+'</div>'+
     '<div class="sec-h">Reparto de servicios de la unidad '+u.n+'</div><div class="pf-f">'+(u.gasMed?'<label>% gas (boleta '+u.gasMed+')<input data-u="pGas" value="'+pfIn(u.pGas)+'"></label>':'')+'<label>% luz (EPEC)<input data-u="pEpec" value="'+pfIn(u.pEpec)+'"></label><label>% agua<input data-u="pAgua" value="'+pfIn(u.pAgua)+'"></label></div>'+
-    '<div class="sec-h">Garantes</div><div id="pfi-gar">'+(i.gar||[]).map(pfGarRow).join('')+'</div><button class="nt-ib" onclick="document.getElementById(\'pfi-gar\').insertAdjacentHTML(\'beforeend\',pfGarRow({}))">+ Agregar garante</button>'+
+    '<div class="sec-h" id="pfi-garantes">Garantes</div><div id="pfi-gar">'+(i.gar||[]).map(pfGarRow).join('')+'</div><button class="nt-ib" onclick="document.getElementById(\'pfi-gar\').insertAdjacentHTML(\'beforeend\',pfGarRow({}))">+ Agregar garante</button>'+
     '<div class="sec-h" id="pfi-ingreso">🔑 Ingreso</div>'+pfIOHTML('ingreso',i.ingreso||{})+
     '<div class="sec-h" id="pfi-salida">🚪 Salida</div>'+pfIOHTML('salida',i.salida||{})+
     (i.activo?'<label class="pf-chk"><input type="checkbox" id="pfi-sale"> Este inquilino ya se fue (la unidad queda libre)</label>':'')+
@@ -6068,14 +6068,15 @@ function pfInqAbrir(id,foco,nuevo){
   document.getElementById('pf-imodal').classList.add('on');
   if(foco)setTimeout(function(){var e=document.getElementById('pfi-'+foco);if(e)e.scrollIntoView({behavior:'smooth',block:'start'});if(foco==='salida'){var c=document.getElementById('pfi-sale');if(c)c.checked=true;var fi=document.querySelector('[data-io="salida.f"]');if(fi&&!fi.value)fi.value=calISO(new Date());}},120);
 }
-function pfGarRow(g){return '<div class="pf-row"><input class="nv-in" data-g="n" placeholder="Nombre" value="'+calEsc(g.n||'')+'"><input class="nv-in" data-g="dni" placeholder="DNI" value="'+calEsc(g.dni||'')+'" style="max-width:130px"><input class="nv-in" data-g="obs" placeholder="Observaciones" value="'+calEsc(g.obs||'')+'"><button class="nv-x" onclick="this.parentNode.remove()">✕</button></div>';}
+var PF_GAR=[['n','Nombre y apellido'],['dni','DNI'],['dom','Domicilio'],['tel','Teléfono'],['mail','Correo'],['obs','Notas']];
+function pfGarRow(g){return '<div class="pf-row pf-gar" data-id="'+calEsc(g.id||'')+'"><div class="pf-f">'+PF_GAR.map(function(c){return '<label>'+c[1]+'<input data-g="'+c[0]+'"'+(c[0]==='tel'?' type="tel"':c[0]==='mail'?' type="email"':'')+' value="'+calEsc(g[c[0]]||'')+'"></label>';}).join('')+'</div><button class="nv-x" aria-label="Quitar garante" onclick="this.parentNode.remove()">✕</button></div>';}
 function pfInqGuardar(){
   var id=pf_edit;var B=document.getElementById('pf-i-body');
   pfMod(function(d){
     var i=d.inquilinos.find(function(x){return x.id===id;});var u=pfUni(d,i.u);
     B.querySelectorAll('[data-k]').forEach(function(e){var k=e.getAttribute('data-k');i[k]=k==='alq'?pfNum(e.value):e.value.trim();});
     B.querySelectorAll('[data-u]').forEach(function(e){u[e.getAttribute('data-u')]=pfNum(String(e.value).replace('%',''));});
-    i.gar=Array.prototype.map.call(B.querySelectorAll('#pfi-gar .pf-row'),function(r){return{n:r.querySelector('[data-g=n]').value.trim(),dni:r.querySelector('[data-g=dni]').value.trim(),obs:r.querySelector('[data-g=obs]').value.trim()};}).filter(function(g){return g.n;});
+    i.gar=Array.prototype.map.call(B.querySelectorAll('#pfi-gar .pf-row'),function(r,j){var g={id:r.getAttribute('data-id')||'g'+Date.now().toString(36)+j};PF_GAR.forEach(function(c){g[c[0]]=r.querySelector('[data-g='+c[0]+']').value.trim();});return g;}).filter(function(g){return PF_GAR.some(function(c){return g[c[0]];});});
     i.ingreso={};i.salida={};
     B.querySelectorAll('[data-io]').forEach(function(e){var p=e.getAttribute('data-io').split('.');var v=e.value.trim();if(v)i[p[0]][p[1]]=p[1]==='dep'?pfNum(v):v;});
     var s=document.getElementById('pfi-sale');if(s&&s.checked){i.activo=false;if(!i.salida.f)i.salida.f=calISO(new Date());}
@@ -6084,7 +6085,7 @@ function pfInqGuardar(){
   });
   document.getElementById('pf-imodal').classList.remove('on');showToast('Guardado ✓');
 }
-function pfInqBorrar(){if(!confirm('¿Borrar este inquilino y toda su ficha? (los cobros de los meses quedan)'))return;var id=pf_edit;pfMod(function(d){d.inquilinos=d.inquilinos.filter(function(x){return x.id!==id;});});document.getElementById('pf-imodal').classList.remove('on');}
+function pfInqBorrar(){var id=pf_edit,i0=pfLoad().inquilinos.find(function(x){return x.id===id;})||{},D=i0.docs||[];if(!confirm('¿Borrar este inquilino y toda su ficha'+(D.length?', con sus '+D.length+' documentos':'')+'? (los cobros de los meses quedan)'))return;D.forEach(function(f){pqDocSacar(f.p).catch(function(){});});pfMod(function(d){d.inquilinos=d.inquilinos.filter(function(x){return x.id!==id;});});document.getElementById('pf-imodal').classList.remove('on');}
 
 function pfImportar(f){
   if(!f)return;var r=new FileReader();
@@ -7177,7 +7178,7 @@ var AUM_CSS=document.createElement('style');AUM_CSS.textContent=''
 +'.aum-nota{font-size:12px;color:#8E7B6B;margin:2px 2px 0}'
 +'@media(max-width:600px){.aum-r{grid-template-columns:1fr 1fr}.aum-r b{grid-column:1/-1}.aum-r .pc{grid-column:1/-1;text-align:left}}';
 document.head.appendChild(AUM_CSS);
-function aumLbl(j){return j?'Aumento '+j:'Inicial';}
+function aumLbl(j){return pqAumN(j);}
 function aumFila(j,x){x=x||{};return '<div class="aum-r'+(j?'':' ini')+'"><b>'+aumLbl(j)+'</b><input data-am="'+j+'" inputmode="decimal" placeholder="Monto $" value="'+(x.m?pfIn(x.m):'')+'" oninput="aumPct();aumSync()"><input data-af="'+j+'" type="date" onchange="aumSync()" value="'+(x.f||'')+'"><span class="pc"></span></div>';}
 function aumSync(){var B=document.getElementById('pf-i-body');if(!B)return;var ult=null,uj=-1;B.querySelectorAll('#aum-t .aum-r').forEach(function(r,j){var m=pfNum(r.querySelector('[data-am]').value);if(m){ult={m:m,f:r.querySelector('[data-af]').value};uj=j;}});if(!ult)return;
   var a=B.querySelector('[data-k="alq"]');if(a)a.value=ult.m.toLocaleString('es-AR',{maximumFractionDigits:2});var u=B.querySelector('[data-k="ultAj"]');if(u&&uj>0&&ult.f)u.value=ult.f;}
@@ -7191,6 +7192,9 @@ function aumHTML(i){var a=i.aum||[];var h='<div class="sec-h">Monto inicial y au
 var _pfInqAbrirAUM=pfInqAbrir;
 pfInqAbrir=function(id){var r=_pfInqAbrirAUM.apply(this,arguments);
   try{var d=pfLoad();var i=d.inquilinos.find(function(x){return x.id===id;});var B=document.getElementById('pf-i-body');
+    // con el inquilino viviendo ahí, el alquiler y sus aumentos se manejan en la carpeta del depto
+    if(i.activo){['alq','ultAj'].forEach(function(c){var e=B.querySelector('[data-k="'+c+'"]').closest('label');if(c==='ultAj'||i.n)e.style.display='none';else e.firstChild.nodeValue='Alquiler base inicial ($)';});
+      if(i.n)B.querySelector('[data-k="frec"]').closest('.pf-f').insertAdjacentHTML('afterend','<button class="nt-ib" onclick="document.getElementById(\'pf-imodal\').classList.remove(\'on\');pqv.t=\'mes\';pqv.f=\''+i.u+'\';pqFicha(\''+i.u+'\')">Ver alquiler y aumentos</button>');return r;}
     var hs=B.querySelectorAll('.sec-h'),ref=null;hs.forEach(function(e){if(!ref&&/Reparto/.test(e.textContent))ref=e;});
     var w=document.createElement('div');w.innerHTML=aumHTML(i);
     if(ref)while(w.firstChild)B.insertBefore(w.firstChild,ref);else while(w.firstChild)B.appendChild(w.firstChild);aumPct();}catch(e){}
