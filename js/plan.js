@@ -116,16 +116,17 @@ function plHoyHTML(p,l){
   if(!pend.length&&sg&&d>=plHoy())a+=plClase(p,sg,cu,'Próxima clase');
   return h+'<div class="pl-cols"><div>'+a+'</div><div>'+plPasos(p,l,ses,n)+ciFila()+'</div></div>';
 }
-// El gym en Hoy, abajo de las tareas. Lo que no se hizo sigue apareciendo: primero lo pendiente, después lo de hoy.
-// Sin nada para hoy ni pendiente, muestra la próxima clase.
-function plRenglonHoy(){
+// El gym en Hoy, abajo de las tareas: una tarjeta como la de inglés, con la foto del video de la clase.
+// Muestra la de hoy; si hoy no toca, la que quedó pendiente; si está todo al día, la próxima.
+function plTarjetaHoy(){
   var p=plP(),l=plL();if(!p||!l.ini)return '';
-  var h=plHoy(),T=plSesiones(),falta=T.filter(function(y){return !y.h&&y.f<h;}),hoy=plDelDia(h),x=hoy.find(function(y){return !y.h;}),ya=hoy.filter(function(y){return y.h;}),cu=plCurso(),di=function(f){return plFecha(f).split(' de ')[0].toLowerCase();};
-  var r=function(y,ya){var d=p.dias[y.d],ver="pl_tab='hoy';pl_dia=plHoy();goSection('objetivo')";
-    return '<div class="v7-f gy'+(ya?' he':'')+'">'+(ya?'<span class="v3-ck on" aria-hidden="true">'+v3Ic('chk',13,3)+'</span>':'<i class="tr" style="background:#CC8799"></i>')+'<button class="t" onclick="'+ver+'"><b>'+(ya?'<mark>'+calEsc(d.n)+'</mark>':calEsc(d.n))+'</b><small>'+(ya?'Gym hecho'+(y.h.min?', '+y.h.min+' minutos':''):(y.f<h?'Gym pendiente'+(falta.length>1?', te faltan '+falta.length:' del '+di(y.f)):y.f===h?'Gym de hoy, '+d.bl.length+' circuitos':'Próximo gym, '+di(y.f)))+'</small></button>'+
-      (ya?'':'<button class="em" onclick="plEmpezar(\''+y.id+'\')">'+(cu&&cu.id===y.id?'Seguir':'Empezar')+'</button>')+'<button class="fo" aria-label="Ver la clase en Salud" onclick="'+ver+'">'+plClaseFoto(d)+'</button></div>';};
-  var L=ya.map(function(y){return r(y,1);});if(falta[0])L.push(r(falta[0],0));if(x)L.push(r(x,0));if(!L.length){var q=plSigue();if(q)L.push(r(q,0));}
-  return L.join('');}
+  var h=plHoy(),falta=plSesiones().filter(function(y){return !y.h&&y.f<h;}),hoy=plDelDia(h),ya=0,x=hoy.find(function(y){return !y.h;});
+  if(!x){x=hoy.find(function(y){return y.h;});ya=!!x;}if(!x)x=falta[0]||plSigue();if(!x)return '';
+  var d=p.dias[x.d],cu=plCurso(),n=falta.length,di=plFecha(x.f).split(' de ')[0].toLowerCase(),deb=n?(n>1?'Te quedan '+n+' pendientes':'Te queda 1 pendiente'):'',sig=cu&&cu.id===x.id;
+  var a=ya?'Gym de hoy, hecho':sig?'Gym, lo dejaste empezado':x.f<h?'Gym pendiente del '+di:x.f===h?'Gym de hoy':'Próximo gym, '+di,z=x.f<h?(n>1?deb:d.bl.length+' circuitos'):deb||(ya?(x.h.min?x.h.min+' minutos':''):d.bl.length+' circuitos');
+  var ver="pl_tab='hoy';pl_dia=plHoy();goSection('objetivo')";
+  return '<div class="en-tj gy-tj'+(ya?' ok':'')+'" onclick="'+ver+'"><div class="fo" aria-hidden="true">'+plClaseFoto(d)+'</div>'+
+    '<span class="g"><small>'+(ya?v3Ic('chk',14,2.5):'')+a+'</small><b>'+calEsc(d.n)+'</b>'+(z?'<small>'+z+'</small>':'')+'</span><button class="v3-btn" onclick="event.stopPropagation();'+(ya?ver:"plEmpezar('"+x.id+"')")+'">'+(ya?'Ver':sig?'Seguir':'Empezar')+'</button></div>';}
 function plComHecha(k){var l=plL(),d=pl_dia,x=l.com[d]||(l.com[d]={});x.ok=x.ok||{};
   if(x.ok[k])delete x.ok[k];else{x[k]=plComida(d,k);x.ok[k]=1;}
   plGuardar(l);

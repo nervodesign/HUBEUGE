@@ -18,10 +18,9 @@ html body #content-area .v7h .en-tj{min-height:128px;padding:16px 16px 16px 32px
 /* opción elegida sin color propio ("Sin área"): letra blanca sobre fucsia, para que se lea */
 html body .nv-types .ar-chip.on:not([style*="background"]){background:#B53389;border-color:#B53389;color:#fff}
 
-/* el gym en Tu día: un renglón más, con su foto */
-html body #content-area .v7-f.gy{min-height:60px}html body #content-area .v7-f.gy button{border:0;box-shadow:none;margin:0}html body #content-area .v7-f.gy .t{text-align:left;background:none;padding:6px 0;min-height:44px}html body #content-area .v7-f.gy .t small{display:block;margin:2px 0 0;white-space:normal}html body #content-area .v7-f.gy.he .t small{color:#4F6F54}html body.theme-dark #content-area .v7-f.gy.he .t small{color:#A9C4AC}
-html body #content-area .v7-f.gy .fo{position:relative;width:44px;height:44px;min-height:0;flex:none;padding:0;border-radius:12px;overflow:hidden;background:#2B2220}.v7-f.gy .fo img{position:absolute;top:0;max-width:none;height:auto;display:block}
-html body #content-area .v7-f.gy .em{flex:none;height:32px;min-height:32px;padding:0 14px;border-radius:16px;background:#F8EAF3;color:#8E2A6E;font-size:13px;font-weight:500;position:relative}.v7-f.gy .em::after{content:'';position:absolute;inset:-6px}
+/* el gym en Hoy: tarjeta como la de inglés, con la foto del video a la derecha */
+html body #content-area .v7h .gy-tj{margin-top:16px;min-height:144px;background:#3A0D2A!important}.v7h .gy-tj .fo{position:absolute;inset:0 0 0 auto;width:62%;z-index:-2;overflow:hidden}.gy-tj .fo img{position:absolute;top:14px;max-width:none;height:auto;display:block}
+.v7h .gy-tj::before{background:linear-gradient(90deg,#3A0D2A 38%,#3A0D2Ab3 62%,#3A0D2A33)}.v7h .gy-tj .g svg{vertical-align:-2px;margin-right:5px}
 /* los números primero; inglés cierra la columna, con el osito sentado arriba */
 html body .v7h .v7-lado .aso{display:block;width:84px;margin:4px 20px 0 auto}.v7h .v7-lado .v3-s-en{position:relative;z-index:1;margin-bottom:0}@media(min-width:769px){html body .v7h .v7-lado .aso{width:104px}}
 
