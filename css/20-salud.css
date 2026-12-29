@@ -1,0 +1,33 @@
+/* ═══ SALUD · calendario a la vista ═══
+   Mismas dos letras y dos tamaños que English Academy (19-ingles-pantalla.css): 20 para títulos, 14 para el resto. */
+html body #content-area .sa .pl-cab h1{font:500 20px/1.2 var(--f-tit)!important}.sa-nom{color:var(--su);font-size:14px}
+.sa .pl-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+.sa-dia{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;min-height:44px;margin:0 0 8px;color:var(--su);font-size:14px}.sa-dia h2{flex:none}html body #content-area .sa-dia .pl-link{width:auto;margin-left:auto}.sa-dia .pl-barra{flex:1;min-width:160px}
+/* calendario */
+.sa-cal{border:1px solid var(--li);border-radius:20px;padding:8px 12px 12px;background:var(--ca)}.sa-cal .pl-sem{max-width:none;margin:0}html body #content-area .sa-cal .pl-sem span{color:var(--tx);font-weight:500}
+.sa-cal .g{display:grid;grid-template-columns:20px repeat(7,minmax(0,1fr));align-items:center;text-align:center}.sa-cal .g .s{text-align:left}
+html body #content-area .sa-cal .g button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;border-radius:14px;text-align:center}
+.sa-cal .g button>span{width:36px;height:36px;border-radius:36px;display:grid;place-items:center;background:conic-gradient(var(--fa) var(--a),var(--fl) 0)}.sa-cal .g b{width:30px;height:30px;border-radius:30px;background:var(--ca);display:grid;place-items:center;font-weight:400}
+html body #content-area .sa-cal .g .hoy b{color:var(--fa);font-weight:500!important}.sa-cal .g .on b{background:var(--fa)}html body #content-area .sa-cal .g .on b{color:#fff}
+.sa-cal .g .ok>span{background:var(--ve)}.sa-cal .g .ok b{background:var(--ve);color:#fff}.sa-cal i{width:6px;height:6px;border-radius:6px;display:block}.sa-cal i.si{background:#CC8799}.sa-cal i.ok{background:var(--ve)}
+html body #content-area .sa-cal .ley{display:flex;gap:16px;justify-content:center;margin:4px 0 0}.sa-cal .ley span{display:flex;align-items:center;gap:6px}
+html body #content-area .sa .pl-plan{border:0;border-radius:0;padding:12px 0;margin:0;background:none;gap:12px}.sa .pl-plan .pl-ani{width:52px;height:52px}.sa .pl-plan>svg{color:var(--su)}.sa .iz>.pl-card{margin:0!important}html body #content-area .sa .iz>.pl-card{border-width:1px 0;border-radius:0;padding:0}
+/* clase: foto al costado */
+.sa .pl-clase{aspect-ratio:auto;display:grid;grid-template-columns:120px minmax(0,1fr);background:var(--fl);border-radius:20px;margin:0 0 12px}.sa .pl-clase::after{display:none}.sa .pl-clase .fo{position:relative;overflow:hidden;min-height:176px;background:#54193F}.sa .pl-clase .fo img{z-index:0;min-height:100%}
+.sa .pl-clase .b{position:static;color:var(--tx);padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}html body #content-area .sa .pl-clase h2{color:var(--tx)!important}html body #content-area .sa .pl-clase p{color:var(--su);margin:0}html body #content-area .sa .pl-clase small{color:var(--fa);font-weight:500}.sa .pl-clase .pl-barra{width:100%;background:var(--ca);margin-top:4px}
+.sa .pl-clase .bo{display:flex;align-items:center;flex-wrap:wrap;gap:0 16px;margin-top:auto;padding-top:8px}html body #content-area .sa .bo :is(.pl-btn,.pl-link){width:auto;flex:none}
+/* comer */
+html body #content-area .sa-ayu{margin:0 0 12px}.sa-com{display:flex;align-items:center;gap:16px;padding:10px 0;border-top:1px solid var(--li)}.sa-com:first-child{border:0}.sa-com .fo{flex:none}.sa-com img{width:104px;height:88px;border-radius:14px;object-fit:cover;background:var(--fl);display:block}.sa-com .t>span{display:flex;gap:20px}html body #content-area .sa-com .pl-link{width:auto}html body #content-area .sa-com b{font-weight:500}.sa-com.ok img{opacity:.6}
+.sa-guias{margin-top:16px}.sa-guias .pl-lt{margin:16px 0 0!important;color:var(--tx)}html body #content-area .sa-guias .pl-link{text-align:left}
+.sa-ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:900px){.sa .pl-cols{grid-template-columns:400px minmax(0,1fr);gap:40px}.sa>.ep-cab .pl-seg{max-width:440px}.sa .pl-clase{grid-template-columns:200px minmax(0,1fr)}.sa .ep-gr section p{margin:0 0 4px}.sa .ep-gr .pl-fila .t{display:flex;justify-content:space-between;gap:12px}.sa-prog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}}
+/* celu: calendario, después el día, y al final lo demás */
+@media(max-width:899px){.sa .pl-cols{gap:12px}.sa .pl-cols>.iz{display:contents}.sa .pl-cols>.iz>*{order:3}.sa .pl-cols>.iz>.sa-cal{order:0}.sa .pl-cols>div:last-child{order:1}html body #content-area .sa-cal .g button{min-height:50px}.sa-prog{display:grid;gap:24px}}
+/* progreso */
+html body #content-area .sa-prog :is(b,small,p,span,em,button,th,td,input,a,.pl-lt,.nv-sec,.ob-tip,.tr-tip,.ob-hist){font-size:14px!important;line-height:1.4;letter-spacing:0;text-transform:none!important}
+html body #content-area .sa-prog .ob-steps b{font:500 20px/1.2 var(--f-tit)!important}
+html body #content-area .sa-prog :is(.nv-sec,.pl-lt){color:var(--tx)!important;font-weight:500!important;margin:0 0 8px!important;padding:0}.sa-prog .nv-card{margin-bottom:24px!important}.sa-prog #pl-ctrl{margin-bottom:24px}.sa-prog #obj-prog{margin:0}html body #content-area .sa-prog #pl-ctrl .pl-link{width:auto;text-align:left}.sa-prog .ob-tip{margin:0 0 24px!important}
+html body #content-area .sa-prog .nv-btn{min-height:44px;padding:0 20px}
+html body #content-area .sa-com .pl-link{white-space:nowrap}
+@media(max-width:899px){.sa-com{gap:12px}.sa-com img{width:88px}.sa .pl-clase{grid-template-columns:112px minmax(0,1fr)}.sa .pl-clase .fo{margin:16px 0 0 16px;width:96px;height:128px;min-height:0;border-radius:14px}}
+@media(min-width:900px){html body #content-area .sa-guias .pl-fila{min-height:44px;padding:4px 0}html body #content-area .sa-guias{margin-top:4px}.sa-guias .pl-lt{margin-top:8px!important}html body #content-area .sa-guias .pl-sumar{justify-content:flex-start;padding:0}}
