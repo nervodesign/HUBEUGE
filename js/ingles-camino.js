@@ -7,11 +7,11 @@ var EN_VID={
   'present-perfect':['ncQ_PSr_TEo',14,'Arnel’s Everyday English'],'perfect-adverbs':['5OqD-89xZpw',15,'English with Lucy'],'perfect-vs-past':['HtqbtQNHSvc',13,'English with Greg'],'since-for':['TVVn9MddtmM',13,'mmmEnglish'],'month1-review':['kZRNKU5qoyE',24,'English with Greg']};
 function enVidDe(t){return Object.prototype.hasOwnProperty.call(EN_VID,t)&&enC.grammar[t]?EN_VID[t]:null;}
 // La escena con la que arranca la clase: una serie corta de la BBC que pasa en una oficina. [id, minutos, canal, título, de qué va]
-var EN_ESC={
+var EN_CINE={
   w01d1:['qR34I4S9qUA',4,'BBC Learning English','Saying you’re sorry','Un cliente recibió un pedido equivocado y hay que calmarlo.'],w01d2:['X7nDkvYSbfs',6,'BBC Learning English','Complaining','La habitación del jefe está mal y Anna tiene que reclamar en el hotel.'],
   w01d3:['L3QbkK0bB44',6,'BBC Learning English','Delivering bad news','El jefe reúne al equipo y no trae buenas noticias.'],w01d4:['-HZrTUNJKCs',5,'BBC Learning English','Negotiating','Un cliente dice que es muy caro. Hay que volver a negociar.'],
   w01d5:['dWoDkUPakAY',6,'BBC Learning English','Dealing with difficult staff','Una compañera nueva complica todo y Anna tiene que hablarle.']};
-function enEscDe(id){return Object.prototype.hasOwnProperty.call(EN_ESC,id)?EN_ESC[id]:null;}
+function enEscDe(id){return Object.prototype.hasOwnProperty.call(EN_CINE,id)?EN_CINE[id]:null;}
 function enEscHTML(id){var v=enEscDe(id);return v?'<div class="en-vid"><button type="button" class="im" aria-label="Ver la escena: '+enE(v[3])+'" onclick="enEscPlay(this,\''+id+'\')">'+enVidFoto(v)+'</button><small>'+v[1]+' min. De '+enE(v[2])+'. <a href="https://www.youtube.com/watch?v='+v[0]+'" target="_blank" rel="noopener">Abrir en YouTube</a></small></div>':'';}
 function enEscPlay(b,id){var v=enEscDe(id);if(v)enVidPoner(b,v[0],v[3]);}
 function enEscPaso(L){var v=enEscDe(L.id),f=L.film||{};return '<h2 lang="en">'+enE(v[3])+'</h2><p class="pl-p">'+enE(v[4])+'</p>'+enEscHTML(L.id)+(f.intro?'<p class="pl-p">'+enMd(f.intro)+'</p>':'<ol class="en-li"><li>Mirala entera sin parar. No hace falta entender cada palabra.</li><li>Pensá qué problema hay y cómo lo resuelven.</li><li>Mirala otra vez y anotá tres frases que usarías en tu trabajo.</li></ol>')+'<div id="en-tan"></div>';}
