@@ -111,8 +111,10 @@ function enPlan(ids){
     o[ids[i]]=f||d;d=plMas(d,1);}
   return o;}
 function enSigue(){var l=enL();return enC.orden.find(function(id){return enC.lesson[id]&&!(l.cl[id]||{}).fin;})||'';}
-function enRacha(){var l=enL(),d=enHoy(),n=0,v=0;if(!l.seg[d])d=plMas(d,-1);
-  while(v++<800){var fin=[0,6].indexOf(calParse(d).getDay())>=0;if(l.seg[d])n++;else if(!fin)break;d=plMas(d,-1);}return n;}
+// Un día cuenta como estudiado con una clase terminada o con 5 minutos: abrir y cerrar no alcanza.
+function enDiaHecho(d){var l=enL();return (l.seg[d]||0)>=300||Object.keys(l.cl).some(function(i){return l.cl[i].fin===d;});}
+function enRacha(){var d=enHoy(),n=0,v=0;if(!enDiaHecho(d))d=plMas(d,-1);
+  while(v++<800){var fin=[0,6].indexOf(calParse(d).getDay())>=0;if(enDiaHecho(d))n++;else if(!fin)break;d=plMas(d,-1);}return n;}
 function enSumarTiempo(s){if(!(s>0))return;var l=enL(),h=enHoy();l.seg[h]=(l.seg[h]||0)+Math.round(s);}
 function enMin(){var l=enL();return Math.round(Object.keys(l.seg).reduce(function(a,k){return a+l.seg[k];},0)/60);}
 function enAsistencia(){var l=enL(),h=enHoy(),p=enPlan(),deb=0,hec=0;enC.orden.forEach(function(id){if(!enC.lesson[id])return;var f=(l.cl[id]||{}).fin;if(f){hec++;deb++;}else if(p[id]&&p[id]<h)deb++;});return deb?Math.round(hec/deb*100):null;}
