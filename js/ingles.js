@@ -87,7 +87,7 @@ function enIr(d){enTiempo();enSon('paso');enX=null;enK.i=Math.max(0,Math.min(enK
 function enPaso(){
   var L=enK.L,k=enK.p[enK.i][0],n=enK.p.length,l=enL(),h='<div class="en-paso"><div class="en-pcab"><small>'+enK.p[enK.i][1]+' · '+(enK.i+1)+' de '+n+'</small>'+(['obj','qui','fin','res'].indexOf(k)<0?'<button onclick="enConsulta()">Consultar</button>':'')+'</div>'+enAntes(k,L),nav=function(t){return (enK.i?enBtnA('Atrás','enIr(-1)',1):'')+enBtnA(t||'Seguir','enIr(1)');},pie=nav(),tanda=null;
   if(k==='obj'){h+=enIntro(L);pie=enBtnA('Empezar','enIr(1)');}
-  else if(k.slice(0,3)==='exp'){var s=L.explain[+k.slice(3)];var gt=k==='exp0'&&enC.grammar[(L.topics||[])[0]],gu=gt?enGuia(gt):'';h+='<h2>'+enE(s.title)+'</h2>'+gu+enExplica(s.blocks,!!gu);}
+  else if(k.slice(0,3)==='exp'){var s=L.explain[+k.slice(3)];var gt=k==='exp0'&&enC.grammar[(L.topics||[])[0]],gu=gt?enGuia(gt):'';h+='<h2>'+enE(s.title)+'</h2>'+(gt?enVidHTML(L.topics[0]):'')+gu+enExplica(s.blocks,!!gu);}
   else if(k==='min')h+='<div id="en-min"></div>';
   else if(k==='pro')h+=enPronHTML(L,enK.id);
   else if(k==='eje')h+='<h2>Ejemplos</h2>'+enEjemplos(L.examples);
@@ -131,7 +131,7 @@ function enTemaPartes(g){var o=[],a=function(t,h){if(h)o.push([t,h]);},b=functio
   a('Fórmulas',g.formulas?enTabla({head:['Forma','Fórmula','Ejemplo'],rows:g.formulas}):'');a('Afirmativa',b(g.affirmative));a('Negativa',b(g.negative));a('Pregunta',b(g.question));a('Respuestas cortas',b(g.short_answers));
   a('Reglas y por qué',b(g.rules));a('Excepciones',b(g.exceptions));a('Palabras que te avisan',b(g.signals));a('No lo confundas con',b(g.comparison));a('Errores típicos de quienes hablamos español',g.errors?enVs(g.errors):'');a('Ejemplos',g.examples?enEjemplos(g.examples):'');a('Resumen rápido',b(g.summary));return o;}
 function enTemaVer(id){enCargar().then(function(){var g=enC.grammar[id],l=enL();if(!g)return;var x=l.gram[id]||(l.gram[id]={});x.v=enHoy();enGuardar();enK=null;
-  var h='<div class="en-paso"><small>'+(EN_CATG[g.category]||'Gramática')+' · '+enE(g.level||'')+'</small><h2 class="g">'+enE(g.title)+'</h2>'+
+  var h='<div class="en-paso"><small>'+(EN_CATG[g.category]||'Gramática')+' · '+enE(g.level||'')+'</small><h2 class="g">'+enE(g.title)+'</h2>'+enVidHTML(id,'En video')+
     enTemaCuadros(g)+enNotasHTML('tema:'+id)+
     '<div class="en-botones">'+enBtnA(x.fav?'Quitar de favoritos':'Marcar favorito',"enTemaFav('"+id+"')",1)+enBtnA('Imprimir',"enImprimir('tema','"+id+"')",1)+'</div></div>';
   enCapa(g.title,h,(g.exercises||[]).length?enBtnA('Practicar este tema',"enTemaPract('"+id+"')"):'');});}

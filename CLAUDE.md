@@ -38,7 +38,7 @@ Este repositorio es **público**, y este archivo también: no escribir acá dato
 | `js/casa.js` | Gastos casa, casi igual al código de `casa.html` |
 | `js/plan.js` y `css/9-plan.css` | Sección Salud: plan, entrenamiento guiado, timer con sonido, comidas y controles |
 | `js/ciclo.js` | Mi ciclo, dentro de Salud |
-| `js/ingles-datos.js`, `js/ingles-vida.js`, `js/ingles-ejercicios.js`, `js/ingles-juegos.js`, `js/ingles-importar.js`, `js/ingles-guia.js`, `js/ingles.js`, `js/ingles-voz.js` (voz y paquetes de voces), `js/ingles-unidad.js` (unidades) y `css/10-ingles.css`, `css/18-academia.css` | English Academy: datos y nube, sonidos y festejos, motor de ejercicios, juegos, importar/copias/impresión, portadas/introducción/cuadros/recordatorio, pantallas |
+| `js/ingles-datos.js`, `js/ingles-vida.js`, `js/ingles-ejercicios.js`, `js/ingles-juegos.js`, `js/ingles-importar.js`, `js/ingles-guia.js`, `js/ingles.js`, `js/ingles-voz.js` (voz y paquetes de voces), `js/ingles-unidad.js` (unidades), `js/ingles-camino.js` (camino de clases y videos por tema) y `css/10-ingles.css`, `css/18-academia.css` | English Academy: datos y nube, sonidos y festejos, motor de ejercicios, juegos, importar/copias/impresión, portadas/introducción/cuadros/recordatorio, pantallas |
 | `img/ingles/` | Portadas de las clases: fotos CC0, con su origen en `CREDITOS.md` |
 | `ingles/` y `ENGLISH_ACADEMY_IMPORT_SCHEMA.md` | Estructura del curso, esquema JSON, ejemplos mínimos y guía del formato |
 | `js/contame.js` y `css/11-contame.css` | Contame: chat para anotar gastos, ingresos, ahorros, tareas, listas y notas. Funciona en el dispositivo, sin servicios externos; la plata siempre se confirma antes de guardar |
