@@ -27,7 +27,6 @@ html body .en-mpl{background:var(--ca);border:1px solid var(--li);border-radius:
 .en-lib .en-lej{padding-left:20px}.en-lib .en-lej li{padding:8px 0}.en-lib .en-lej li::marker{color:var(--su)}.en-lib .op{display:flex;flex-wrap:wrap;gap:4px 16px;margin:4px 0 0;color:var(--su)}.en-lib .ln{display:none}.en-lib .en-lej table{width:100%}
 .en-vl .pl-fila[aria-pressed=true]{color:var(--fa)}.en-vp .en-arch{margin:8px 0 0;display:inline-flex}html body .en-vp .pl-link{padding-left:0;margin-right:16px}
 @media(min-width:900px){.en-ucols{grid-template-columns:1fr 1fr}html body .en-ucab .en-tapa{width:168px;height:104px}html body .en-ucab h2{font-size:24px!important}.en-ug{max-width:560px}}
-body.theme-dark :is(.en-ub,.en-ul) .nu{background:#5A4A50}
 @media print{#en-print .cap{break-before:page}#en-print .cap>h1{font-size:17pt;margin:0 0 6pt}#en-print .en-tapa{display:none}}
 html body .en-uac{margin-top:16px}html body .en-usig{margin:0 0 16px}html body #pl-hoja .en-vp{padding-bottom:12px;margin-top:12px}
 /* ── el camino y los videos ── */

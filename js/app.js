@@ -319,9 +319,7 @@ function goFin(v,m){
 function renderAll(){
   if(aSection==='dashboard')aSection='midia'; // la vieja pantalla Hoy abre la actual
   if(aSection==='gym')aSection='objetivo'; // el Gym viejo ahora es el plan de Salud (sus datos hub_gym_* se conservan)
-  // Aplicar clase de tema al body (preservando theme-dark si está activo)
-  const isDark=document.body.classList.contains('theme-dark');
-  document.body.className='s-'+aSection+(isDark?' theme-dark':'');
+  document.body.className='s-'+aSection;
 
   // Mostrar/ocultar vistas
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
@@ -1617,13 +1615,12 @@ function themeUpdateIcon(dark){
 function themeInit(){
   const saved=localStorage.getItem('hub_theme');
   const dark=saved==='dark'; // siempre claro salvo que elijas oscuro en Tema
-  document.body.classList.toggle('theme-dark',dark);
   themeUpdateIcon(dark);
 }
 function themeToggle(){
-  const dark=!document.body.classList.contains('theme-dark');
-  document.body.classList.toggle('theme-dark',dark);
+  const dark=localStorage.getItem('hub_theme')!=='dark';
   localStorage.setItem('hub_theme',dark?'dark':'light');
+  hubOscuro(dark); // js/oscuro.js
   themeUpdateIcon(dark);
 }
 themeInit(); // aplicar el tema apenas se pueda, antes del primer render, para evitar flash
@@ -6304,7 +6301,7 @@ MENU_GRUPOS.personal=[['metas','🎯 Metas'],['logros','🏆 Mis logros']];
 var _renderAllBase=renderAll;
 renderAll=function(){
   if(aSection==='logros'){
-    var isDark=document.body.classList.contains('theme-dark');document.body.className='s-logros'+(isDark?' theme-dark':'');
+    document.body.className='s-logros';
     document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on');});
     var b=document.getElementById('btn-pdf-top');if(b)b.style.display='none';
     document.getElementById('view-logros').classList.add('on');rLogros();buildMainNav();return;
@@ -7173,7 +7170,7 @@ document.head.appendChild(HR_CSS);
 var _renderAllHR=renderAll;
 renderAll=function(){
   if(aSection!=='horas')return _renderAllHR.apply(this,arguments);
-  var isDark=document.body.classList.contains('theme-dark');document.body.className='s-horas'+(isDark?' theme-dark':'');
+  document.body.className='s-horas';
   document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on');});
   var b=document.getElementById('btn-pdf-top');if(b)b.style.display='none';
   document.getElementById('view-horas').classList.add('on');rHoras();try{buildMainNav();}catch(e){}window.scrollTo(0,0);};

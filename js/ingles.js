@@ -291,7 +291,7 @@ function enDesdeHoy(id){goSection('ingles');enAbrirClase(id);}
 var _renderAllEN=renderAll;
 renderAll=function(){
   if(aSection!=='ingles')return _renderAllEN.apply(this,arguments);
-  var osc=document.body.classList.contains('theme-dark');document.body.className='s-ingles'+(osc?' theme-dark':'');
+  document.body.className='s-ingles';
   document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on');});var b=document.getElementById('btn-pdf-top');if(b)b.style.display='none';var fs=document.getElementById('fin-subnav');if(fs)fs.remove();
   document.getElementById('view-ingles').classList.add('on');rIngles();try{buildMainNav();}catch(e){}};
 // Si el celular cerró la app en medio de una clase, al volver se abre en el mismo paso.

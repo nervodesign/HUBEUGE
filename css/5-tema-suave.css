@@ -161,7 +161,6 @@ body:not(.theme-dark) .tr-list .tr-row,body:not(.theme-dark) .ev-card,body:not(.
 .tr-list,.ev-list{background:#FFFFFF;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;gap:0!important}
 .tr-list .tr-row:last-child,.ev-list .ev-card:last-child{border-bottom:none!important}
 body:not(.theme-dark) .empty-card{color:#B5A497!important;border:none!important}
-body.theme-dark .tr-list,body.theme-dark .ev-list{background:#35281F}
 .tr-chk{border-width:1.2px!important;border-color:#D9B9B0!important;background:transparent}
 .tr-row.done .tr-chk{background:#E9CFC9!important;border-color:#E9CFC9!important}
 .tr-t{font-size:16px!important}
@@ -177,11 +176,9 @@ body:not(.theme-dark) .tg.prio{background:#F6E9D7!important;color:#8A6430!import
 
 /* tira "Tu día" (antes los 4 cuadrados) */
 .kpis{gap:0!important;margin:14px 0 22px!important;background:#FFFFFF;border-radius:16px;padding:10px 4px;grid-template-columns:repeat(4,minmax(0,1fr))!important}
-body.theme-dark .kpis{background:#35281F}
 .kpi{background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important;padding:4px 2px!important}
 .kpi+.kpi{border-left:1px solid #F1E9E3!important}
 .kpi b{font-size:19px!important;color:#4A362B!important}
-body.theme-dark .kpi b{color:#F3E6DC!important}
 .kpi span{font-size:11px!important;color:#A8968A!important}
 .kpi:hover{transform:none!important}
 
@@ -213,15 +210,11 @@ body:not(.theme-dark) .mc-d.hoy span{background:#E9CFC9!important;color:#6E4038!
   .nv-title{font-size:26px!important}
 }
 
-
 /* la tira finita solo en Hoy; en otras secciones las tarjetitas siguen en 2 columnas en el celu */
 .kpis:not(#dash-left .kpis){background:transparent!important;padding:0!important;gap:10px!important}
 .kpis:not(#dash-left .kpis) .kpi{background:#FFFFFF!important;border-radius:16px!important;padding:12px 10px!important;border-left:none!important}
-body.theme-dark .kpis:not(#dash-left .kpis) .kpi{background:#35281F!important}
 @media(max-width:700px){.kpis:not(#dash-left .kpis){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 #dash-left .kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 /* números y botones de finanzas en tonos apagados */
 .met .val,.usd-main{filter:saturate(.45)}
 body.s-fin button[style*="background"],body.s-fin .btn-usd{filter:saturate(.5)}
-body.theme-dark .kpi+.kpi{border-left-color:#4A3A30!important}
-body.theme-dark .tr-list .tr-row,body.theme-dark .ev-card{border-bottom-color:#45362D!important}

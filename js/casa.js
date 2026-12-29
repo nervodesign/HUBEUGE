@@ -684,7 +684,7 @@ function navAdd(){var nav=document.getElementById('main-nav');if(nav&&!nav.query
 navAdd();
 var _bmn=typeof buildMainNav==='function'?buildMainNav:null;if(_bmn){buildMainNav=function(){var r=_bmn.apply(this,arguments);try{navAdd();document.querySelectorAll('#main-nav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-section')===aSection);});}catch(e){}return r;};}
 var _rA=renderAll;renderAll=function(){if(aSection!=='casa')return _rA.apply(this,arguments);
-  var isDark=document.body.classList.contains('theme-dark');document.body.className='s-casa'+(isDark?' theme-dark':'');
+  document.body.className='s-casa';
   document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on');});var b=document.getElementById('btn-pdf-top');if(b)b.style.display='none';
   document.getElementById('view-casa').classList.add('on');csRender();try{buildMainNav();}catch(e){}window.scrollTo(0,0);csSync();};
 setTimeout(function(){try{csSync();}catch(e){}},8000);

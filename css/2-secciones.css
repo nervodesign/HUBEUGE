@@ -574,18 +574,6 @@ input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none}
 }
 
 /* ═══════════ DARK MODE ═══════════ */
-body.theme-dark{
-  --bg:#1C1410;--bg2:#2A2019;--bg3:#251C16;--bg4:#332822;--bg5:#4A3B32;
-  --lino:#F2E8E2;--lino2:#FBF3EE;--lino3:#E8D5CC;--lino4:#B89C90;--lino5:#8C7368;
-  --accent:#E0899A;--accent2:#EEA6B4;
-  --accent-dim:rgba(224,137,154,0.15);--accent-dim2:rgba(224,137,154,0.08);
-  --accent-border:rgba(224,137,154,0.3);
-  --border:rgba(242,232,226,0.08);--border2:rgba(242,232,226,0.14);
-  --shadow:0 2px 12px rgba(0,0,0,0.3);--shadow-sm:0 1px 4px rgba(0,0,0,0.25);
-}
-body.theme-dark::before{opacity:.06}
-body.theme-dark .fi,body.theme-dark .fsel{background:var(--bg3)}
-body.theme-dark .card-gold{background:#2E2620}
 .theme-toggle{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--accent-border);background:transparent;color:var(--accent);cursor:pointer;transition:background .2s,transform .2s;flex-shrink:0}
 .theme-toggle:hover{background:var(--accent-dim)}
 .theme-toggle:active{transform:scale(.9)}

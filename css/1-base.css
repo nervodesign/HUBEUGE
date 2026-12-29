@@ -27,7 +27,6 @@
 .nav{display:none!important;}
 .hdr{display:none!important;}
 
-
 /* ═══ AGENDA (estilo Tablero Nervo) ═══ */
 #view-dashboard .dash-layout{display:block}
 :root{--nv-acc:#C27C8E;--nv-acc-d:#A35E70;--nv-soft:#F8EDED;--nv-line:#ECE7E1;--nv-ink:#2B2420;--nv-mute:#9A918A;--nv-card:#FFFFFF;--nv-bg:#FAF9F7}

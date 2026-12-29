@@ -139,7 +139,7 @@ Usar datos inventados y bloquear o simular las llamadas a Supabase.
 
 ## Pendientes, después del orden del código
 
-- Modo claro y oscuro con botón (existe `themeToggle()` y `body.theme-dark`, pero el diseño nuevo es solo claro).
+- Modo claro y oscuro con botón (`themeToggle()`). El oscuro lo arma solo `js/oscuro.js` a partir de los colores claros: no escribir reglas aparte para el oscuro. Gastos casa queda igual en los dos.
 - Rediseño de Agenda, Finanzas y Parque Futura, sin cambiar cómo funcionan.
 - Salud con reloj Garmin: Garmin Connect, Salud del iPhone, Atajo, Supabase, y de ahí a Hoy y Salud.
 - Secciones nuevas: Bandeja de entrada, Espacio creativo y Repaso semanal mejorado.

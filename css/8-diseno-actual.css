@@ -111,11 +111,6 @@ body:not(.theme-dark) .k,body:not(.theme-dark) .stl{color:#8C7B6E}
 #view-parque#view-parque .ev-card{border-left-width:1px!important;border-radius:10px!important;border-color:#EEEBEA!important}
 #view-parque#view-parque .ev-t{font-weight:400!important}
 #view-parque#view-parque .pf-env{font-family:inherit!important}
-body.theme-dark #view-parque#view-parque .pfx-band{background:#2f3a31!important;border-color:#46574a!important}
-body.theme-dark #view-parque#view-parque .pfx-h1{color:#e1e8e2!important}
-body.theme-dark #view-parque#view-parque .pfx-card,body.theme-dark #view-parque#view-parque .pfx-u,body.theme-dark #view-parque#view-parque .pfx-b{background:#3f312a!important;border-color:#664f43!important;color:#e1d8d2!important}
-body.theme-dark #view-parque#view-parque .pfx-big,body.theme-dark #view-parque#view-parque .pfx-un,body.theme-dark #view-parque#view-parque .pfx-at,body.theme-dark #view-parque#view-parque .pfx-sh h3{color:#e1d8d2!important}
-body.theme-dark #view-parque#view-parque .pf-tabs.pfx-tabs button.on{background:#3f312a!important;border-color:#46574a!important}
 #view-parque#view-parque .pf-bol input{border:none!important;background:transparent!important;padding:0!important;box-shadow:none!important;min-height:0!important;height:auto!important;font-size:20px!important}
 #view-parque#view-parque .nt-ib{background:#fff!important;border:1px solid #DCE6DF!important;color:#3E4A42!important;border-radius:8px!important;box-shadow:none!important}
 #view-parque#view-parque .pf-acc .nt-ib{background:#F1F7F3!important;border-color:#F1F7F3!important;color:#4F7F5E!important;border-radius:8px!important;padding:6px 7px!important}
@@ -405,7 +400,6 @@ html body:not(.theme-dark):not(.s-zz) #nv-tabbar button.on,html body:not(.theme-
 .nx-tn:first-child{background:linear-gradient(135deg,#fff 45%,#D9CFCB 45%,#D9CFCB 55%,#fff 55%)}
 .nx-tn.on{box-shadow:0 0 0 2.5px #fff,0 0 0 4px currentColor}.nx-tn svg{display:none}.nx-tn.on svg{display:block}.nx-tn:first-child.on{color:#2B2220}.nx-tn:active{transform:scale(.9)}
 @media(max-width:700px){.nx-ed[style*="--nxt"]{border-radius:14px;padding:14px 12px 120px}}
-body.theme-dark .nx-ed[style*="--nxt"],body.theme-dark .nx-it[style*="--nxt"]{background:color-mix(in srgb,var(--nxc,#888) 14%,transparent)}
 
 /* ═══════════ v4 · Mi agenda · tipografía y marca ═══════════
    Dos letras: Outfit (títulos y números grandes) + Inter (texto).
