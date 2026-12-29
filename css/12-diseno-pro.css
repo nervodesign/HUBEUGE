@@ -131,3 +131,7 @@ html body .nv-fab.nv-fab{background:#B53389!important;color:#fff!important;borde
 /* Encabezado ciruela en el celular, en todas las secciones menos Gastos casa (Finanzas ya lo tenía) */
 @media(max-width:768px){html body:not(.s-casa) #v7-tira{background:var(--cir);padding-bottom:10px}html body:not(.s-casa) #v7-tira button{color:#fff}
   html body:not(.s-casa):not(.s-fin) #v7-tira{border-radius:0 0 24px 24px}html body:not(.s-casa):not(.s-fin) .main{padding-top:16px!important}}
+/* iPhone: lo que el sistema difumina bajo la hora toma el color de fondo de la página o de una capa fija de arriba. Las dos van en ciruela para que el encabezado se vea nítido. */
+#v7-borde{display:none}
+@media(max-width:768px){html:has(body:not(.s-casa)),html body:not(.s-casa){background:var(--cir,#3A0D2A)!important}html body:not(.s-casa):not(.theme-dark) #content-area{background:#fff}
+  html body:not(.s-casa) #v7-borde{display:block;position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--cir);z-index:20;pointer-events:none}}

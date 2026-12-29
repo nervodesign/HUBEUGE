@@ -27,7 +27,7 @@ function v3Tabbar(){
   var tb=document.getElementById('nv-tabbar');if(tb){
     var b=function(sx,k,t){return '<button data-s="'+sx+'" onclick="masIr(\''+sx+'\')">'+v3Ic(k,22)+t+'</button>';};
     tb.innerHTML='<i class="v7-pz" aria-hidden="true"></i>'+b('midia','hoy','Hoy')+b('calendario','cal','Agenda')+'<button class="v7-c" onclick="v7Cerrar();ctAbrir()" aria-label="Contame: hablar y cargar todo"><i>'+v3Ic('chat',28)+'</i></button>'+b('ingles','ingles','Inglés')+b('objetivo','salud','Salud');}
-  var ca=document.getElementById('content-area');if(ca&&!document.getElementById('v7-tira')){var d=document.createElement('div');d.id='v7-tira';d.innerHTML='<button onclick="v7Menu()" aria-label="Abrir el menú"><span class="v7-oso">'+window.HUB_LOGO+'</span>Mi agenda</button><button onclick="v7Menu()" aria-label="Menú">'+v3Ic('menu',22,1.8)+'</button>';ca.prepend(d);}
+  var ca=document.getElementById('content-area');if(ca&&!document.getElementById('v7-tira')){var d=document.createElement('div');d.id='v7-tira';d.innerHTML='<button onclick="v7Menu()" aria-label="Abrir el menú"><span class="v7-oso">'+window.HUB_LOGO+'</span>Mi agenda</button><button onclick="v7Menu()" aria-label="Menú">'+v3Ic('menu',22,1.8)+'</button>';ca.prepend(d);d=document.createElement('div');d.id='v7-borde';d.setAttribute('aria-hidden','true');document.body.appendChild(d);}
   v7Hoja();try{tabbarActualizar();}catch(e){}v7Pastilla();
 }
 // La pastilla que marca la sección abierta se desliza de una a otra, en el menú de la compu y en la barra del celular.
