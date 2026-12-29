@@ -24,7 +24,7 @@ function enUtab(t){en_utab=t;rIngles();var c=document.querySelector('.en-ucab');
 function enUniHTML(){
   var U=enUnidad(en_uni);if(!U.cl.length&&!U.u.id){en_uni=null;return enCurso();}var tapa=U.cl[0]||{id:''};
   return '<button class="pl-link iz" onclick="enUniSal()">Todo el curso</button><div class="en-ucab">'+(en_utab==='uni'?'':enTapa(U.u.cover?{id:tapa.id,cover:U.u.cover}:tapa))+'<div><small>'+(U.n?'Unidad '+U.n:'Unidad de muestra')+', vas '+U.cl.filter(function(L){return (enL().cl[L.id]||{}).fin;}).length+' de '+U.cl.length+'</small><h2 lang="en">'+enE(String(U.t).split(' — ')[0])+'</h2></div></div>'+
-    (en_utab==='lib'||en_utab==='pro'?'<button class="pl-link iz" onclick="enUtab(\'uni\')">Volver a la unidad</button><h3 class="en-uh3">'+(en_utab==='lib'?'Study Book':'Progreso real')+'</h3>':plSegm([['uni','Unidad'],['gra','Gramática'],['voc','Vocabulario'],['tex','Textos']],en_utab,'enUtab').replace('pl-seg','pl-seg en-tabs en-u4'))+({uni:enUInicio,gra:enUGram,voc:enUVoc,tex:enUTex,lib:enULibro,pro:enUProg})[en_utab](U);}
+    (en_utab==='uni'?'':'<button class="pl-link iz" onclick="enUtab(\'uni\')">Volver a la unidad</button><h3 class="en-uh3">'+{gra:'Gramática',voc:'Vocabulario',tex:'Textos',lib:'Study Book',pro:'Progreso real'}[en_utab]+'</h3>')+({uni:enUInicio,gra:enUGram,voc:enUVoc,tex:enUTex,lib:enULibro,pro:enUProg})[en_utab](U);}
 
 // ── unidad ──
 function enULista(t,a){return a&&a.length?'<div class="en-ucol"><b>'+t+'</b><ul>'+a.map(function(x){return '<li>'+enMd(x)+'</li>';}).join('')+'</ul></div>':'';}
@@ -36,7 +36,7 @@ function enUInicio(U){
     '<div class="en-ucols">'+enULista('Gramática',gr.map(enE))+enULista('Vas a poder',me)+'</div>'+
     (u.why?'<div class="en-caja"><b>Para qué te sirve</b><p>'+enMd(u.why)+'</p></div>':'')+
     (nec.length||pv.length?enSec('Antes conviene saber')+'<div class="pl-card">'+nec.filter(function(x){return !enC.grammar[x];}).map(function(x){return '<div class="en-his"><span>'+enMd(x)+'</span></div>';}).join('')+enUnicos(nec.filter(function(x){return enC.grammar[x];}).concat(pv)).map(function(t){var d=enDominio(t);return plFila(enE(enTema(t)),d==='dominado'?'Dominado':d?'En práctica':'Repasalo antes de empezar',"enTemaVer('"+enE(t)+"')",'abajo');}).join('')+'</div>':'')+(u.connects?'<p class="en-pista">'+enMd(u.connects)+'</p>':'')+
-    '<div class="pl-card en-uac">'+plFila('Repaso de la unidad',enURepN(U),'enURep()','abajo')+plFila('Study Book','Toda la teoría y los ejercicios, para leer o imprimir',"enUtab('lib')",'abajo')+'</div>'+
+    enSec('Para consultar aparte')+'<div class="pl-card en-uac">'+plFila('Repaso de la unidad',enURepN(U),'enURep()','abajo')+plFila('Study Book','Toda la teoría y los ejercicios, para leer o imprimir',"enUtab('lib')",'abajo')+plFila('Gramática','Los temas y tus errores de esta unidad',"enUtab('gra')",'abajo')+plFila('Vocabulario','Todas las palabras de esta unidad',"enUtab('voc')",'abajo')+plFila('Textos','Lo que escribiste, leíste y escuchaste',"enUtab('tex')",'abajo')+'</div>'+
     ((U.s&&enJuegosSem(U.s).length)||U.ev?enSec('Para cerrar la unidad')+'<div class="pl-card">'+(U.s?enJuegosSem(U.s).map(enJuegoFila).join(''):'')+(U.ev?plFila(enE(U.ev.title),'Evaluación'+(U.ev.minutes?' · '+U.ev.minutes+' min':''),"enEvaluar('"+enE(U.ev.id)+"')",'abajo'):'')+'</div>':'');}
 
 // ── gramática de la unidad ──

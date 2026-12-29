@@ -76,17 +76,20 @@ document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var h
 document.addEventListener('visibilitychange',function(){var o=document.getElementById('en-capa');if(!o||!o.classList.contains('on'))return;if(document.visibilityState==='hidden'){enTiempo();enGuardar();}else enUlt=Date.now();});
 
 // ── clase ──
-function enPasos(L){var p=[['obj','Tu clase']];if(enVidDe((L.topics||[])[0])){p.push(['vgr','Video de gramática']);if(enVidQ(L.topics[0]).length)p.push(['vpr','Video de gramática']);}
-  if(L.review&&(L.review.exercises||[]).length)p.push(['rep','Repaso']);if(L.miniclass)p.push(['min','Miniclase']);
-  (L.explain||[]).forEach(function(s,i){p.push(['exp'+i,'Explicación']);});
-  if((L.examples||[]).length)p.push(['eje','Explicación']);if(enEscDe(L.id))p.push(['esc','Escena']);if((L.vocabulary||[]).length)p.push(['voc','Vocabulario']);if(L.pronunciation)p.push(['pro','Pronunciación']);
-  if((L.exercises||[]).length)p.push(['pra','Práctica']);enJuegosDe(L.id).forEach(function(g){p.push(['jue:'+g.id,'Juegos']);});if(L.reading)p.push(['lec','Lectura']);if(L.listening)p.push(['lis','Escucha']);
-  if(L.speaking)p.push(['spe','Hablar']);if(L.writing)p.push(['wri','Escribir']);if((L.quiz||[]).length)p.push(['qui','Evaluación']);p.push(['res','Resumen']);p.push(['fin','Listo']);return p;}
-// Siempre se entra por la portada, con todas las partes: el botón lleva a la primera que falta.
+// La clase va en 6 pasos, siempre en este orden y del mismo tema. Cada parte: [clave, paso, nombre].
+function enPasos(L){
+  var p=[['obj','','Tu clase']],S=function(k,q,n){p.push([k,q,n]);},G='Gramática',P='Palabras',R='Práctica',U='En una situación',V='Ahora vos',C='Cierre';
+  if(enVidDe((L.topics||[])[0])){S('vgr',G,'Video de gramática');if(enVidQ(L.topics[0]).length)S('vpr',G,'Preguntas del video');}
+  if(L.miniclass)S('min',G,'Miniclase');(L.explain||[]).forEach(function(s,i){S('exp'+i,G,'Explicación');});if((L.examples||[]).length)S('eje',G,'Ejemplos');
+  if((L.vocabulary||[]).length)S('voc',P,'Vocabulario');if(L.pronunciation)S('pro',P,'Pronunciación');
+  if(L.review&&(L.review.exercises||[]).length)S('rep',R,'Repaso');if((L.exercises||[]).length)S('pra',R,'Ejercicios');enJuegosDe(L.id).forEach(function(g){S('jue:'+g.id,R,'Juegos');});
+  if(enEscDe(L.id))S('esc',U,'Escena');if(L.reading)S('lec',U,'Lectura');if(L.listening)S('lis',U,'Escucha');
+  if(L.speaking)S('spe',V,'Hablar');if(L.writing)S('wri',V,'Escribir');if((L.quiz||[]).length)S('qui',C,'Evaluación');S('res',C,'Resumen');S('fin','','Listo');return p;}
+// Siempre se entra por la portada, con los 6 pasos: el botón lleva a la primera que falta.
 function enAbrirClase(id){return enCargar().then(function(){var L=enClase(id);if(!L){showToast('Esa clase todavía no está cargada');return;}var l=enL(),c=l.cl[id]||(l.cl[id]={paso:0});enK={id:id,L:L,p:enPasos(L),i:0};localStorage.setItem('hub_en_abierta',JSON.stringify({id:id,t:Date.now()}));enPaso();}).catch(function(){showToast('No pude traer la clase. Revisá la conexión');});}
 function enIr(d){enTiempo();if(d===1&&EN_LEER.test(enK.p[enK.i][0]))enParteOk(enK.p[enK.i][0]);enSon('paso');enX=null;enK.i=Math.max(0,Math.min(enK.p.length-1,enK.i+d));var c=enL().cl[enK.id];if(!c.fin)c.paso=Math.max(1,enK.i);enGuardar();enPaso();enArriba();}
 function enPaso(){
-  var L=enK.L,k=enK.p[enK.i][0],n=enK.p.length,l=enL(),h='<div class="en-paso"><div class="en-pcab"><small>'+enDondeVa()+'</small>'+(k==='obj'?'':'<button onclick="enIrA(0)">Partes</button>')+(['obj','qui','fin','res'].indexOf(k)<0?'<button onclick="enConsulta()">Consultar</button>':'')+'</div>'+enAntes(k,L),nav=function(t){return (enK.i?enBtnA('Atrás','enIr(-1)',1):'')+enBtnA(t||'Seguir','enIr(1)');},pie=nav(),tanda=null;
+  var L=enK.L,k=enK.p[enK.i][0],n=enK.p.length,l=enL(),h='<div class="en-paso"><div class="en-pcab"><small>'+enDondeVa()+'</small>'+(k==='obj'?'':'<button onclick="enIrA(0)">Pasos</button>')+(['obj','qui','fin','res'].indexOf(k)<0?'<button onclick="enConsulta()">Consultar</button>':'')+'</div>'+enAntes(k,L),nav=function(t){return (enK.i?enBtnA('Atrás','enIr(-1)',1):'')+enBtnA(t||'Seguir','enIr(1)');},pie=nav(),tanda=null;
   if(k==='obj'){h+=enPortada(L);pie=enPortadaPie(L);}
   else if(k.slice(0,3)==='exp'){var s=L.explain[+k.slice(3)];var gt=k==='exp0'&&enC.grammar[(L.topics||[])[0]],gu=gt?enGuia(gt):'';h+='<h2>'+enE(s.title)+'</h2>'+gu+enExplica(s.blocks,!!gu);}
   else if(k==='vgr')h+='<h2 lang="en">'+enE(enTema(L.topics[0]))+'</h2><p class="pl-p">Empezá por acá. Anotá lo que no sabías: después lo vas a usar en una situación real.</p>'+enVidHTML(L.topics[0],'Video de gramática');

@@ -4,7 +4,7 @@
 // hub_plan_curso: entrenamiento a medio hacer; queda solo en este dispositivo.
 ['hub_plan','hub_plan_log','hub_guias'].forEach(function(k){if(SB_SYNC_KEYS.indexOf(k)<0)SB_SYNC_KEYS.push(k);});
 var pl_tab='hoy',pl_dia='',pl_hoja=null,pl_vista='',pl_ult=null,pl_txt=null,pl_obj=null;
-var PL_COM=[['des','Desayuno'],['com','Comida'],['mer','Merienda'],['cen','Cena']];
+var PL_COM=[['des','Desayuno'],['com','Almuerzo'],['mer','Merienda'],['cen','Cena']];
 var PL_DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
 var PL_MED=[['peso','Peso (kg)'],['cinA','Cintura alta (cm)'],['cinB','Cintura baja (cm)'],['cad','Cadera (cm)'],['pie','Pierna (cm)'],['bra','Brazo (cm)']];
 var PL_CTRL=['Inicio','Día 13','Día 28'];
@@ -35,8 +35,13 @@ function plRep(e,s,b){if(b&&b.m==='min')return plSeg(b.seg);if(e.seg)return e.se
 function plSeg(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function plComida(iso,k){var p=plP(),l=plL(),g=(l.com[iso]||{})[k],n=p.comidas[k].length;
   if(typeof g==='number'&&p.comidas[k][g])return g;
-  var d=((plDif('2026-01-05',iso)%6)+6)%6;return k==='mer'?(plDelDia(iso).length?0:3)+d%3:d%n;}
+  var d=((plDif(PL_MENU1,iso)%6)+6)%6;return k==='mer'?(plDelDia(iso).length?0:3)+d%3:d%n;}
 function plComOk(iso,k){return !!((plL().com[iso]||{}).ok||{})[k];}
+
+// Los menús van en el orden de la guía, uno por día, desde este lunes. Se puede elegir cualquier otro.
+var PL_MENU1='2027-01-04';
+function plOtro(iso,k){return ((plL().com[iso]||{}).otro||{})[k]||'';}
+function plMenu(iso){var i=plComida(iso,'des');return plComida(iso,'com')===i&&plComida(iso,'cen')===i?i+1:0;}
 
 // ── piezas ──
 var PL_SVG={x:'<path d="M6 6l12 12M18 6L6 18"/>',chk:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',son:'<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>',mudo:'<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>',play:'<path d="M8 5.5l10.5 6.5L8 18.5z"/>',atr:'<path d="M9 7L4.5 11.5 9 16"/><path d="M5 11.5h9a5 5 0 0 1 0 10h-2" transform="translate(0 -1.5)"/>',chev:'<path d="M9 5l7 7-7 7"/>'};
@@ -51,7 +56,7 @@ function plIrDia(iso){pl_dia=iso;rObjetivo();}
 function plSalud(){
   var el=document.getElementById('obj-root');if(!el)return;
   var p=plP(),l=plL(),c='';
-  if(!pl_dia||(!el.querySelector('.sa-cal')&&pl_dia<plHoy()))pl_dia=plHoy();
+  if(!pl_dia||(!el.querySelector('.sa-cal,.sa-sc')&&pl_dia<plHoy()))pl_dia=plHoy();
   if(pl_tab==='prog'){c='<div class="sa-prog"><div><div id="pl-ctrl">'+(p?plControles(p,l):'')+'</div>'+
       '<div class="pl-lt">También en Salud</div><div class="pl-card">'+plFila('Mi ciclo','Menstruación, síntomas y próxima fecha','ciAbrir()','abajo')+plFila('Mis metas','Pasos, días de gym y comidas','objAjustes()','abajo')+plFila('Hábitos','Lo que querés sostener cada día',"goSection('habits')",'abajo')+plFila('Turnos y registro','Turnos médicos y comidas que anotaste',"goSection('nutricion')",'abajo')+'</div></div><div id="obj-prog"></div></div>';}
   else if(!p)c='<div class="pl-vacio"><h2>Sumá tu plan</h2><p>Elegí el archivo de tu plan una sola vez. Queda guardado en tus datos privados y lo ves en todos tus dispositivos.</p><label class="pl-btn">Elegir archivo<input type="file" accept=".json,application/json" onchange="plCargar(this.files[0]);this.value=\'\'"></label></div>'+(pl_tab==='hoy'?ciFila():'')+(plLibros().length?plLibrosHTML():'');
@@ -89,7 +94,7 @@ function plPaso(o){var ic='<i>'+plIc('chk',14)+'</i>';
 function plCosas(p,l,d){
   var ses=plDelDia(d),o=[],ct=!l.ini?-1:d===l.ini?0:d===plMas(l.ini,12)?1:d===plMas(l.ini,26)?2:-1;
   if(ct>=0)o.push({c:'Para comparar tu progreso',t:ct?'Hacer el control':'Anotar tus medidas de inicio',ver:'plControl('+ct+')',ok:!!l.ctrl[ct]});
-  var com=PL_COM.map(function(k){var i=plComida(d,k[0]),c=p.comidas[k[0]][i];return {a:k[1],c:k[1],t:calEsc(c.n),img:plFoto(c),ver:"plReceta('"+k[0]+"',"+i+")",ok:plComOk(d,k[0]),til:"plComHecha('"+k[0]+"')"};});
+  var com=PL_COM.map(function(k){var i=plComida(d,k[0]),c=p.comidas[k[0]][i];var ot=plOtro(d,k[0]);return {a:k[1],c:ot?k[1]+', comiste otra cosa':k[1],t:calEsc(ot||c.n),img:plFoto(c),ver:ot?"plComi('"+k[0]+"')":"plReceta('"+k[0]+"',"+i+")",ok:!!ot||plComOk(d,k[0]),til:ot?"plComi('"+k[0]+"')":"plComHecha('"+k[0]+"')"};});
   o.push(com[0]);
   ses.forEach(function(x){var y=p.dias[x.d];o.push({a:'Clase',c:'Clase: '+p.mov.min+' min de movilidad y '+y.bl.length+' circuitos',t:calEsc(y.n),img:'<span class="pl-mini">'+plClaseFoto(y)+'</span>',ver:"plVerSesion('"+x.id+"')",ok:!!x.h,til:"plClaseHecha('"+x.id+"')"});});
   o.push(com[1],com[2],com[3]);
@@ -108,7 +113,7 @@ function plCal(p,l){
 function plDiaCab(tx,n){return '<div class="sa-dia"><h2>'+(pl_dia===plHoy()?'Hoy, ':'')+(pl_dia===plHoy()?plFecha(pl_dia).toLowerCase():plFecha(pl_dia))+'</h2><span>'+tx+'</span>'+(pl_dia===plHoy()?'':'<button class="pl-link" onclick="plIrDia(plHoy())">Volver a hoy</button>')+'</div>';}
 function plCaminata(){var l=plL();if(l.cam[pl_dia])delete l.cam[pl_dia];else l.cam[pl_dia]=1;plGuardar(l);rObjetivo();}
 function plClaseHecha(id){var l=plL();if(l.ses[id])delete l.ses[id];else l.ses[id]={f:pl_dia<plHoy()?pl_dia:plHoy()};plGuardar(l);rObjetivo();if(l.ses[id])showToast('Clase hecha: vas '+plAvance().h+' de '+plAvance().n);}
-function plComo(){var p=plP();plAbrir('<h2 class="g">Cómo funciona</h2><ol class="pl-ol"><li><b>Mirá Hoy.</b> Tenés la clase, las comidas y los pasos del día. Tildá cada cosa cuando la hacés.</li><li><b>Tocá Empezar para entrenar.</b> Ves el video y la app te marca cada ejercicio y cada descanso, con sonido: te avisa en los últimos 5 segundos y cuando termina.</li><li><b>Elegí tus comidas en Comer.</b> Tocá un día y una opción para cada comida. Si no elegís, te queda la sugerida.</li><li><b>Terminá la clase y avanzás.</b> Sube tu porcentaje y aparece la clase que sigue. Son '+plAvance().n+' en '+p.semanas.length+' semanas.</li><li><b>¿Te adelantaste o estabas probando?</b> Tocá Atrás para volver un paso, o No la hice al final para que la clase quede pendiente.</li><li><b>¿No pudiste un día?</b> Abrí la clase y pasala a otra fecha.</li></ol>');}
+function plComo(){var p=plP();plAbrir('<h2 class="g">Cómo funciona</h2><ol class="pl-ol"><li><b>Mirá Hoy.</b> Tenés la clase, las comidas y los pasos del día. Tildá cada cosa cuando la hacés.</li><li><b>Tocá Empezar para entrenar.</b> Ves el video y la app te marca cada ejercicio y cada descanso, con sonido: te avisa en los últimos 5 segundos y cuando termina.</li><li><b>Elegí tus comidas en Comer.</b> Cada día trae un menú de tu guía, con las cantidades. Podés elegir otra comida, cambiar un alimento o anotar qué comiste.</li><li><b>Terminá la clase y avanzás.</b> Sube tu porcentaje y aparece la clase que sigue. Son '+plAvance().n+' en '+p.semanas.length+' semanas.</li><li><b>¿Te adelantaste o estabas probando?</b> Tocá Atrás para volver un paso, o No la hice al final para que la clase quede pendiente.</li><li><b>¿No pudiste un día?</b> Abrí la clase y pasala a otra fecha.</li></ol>');}
 function plHoyHTML(p,l){
   var d=pl_dia,ses=plDelDia(d),cu=plCurso(),a='',pend=ses.filter(function(x){return !x.h;}),hec=ses.filter(function(x){return x.h;}),sg=plSigue(),o=plCosas(p,l,d);
   hec.forEach(function(x){a+='<button class="pl-hecha" onclick="plVerSesion(\''+x.id+'\')"><span class="pl-pto on">'+plIc('chk',14)+'</span><span class="t"><b>'+calEsc(p.dias[x.d].n)+'</b><small>Clase hecha'+(x.h.min?' en '+x.h.min+' minutos':'')+'</small></span>'+plIc('chev',16)+'</button>';});
@@ -132,9 +137,9 @@ function plTarjetaHoy(){
 function plComHecha(k){var l=plL(),d=pl_dia,x=l.com[d]||(l.com[d]={});x.ok=x.ok||{};
   if(x.ok[k])delete x.ok[k];else{x[k]=plComida(d,k);x.ok[k]=1;}
   plGuardar(l);
-  // Desayuno, comida y cena también cuentan en Hábitos ("3 comidas bien").
-  var i=['des','com','cen'].indexOf(k);if(i>=0){if(!HAB_LOG[d])HAB_LOG[d]={};var a=trkComidas(d).slice();a[i]=!!x.ok[k];HAB_LOG[d].trk_com=a;hSave('log',HAB_LOG);}
-  rObjetivo();}
+  plHabCom(d,k,!!x.ok[k]);rObjetivo();}
+// Desayuno, almuerzo y cena también cuentan en Hábitos ("3 comidas bien").
+function plHabCom(d,k,v){var i=['des','com','cen'].indexOf(k);if(i<0)return;if(!HAB_LOG[d])HAB_LOG[d]={};var a=trkComidas(d).slice();a[i]=v;HAB_LOG[d].trk_com=a;hSave('log',HAB_LOG);}
 
 function plEntrenar(p,l){
   var ss=plSesiones(),v=plAvance(),sg=plSigue();
@@ -145,21 +150,70 @@ function plEntrenar(p,l){
 function plReiniciar(){var l=plL();plAbrir('<h2>Cambiar la fecha de inicio</h2><p class="pl-p">Lo que ya marcaste como hecho se conserva.</p><label class="pl-cam">Lunes de inicio<input type="date" id="pl-ini" value="'+l.ini+'"></label>',
   '<button class="pl-btn" onclick="var v=document.getElementById(\'pl-ini\').value;if(v){var l=plL();l.mov={};plGuardar(l);plCerrar();plEmpezarPlan(v);}">Guardar</button>');}
 
-// Comer: las 4 comidas del día ya están puestas; se tildan o se cambian por otra.
+// ── Comer: lo que dice la guía para cada día, con qué reemplazarlo y qué comiste si fue otra cosa ──
+var pl_cam='';
+// "25 g de algo" → ['25 g','algo']. Lo que la guía da sin cantidad queda tal cual.
+function plPorc(t){
+  var p=(t.match(/^(Para acompañar|Arriba|Dip): (?=[½\d])/)||[])[0]||'',m=t.slice(p.length).match(/^((?:½|\d+)(?: a \d+)?(?: (?:g|ml|cdas?|cdta|cucharadas|porción))?) (?:de )?(.+)$/);
+  return m?[m[1],m[2]+(p?{A:', por arriba',D:', para el dip',P:', para acompañar'}[p.charAt(0)]:'')]:['',t];}
+// Lo que se sirve: los ingredientes de una receta para varias porciones quedan en Receta.
+function plSirve(c){var m=c.i.findIndex(function(t){return /^Masa:/.test(t);});return c.i.map(function(t,j){return [t,j];}).slice(0,m<0?c.i.length:m);}
+// Los reemplazos de la guía para un ingrediente, con la cantidad de esa porción: [{d:qué cambia, o:[opciones], v:es una lista}]
+function plEq(t){
+  var R=plP().reemplazos,chi=R.find(function(r){return /pequeñas/.test(r[0]);}),o=[];
+  R.forEach(function(r){
+    var m;try{m=new RegExp('(?<![a-záéíóúñ])(?:'+r[1]+')','i').exec(t);}catch(e){}if(!m)return;
+    var q=(t.slice(0,m.index).match(/(?:½|\d+)(?: (?:g|ml))?/g)||[]).pop()||'',n=q==='½'?.5:parseFloat(q)||0;
+    // La guía separa el yogur en pequeñas cantidades (los aderezos) del yogur como plato.
+    if(/^yogur/i.test(r[0])&&n&&n<=50&&chi)r=chi;
+    var b=parseFloat(r[0])||0,ops=r[2].map(function(x){
+      if(b)return n?x.replace(/\d+/g,function(z){return String(Math.round(z*n/b*10)/10).replace('.',',');}):x;
+      if(/sin TACC/.test(x)&&/sin TACC/.test(t))return '';
+      return q&&n?x.replace(/^Misma cantidad/,q):x;}).filter(Boolean).map(function(x){return x.replace(/ \+ /g,' y ');});
+    if(ops.length&&!o.some(function(z){return z.r===r;}))o.push({r:r,d:(q?q+(/[gl]$/.test(q)?' de ':' '):'')+m[0].toLowerCase(),o:ops,v:/^vegetales/i.test(r[0])});});
+  if(o.length===1&&!o[0].v)o[0].d=t.charAt(0).toLowerCase()+t.slice(1);
+  return o;}
+function plIngs(k,c,d){
+  var cam=((plL().com[d]||{}).cam||{})[k]||{};
+  return '<ul class="sa-ing">'+plSirve(c).map(function(x){
+    var t=x[0],j=x[1],e=plEq(t),h='',uno=e.length===1&&cam[j+'.0'],p=plPorc(uno||t),id=d+k+j,ab=pl_cam===id;
+    if(uno)h='<small>En lugar de '+calEsc(e[0].d)+'</small>';else e.forEach(function(z,m){if(cam[j+'.'+m])h+='<small>'+calEsc(cam[j+'.'+m])+', en lugar de '+calEsc(z.d)+'</small>';});
+    return '<li><div class="f'+(p[0]?'':' s')+'">'+(p[0]?'<b>'+calEsc(p[0])+'</b>':'')+'<span>'+calEsc(p[1])+h+'</span>'+(e.length?'<button class="pl-link" aria-expanded="'+ab+'" aria-label="Cambiar '+calEsc(t)+'" onclick="pl_cam=\''+(ab?'':id)+'\';rObjetivo()">'+(ab?'Cerrar':'Cambiar')+'</button>':'')+'</div>'+
+      (ab?'<div class="eq">'+e.map(function(z,m){var ya=cam[j+'.'+m];return '<small>'+(z.v?'Tu guía dice que pueden ser':'En lugar de '+calEsc(z.d))+'</small>'+z.o.map(function(o,n){return z.v?'<p>'+calEsc(o)+'</p>':'<button class="'+(ya===o?'on':'')+'" aria-pressed="'+(ya===o)+'" onclick="plUsar(\''+k+'\','+j+','+m+','+n+')"><span>'+calEsc(o)+'</span><em>'+(ya===o?'Elegido':'Usar')+'</em></button>';}).join('')+(ya?'<button onclick="plUsar(\''+k+'\','+j+','+m+',-1)"><span>Volver a '+calEsc(z.d)+'</span><em>Volver</em></button>':'');}).join('')+'</div>':'')+'</li>';}).join('')+'</ul>';}
+function plUsar(k,j,m,n){
+  var l=plL(),d=pl_dia,i=plComida(d,k),x=l.com[d]||(l.com[d]={}),c=x.cam||(x.cam={}),z=c[k]||(c[k]={}),id=j+'.'+m;
+  x[k]=i;if(n<0)delete z[id];else z[id]=plEq(plP().comidas[k][i].i[j])[m].o[n];pl_cam='';plGuardar(l);rObjetivo();}
+function plSemCom(d){
+  var lu=plLunes(d),f=plMas(lu,6),co=function(x){var z=calParse(x);return z.getDate()+' de '+CAL_MESES[z.getMonth()].toLowerCase();};
+  return '<div class="sa-sc"><div class="pl-sem"><button aria-label="Semana anterior" onclick="plIrDia(\''+plMas(d,-7)+'\')">'+plIc('chev',18)+'</button><span>'+co(lu)+' al '+co(f)+'</span><button aria-label="Semana siguiente" onclick="plIrDia(\''+plMas(d,7)+'\')">'+plIc('chev',18)+'</button></div><div class="g">'+
+    PL_DIAS.map(function(n,i){var x=plMas(lu,i),m=plMenu(x),t=PL_COM.every(function(k){return plComOk(x,k[0])||plOtro(x,k[0]);});
+      return '<button class="'+(x===d?'on':'')+(x===plHoy()?' hoy':'')+'"'+(x===d?' aria-current="date"':'')+' aria-label="'+plFecha(x)+', '+(m?'Menú '+m:'elegido por vos')+(t?', completo':'')+'" onclick="plIrDia(\''+x+'\')"><small>'+n.charAt(0)+'</small><b>'+calParse(x).getDate()+'</b><small>'+(t?plIc('chk',14):m?'Menú '+m:'Tuyo')+'</small></button>';}).join('')+'</div></div>';}
 function plComer(p,l){
-  var d=pl_dia,n=PL_COM.filter(function(k){return plComOk(d,k[0]);}).length;
-  return '<div class="pl-cols"><div class="iz">'+plCal(p,l)+'<button class="pl-link iz" onclick="plSemanaCom()">Ver las comidas de toda la semana</button><div class="sa-guias"><h3>Para consultar</h3><div class="pl-card">'+plFila('Reemplazos de alimentos','',"plReemplazos()")+plGuias(p,false)+'</div>'+plLibrosHTML()+'</div></div><div>'+plDiaCab(n+' de 4 hechas')+
-    '<p class="sa-ayu">Ya tenés una comida pensada para cada momento. Tildala cuando la comas, o cambiala si querés otra.</p><div class="pl-card">'+
-    PL_COM.map(function(k){var i=plComida(d,k[0]),c=p.comidas[k[0]][i],ok=plComOk(d,k[0]);
-      return '<div class="sa-com'+(ok?' ok':'')+'"><button class="fo" aria-label="Ver receta de '+calEsc(c.n)+'" onclick="plReceta(\''+k[0]+'\','+i+')">'+plFoto(c)+'</button><div class="t"><small>'+k[1]+'</small><b>'+calEsc(c.n)+'</b><span><button class="pl-link" onclick="plReceta(\''+k[0]+'\','+i+')">Ver receta</button><button class="pl-link" onclick="plOpciones(\''+k[0]+'\')">Cambiar</button></span></div><button class="pl-ck'+(ok?' on':'')+'" aria-pressed="'+ok+'" aria-label="'+k[1]+' hecho" onclick="plComHecha(\''+k[0]+'\')"><i>'+plIc('chk',14)+'</i></button></div>';}).join('')+'</div></div></div>';}
+  var d=pl_dia,ent=plDelDia(d).length,m=plMenu(d),n=PL_COM.filter(function(k){return plComOk(d,k[0])||plOtro(d,k[0]);}).length;
+  return '<div class="sa-comer">'+plSemCom(d)+plDiaCab(n+' de 4 listas')+'<p class="sa-ayu">'+(m?'Menú '+m+' de tu guía.':'Comidas de tu guía, elegidas por vos.')+' Los pesos son en crudo.</p><div class="sa-cs">'+
+    PL_COM.map(function(k){var i=plComida(d,k[0]),c=p.comidas[k[0]][i],ok=plComOk(d,k[0]),ot=plOtro(d,k[0]);
+      return '<section class="sa-cm'+(ok||ot?' ok':'')+'"><header><button class="fo" aria-label="Ver receta de '+calEsc(c.n)+'" onclick="plReceta(\''+k[0]+'\','+i+')">'+plFoto(c)+'</button><div class="t"><small>'+k[1]+(k[0]==='mer'?ent?', día de entrenamiento':', día de descanso':'')+'</small><h3>'+calEsc(ot?'Comiste otra cosa':c.n)+'</h3></div>'+
+        (ot?'':'<button class="pl-ck'+(ok?' on':'')+'" aria-pressed="'+ok+'" aria-label="'+k[1]+' hecho" onclick="plComHecha(\''+k[0]+'\')"><i>'+plIc('chk',14)+'</i></button>')+'</header>'+
+        (ot?'<p class="ot">'+calEsc(ot)+'</p><div class="bo"><button class="pl-link" onclick="plComi(\''+k[0]+'\')">Editar</button></div>':
+          plIngs(k[0],c,d)+'<div class="bo"><button class="pl-link" onclick="plOpciones(\''+k[0]+'\')">Elegir otro</button><button class="pl-link" onclick="plReceta(\''+k[0]+'\','+i+',\'pre\')">Receta</button><button class="pl-link" onclick="plComi(\''+k[0]+'\')">Comí otra cosa</button></div>')+'</section>';}).join('')+
+    '</div><div class="sa-guias"><h3>Para consultar</h3><div class="pl-card">'+plFila('Equivalencias','',"plReemplazos()")+plFila('Comidas de la semana','',"plSemanaCom()")+plGuias(p,false)+'</div>'+plLibrosHTML()+'</div></div>';}
+function plComi(k){
+  var ot=plOtro(pl_dia,k),no=PL_COM.find(function(x){return x[0]===k;})[1];
+  plAbrir('<h2 class="g">'+no+'</h2><p class="pl-p">Tu guía decía: '+calEsc(plP().comidas[k][plComida(pl_dia,k)].n)+'.</p><label class="pl-cam sa-an">¿Qué comiste?<textarea id="pl-otro" rows="3" maxlength="300">'+calEsc(ot)+'</textarea></label>'+(ot?'<button class="pl-link" onclick="plComiOk(\''+k+'\',1)">Volver a la comida de la guía</button>':''),
+    '<button class="pl-btn" onclick="plComiOk(\''+k+'\')">Guardar</button>');}
+function plComiOk(k,no){
+  var t=no?'':document.getElementById('pl-otro').value.trim(),l=plL(),d=pl_dia,i=plComida(d,k),x=l.com[d]||(l.com[d]={});if(!no&&!t){showToast('Escribí qué comiste');return;}
+  x.otro=x.otro||{};if(t){x[k]=i;x.otro[k]=t;if(x.ok&&x.ok[k]){delete x.ok[k];plHabCom(d,k,false);}}else delete x.otro[k];
+  plGuardar(l);plCerrar();rObjetivo();showToast(t?'Anotado':'Volviste a la guía');}
+// Las 6 opciones de la guía para cada comida. La merienda, según la guía, depende de si ese día se entrena.
 function plOpciones(k){
   var p=plP(),ent=plDelDia(pl_dia).length,act=plComida(pl_dia,k);
-  plAbrir('<h2 class="g">Cambiar '+PL_COM.find(function(x){return x[0]===k;})[1].toLowerCase()+'</h2><p class="pl-p">'+(k==='mer'?(ent?'Opciones para un día de entrenamiento.':'Opciones para un día de descanso.'):'Tocá la que quieras para '+(pl_dia===plHoy()?'hoy':'ese día')+'.')+'</p><div class="sa-ops">'+
-    p.comidas[k].map(function(c,i){if(k==='mer'&&(i<3)!==!!ent&&i!==act)return ''; // la merienda depende de si ese día se entrena
-      return '<div class="pl-opc'+(i===act?' on':'')+'"><button class="v" onclick="plReceta(\''+k+'\','+i+')">'+plFoto(c)+'<b>'+calEsc(c.n)+'</b></button><button class="e" aria-pressed="'+(i===act)+'" aria-label="Elegir '+calEsc(c.n)+'" onclick="plElegir(\''+k+'\','+i+')">'+(i===act?plIc('chk',16)+'Es la de '+(pl_dia===plHoy()?'hoy':'ese día'):'Elegir')+'</button></div>';}).join('')+'</div>');pl_ult=['plOpciones',k];}
+  plAbrir('<h2 class="g">'+(k==='com'?'Almuerzos':k==='des'?'Desayunos':k==='mer'?'Meriendas':'Cenas')+' de tu guía</h2><p class="pl-p">'+(k==='mer'?(ent?'Las 3 para un día de entrenamiento.':'Las 3 para un día de descanso.'):'Elegí cualquiera de las 6.')+' Tocá la foto para ver la receta.</p><div class="sa-ops">'+
+    p.comidas[k].map(function(c,i){if(k==='mer'&&(i<3)!==!!ent&&i!==act)return '';
+      return '<div class="sa-op'+(i===act?' on':'')+'"><button class="v" aria-label="Ver receta de '+calEsc(c.n)+'" onclick="plReceta(\''+k+'\','+i+')">'+plFoto(c)+'</button><div class="t"><b>'+calEsc(c.n)+'</b><small>'+calEsc(plSirve(c).map(function(x){return x[0].charAt(0).toLowerCase()+x[0].slice(1);}).join(', '))+'</small></div><button class="pl-link e" aria-pressed="'+(i===act)+'" aria-label="Elegir '+calEsc(c.n)+'" onclick="plElegir(\''+k+'\','+i+')">'+(i===act?'Elegido':'Elegir')+'</button></div>';}).join('')+'</div>');pl_ult=['plOpciones',k];}
 function plGuias(p,ent){return p.guia.map(function(g,i){return /entrenar/i.test(g.t)===ent?plFila(calEsc(g.t),'','plGuia('+i+')'):'';}).join('');}
 function plSemanaCom(){var p=plP(),lu=plLunes(pl_dia),l=plL();plAbrir('<h2 class="g">Comidas de la semana</h2><p class="pl-p">Tocá un día para cambiar sus comidas.</p>'+PL_DIAS.map(function(x,i){var f=plMas(lu,i),e=l.com[f]||{};
-  return '<button class="pl-dcom" onclick="plCerrar();plIrDia(\''+f+'\')"><b>'+plFecha(f)+(f===plHoy()?' · hoy':'')+'</b>'+PL_COM.map(function(k){return '<span><small>'+k[1]+'</small><span>'+calEsc(p.comidas[k[0]][plComida(f,k[0])].n)+''+'</span></span>';}).join('')+'</button>';}).join(''));}
+  return '<button class="pl-dcom" onclick="plCerrar();plIrDia(\''+f+'\')"><b>'+plFecha(f)+(f===plHoy()?' · hoy':'')+'</b>'+PL_COM.map(function(k){return '<span><small>'+k[1]+'</small><span>'+calEsc(plOtro(f,k[0])||p.comidas[k[0]][plComida(f,k[0])].n)+'</span></span>';}).join('')+'</button>';}).join(''));}
 
 // ── guías extra: se suman desde un archivo privado; si se vuelve a cargar una, se actualiza ──
 function plLibros(){try{var a=JSON.parse(localStorage.getItem('hub_guias')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
@@ -187,15 +241,16 @@ document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var h
 var pl_rv='ing';
 function plReceta(k,i,v){
   var c=plP().comidas[k][i];pl_rv=v||'ing';var act=plComida(pl_dia,k)===i;
-  var ing=c.i.map(function(t,j){var r=plReemplazoDe(t);return '<li>'+(r.length?'<button class="pl-ing" aria-expanded="false" onclick="this.setAttribute(\'aria-expanded\',this.parentNode.classList.toggle(\'ab\'))"><span>'+calEsc(t)+'</span><em>Reemplazar</em></button><div class="pl-re">'+r.map(function(x){return '<b>'+calEsc(x[0])+' por:</b>'+x[2].map(function(o){return '<span>'+calEsc(o)+'</span>';}).join('');}).join('')+'</div>':'<span class="pl-ing">'+calEsc(t)+'</span>')+'</li>';}).join('');
+  var ing=c.i.map(function(t,j){var r=plEq(t);return '<li>'+(r.length?'<button class="pl-ing" aria-expanded="false" onclick="this.setAttribute(\'aria-expanded\',this.parentNode.classList.toggle(\'ab\'))"><span>'+calEsc(t)+'</span><em>Cambiar</em></button><div class="pl-re">'+r.map(function(x){return '<b>'+(x.v?'Pueden ser:':'En lugar de '+calEsc(x.d)+':')+'</b>'+x.o.map(function(o){return '<span>'+calEsc(o)+'</span>';}).join('');}).join('')+'</div>':'<span class="pl-ing">'+calEsc(t)+'</span>')+'</li>';}).join('');
   plAbrir('<h2 class="g">'+calEsc(c.n)+'</h2>'+(c.nota?'<p class="pl-p">'+calEsc(c.nota)+'</p>':'')+
     (c.p?plSegm([['ing','Ingredientes'],['pre','Preparación']],pl_rv,'void'):'')+
     (pl_rv==='pre'?'<ol class="pl-ol">'+c.p.map(function(x){return '<li>'+calEsc(x)+'</li>';}).join('')+'</ol>':'<ul class="pl-ul">'+ing+'</ul>'),
     act?'<button class="pl-btn g" onclick="plCerrar()">Ya está elegida</button>':'<button class="pl-btn" onclick="plElegir(\''+k+'\','+i+')">Elegir para '+(pl_dia===plHoy()?'hoy':'ese día')+'</button>','<div class="pl-img">'+plFoto(c)+'</div>');
   document.querySelectorAll('#pl-hoja .pl-seg button').forEach(function(b,n){b.onclick=function(){plReceta(k,i,n?'pre':'ing');};});pl_ult=['plReceta',k,i,pl_rv];}
-function plReemplazoDe(t){return plP().reemplazos.filter(function(r){try{return new RegExp(r[1],'i').test(t);}catch(e){return false;}}).slice(0,2);}
-function plElegir(k,i){var l=plL(),x=l.com[pl_dia]||(l.com[pl_dia]={});x[k]=i;plGuardar(l);plCerrar();rObjetivo();showToast('Elegida para '+(pl_dia===plHoy()?'hoy':'el '+plFecha(pl_dia).toLowerCase()));}
-function plReemplazos(){plAbrir('<h2 class="g">Reemplazos</h2><p class="pl-p">Si algo no te gusta o no lo conseguís.</p><ul class="pl-ul">'+plP().reemplazos.map(function(r){return '<li class="ab"><b class="pl-ing">'+calEsc(r[0])+'</b><div class="pl-re">'+r[2].map(function(o){return '<span>'+calEsc(o)+'</span>';}).join('')+'</div></li>';}).join('')+'</ul>');}
+function plElegir(k,i){var l=plL(),x=l.com[pl_dia]||(l.com[pl_dia]={});x[k]=i;if(x.cam)delete x.cam[k];if(x.otro)delete x.otro[k];plGuardar(l);plCerrar();rObjetivo();showToast('Elegida para '+(pl_dia===plHoy()?'hoy':'el '+plFecha(pl_dia).toLowerCase()));}
+function plReemplazos(){plAbrir('<h2 class="g">Equivalencias</h2><p class="pl-p">Los '+plP().reemplazos.length+' reemplazos de tu guía. Si algo no está, la guía no le da reemplazo.</p><label class="pl-cam sa-an"><span class="sr">Buscar un alimento</span><input type="search" id="pl-eqb" placeholder="Buscar un alimento" oninput="plEqPinta(this.value)"></label><div id="pl-eqs"></div>');plEqPinta('');}
+function plEqPinta(q){var z=function(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');},b=z(q.trim()),a=plP().reemplazos.filter(function(r){return !b||z(r[0]+' '+r[2].join(' ')).indexOf(b)>=0||new RegExp(r[1],'i').test(q);}).sort(function(x,y){return b?(z(y[0]).indexOf(b)>=0)-(z(x[0]).indexOf(b)>=0):0;});
+  document.getElementById('pl-eqs').innerHTML=a.length?'<ul class="pl-ul">'+a.map(function(r){return '<li class="ab"><b class="pl-ing">'+calEsc(r[0])+'</b><div class="pl-re">'+r[2].map(function(o){return '<span>'+calEsc(o)+'</span>';}).join('')+'</div></li>';}).join('')+'</ul>':'<p class="pl-p">Tu guía no da un reemplazo para eso. Podés elegir otra de sus comidas.</p>';}
 function plGuia(i){var g=plP().guia[i];plAbrir('<h2 class="g">'+calEsc(g.t)+'</h2>'+(g.v?'<div class="pl-vid suelto">'+plVideo(g.v)+'</div>':'')+'<ul class="pl-ul">'+(g.l||[]).map(function(x){return '<li><span class="pl-ing">'+calEsc(x)+'</span></li>';}).join('')+(g.r||[]).map(function(x){return '<li class="ab"><b class="pl-ing">'+calEsc(x[0])+'</b><div class="pl-re"><span>'+calEsc(x[1])+'</span></div></li>';}).join('')+'</ul>');pl_ult=['plGuia',i];}
 function plVerSesion(id){
   var p=plP(),l=plL(),x=plSesion(id),d=p.dias[x.d],cu=plCurso();
