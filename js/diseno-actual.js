@@ -93,18 +93,18 @@ function v3HoyHTML(){
   var evs=[];try{evs=calDelDia(hoy);}catch(e){}
   var tars=[];try{tars=tarLoad().filter(function(t){return !t.done&&t.fecha&&t.fecha<=hoy;}).sort(tarOrden);}catch(e){}
   var hechas=[];try{hechas=tarLoad().filter(function(t){return t.done&&t.doneAt&&calISO(new Date(t.doneAt))===hoy;});}catch(e){}
-  var gy=['',''];try{gy=plRenglonHoy();}catch(e){console.log(e);}
-  var dia=v7Dia(evs,tars,hoy,hr*60+n.getMinutes())+gy[0]+gy[1]+hechas.map(function(t){return '<div class="v7-f he"><button class="v3-ck on" aria-label="Desmarcar: '+calEsc(t.t)+'" onclick="mdHecho(\''+t.id+'\')">'+v3Ic('chk',13,3)+'</button><span class="t"><mark>'+calEsc(t.t)+'</mark></span></div>';}).join('');
-  if(!dia)dia='<div class="v7-f nada">Tu día está libre.</div>';
+  var gy='';try{gy=plRenglonHoy();}catch(e){console.log(e);}
+  var dia=v7Dia(evs,tars,hoy,hr*60+n.getMinutes())+hechas.map(function(t){return '<div class="v7-f he"><button class="v3-ck on" aria-label="Desmarcar: '+calEsc(t.t)+'" onclick="mdHecho(\''+t.id+'\')">'+v3Ic('chk',13,3)+'</button><span class="t"><mark>'+calEsc(t.t)+'</mark></span></div>';}).join('');
+  if(!dia)dia='<div class="v7-f nada">Tu día está libre.</div>';dia+=gy;
   dia='<div class="v3-add">'+v3Ic('plus',18)+'<input id="v3-tar-in" aria-label="Anotar algo para hoy" placeholder="Anotar algo para hoy" onkeydown="if(event.key===\'Enter\'){tarAgregarRapido(\'v3-tar-in\',calISO(new Date()));setTimeout(rMiDia,300);}"></div>'+dia;
   var pas=0,meta=10000;try{pas=pasosDe(hoy);meta=objCfg().pasos||10000;}catch(e){}
   var plh='<button class="v7-p" onclick="goSection(\'objetivo\')"><small>Pasos de hoy</small><b>'+(pas?pas.toLocaleString('es-AR'):'—')+'</b><small>'+(pas?'de '+meta.toLocaleString('es-AR'):'Todavía sin datos')+'</small></button>'+
     v7Plata(n).map(function(x){return '<button class="v7-p" onclick="'+x[5]+'"><small>'+x[3]+'</small><b>'+x[4]+'</b><small>'+(x[6]||'')+'</small></button>';}).join('');
   var _p=[];if(evs.length)_p.push(evs.length===1?'una cosa en la agenda':evs.length+' cosas en la agenda');if(tars.length)_p.push(tars.length===1?'una tarea':tars.length+' tareas');var subt=_p.length?'Hoy tenés '+_p.join(' y ')+'.':'El día es todo tuyo.';
   var en='';try{en=enTarjetaHoy();}catch(e){console.log(e);}
-  return '<div class="v3h v7h"><header class="v7-top"><div class="v7-num m'+(n.getMonth()+1)+'" aria-hidden="true" style="--foto:url(../'+v7Foto(n.getMonth())+')">'+n.getDate()+'</div><div class="v7-sal"><p>'+DIAS[n.getDay()]+' '+n.getDate()+' de '+CAL_MESES[n.getMonth()]+'</p><h1 class="v3-h1">'+sal+', Euge</h1><p class="s">'+subt+'</p></div>'+v7Oso()+'</header>'+
+  return '<div class="v3h v7h"><header class="v7-top"><div class="v7-num m'+(n.getMonth()+1)+'" aria-hidden="true" style="--foto:url(../'+v7Foto(n.getMonth())+')">'+n.getDate()+'</div><div class="v7-sal"><p>'+DIAS[n.getDay()]+' '+n.getDate()+' de '+CAL_MESES[n.getMonth()]+'</p><h1 class="v3-h1">'+sal+', Euge</h1><p class="s">'+subt+'</p></div>'+(en?'':v7Oso())+'</header>'+
     '<div class="v7-cols"><section class="v7-dia"><div class="v7-h"><h2>Tu día</h2><button onclick="tarAbrir()">'+v3Ic('plus',16,2)+'Nueva tarea</button></div>'+dia+'</section>'+
-    '<section class="v7-lado">'+(en?v7Oso('aso'):'')+en+'<div class="v7-pl">'+plh+'</div></section></div>'+
+    '<section class="v7-lado">'+'<div class="v7-pl">'+plh+'</div>'+(en?v7Oso('aso'):'')+en+'</section></div>'+
     '<section class="v7-sem"><h2>Lo que viene</h2><div>'+v7Semana(n)+'</div></section></div>';
 }
 function v3Init(){try{v3Nav();}catch(e){console.log(e);}try{v3Tabbar();}catch(e){console.log(e);}try{if(aSection==='midia')rMiDia();}catch(e){}}
