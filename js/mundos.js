@@ -8,11 +8,11 @@ var MU_M=[['hoy','Hoy',[['midia','Hoy']]],['agenda','Agenda',[['calendario','Age
   ['bien','Bienestar',[['bien','Todo junto'],['gym','Gimnasio'],['comer','Comidas'],['habits','Hábitos']]],
   ['rueda','Objetivos',[['rueda','Todo junto'],['tareas','Tareas'],['notas','Notas']]],
   ['apr','Aprender',[['apr','Todo junto'],['ingles','Inglés'],['biblio','Biblioteca']]],
-  ['plata','Mi plata',[['plata','Todo junto'],['fin','Finanzas'],['casa','Gastos casa']]],
+  ['plata','Mi plata',[['fin','Finanzas'],['casa','Gastos casa']]],
   ['parque','Parque Futura',[['parque','Parque Futura']]]];
 var MU_IC={hoy:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/>',agenda:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',bien:'<path d="M12 20C5 15 3 12 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 12 19 15 12 20z"/>',rueda:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',apr:'<path d="M12 6Q8 4 3 5v13q5-1 9 1 4-2 9-1V5q-5-1-9 1zM12 6v13"/>',plata:'<circle cx="12" cy="12" r="9"/><path d="M15 9q-1-1.500-3-1.500-3 0-3 2.200t3 2.300 3 2.300-3 2.200q-2 0-3-1.500M12 5.500v13"/>',parque:'<path d="M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3"/>'};
 // que: mar (video), foto, salon (biblioteca), liso o nada. pap: el color que une la pantalla con el menú.
-var MU_FD={bien:['foto','#fff'],habits:['hb','#fff'],rueda:['mar','#fff'],tareas:['mar','#fff'],notas:['nw','#fff'],apr:['bib','#F3E2BF'],biblio:['bib','#F3E2BF'],plata:['liso','#EFE7EC']};
+var MU_FD={bien:['foto','#fff'],habits:['hb','#fff'],rueda:['mar','#fff'],tareas:['mar','#fff'],notas:['nw','#fff'],apr:['bib','#F3E2BF'],biblio:['bib','#F3E2BF']};
 var MU_CK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
   MU_X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   MU_TR='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10.500 11v5M13.500 11v5"/></svg>';
@@ -49,6 +49,7 @@ function muPinta(entra){
   f(nueva);p.scrollTop=nueva?0:y;muMar();if(d[0]==='bib')biSalon();muDatos();}
 var _renderAllMU=renderAll;
 renderAll=function(){
+  if(aSection==='plata')aSection='fin';if(typeof biCalla==='function')biCalla();
   if(aSection==='nutricion'||!MU_PINTA[aSection]){MU.v='';muMar();muTira();var r=_renderAllMU.apply(this,arguments);muTira();return r;}
   document.body.className='s-mu s-mu-'+aSection;document.body.style.setProperty('--mupap',MU_FD[aSection][1]);
   document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on');});var b=document.getElementById('btn-pdf-top');if(b)b.style.display='none';var fs=document.getElementById('fin-subnav');if(fs)fs.remove();
@@ -124,14 +125,5 @@ delete MENU_GRUPOS.bienestar;
 v7Hoja=function(){
   var sh=document.querySelector('#mas-modal .nv-sheet');if(!sh)return;var d=muResumen(),ch=function(k,t,on){return '<button class="mas-item v3 ch" onclick="v7Cerrar();'+on+'">'+v3Ic(k,18)+t+'</button>';};
   sh.innerHTML='<div class="v7-mh"><span class="v7-oso">'+window.HUB_LOGO+'</span>Mi agenda<button onclick="v7Cerrar()" aria-label="Cerrar el menú">'+v3Ic('cerrar',22)+'</button></div>'+
-    MU_M.slice(2).map(function(m){return '<div class="mu-g"><button class="mas-item v3" onclick="v7Cerrar();muIr(\''+m[2][0][0]+'\')">'+muIc(m[0])+'<b>'+m[1]+'</b><em>'+(d[m[0]]||'')+'</em></button>'+(m[2].length>1?'<div class="mu-p">'+m[2].slice(1).map(function(x){return '<button onclick="v7Cerrar();muIr(\''+x[0]+'\')">'+x[1]+'</button>';}).join('')+'</div>':'')+'</div>';}).join('')+
+    MU_M.slice(2).map(function(m){return '<div class="mu-g"><button class="mas-item v3" onclick="v7Cerrar();muIr(\''+m[2][0][0]+'\')">'+muIc(m[0])+'<b>'+m[1]+'</b><em>'+(d[m[0]]||'')+'</em></button>'+(m[2].length>1?'<div class="mu-p">'+m[2].slice(m[2][0][1]==='Todo junto'?1:0).map(function(x){return '<button onclick="v7Cerrar();muIr(\''+x[0]+'\')">'+x[1]+'</button>';}).join('')+'</div>':'')+'</div>';}).join('')+
     '<div class="v7-ch">'+ch('busca','Buscar',"goSection('search')")+ch('rep','Repaso semanal','repasoAbrir()')+ch('ar','Áreas y colores','areasEditar()')+ch('tema',localStorage.getItem('hub_theme')==='dark'?'Modo claro':'Modo oscuro','themeToggle()')+ch('sync','Sincronizar','syncTodo()')+'</div>';};
-// ── mi plata, todo junto ──
-MU_PINTA.plata=function(){
-  var h=new Date(),d={};try{v7Plata(h).forEach(function(x){d[x[0]]=x;});}catch(e){}
-  var barras=function(){try{if(anioVer!==h.getFullYear())return '';var a=[];for(var i=Math.max(0,h.getMonth()-5);i<=h.getMonth();i++)a.push([i,calcM(i).neto||0]);var mx=Math.max.apply(0,a.map(function(x){return Math.abs(x[1]);}))||1;
-    return '<span class="mb">'+a.map(function(x){return '<span class="'+(x[0]===h.getMonth()?'on':'')+(x[1]<0?' ng':'')+'"><i style="height:'+Math.max(4,Math.abs(x[1])/mx*100)+'%"></i><small>'+CAL_MESES[x[0]].slice(0,3).toLowerCase()+'</small></span>';}).join('')+'</span>';}catch(e){return '';}};
-  var gastos=function(){try{var g=csLoad().g,l=Object.keys(g).map(function(k){return g[k];}).filter(function(x){return !x.del&&x.monto;}).sort(function(a,b){return (b.fecha||'').localeCompare(a.fecha||'');}).slice(0,4);
-    return '<span class="ml">'+(l.length?l.map(function(x){return '<span><em>'+calEsc(x.desc||'Gasto')+'</em><b>'+v3Plata(x.monto)+'</b></span>';}).join(''):'<span><em>Todavía no hay gastos</em></span>')+'</span>';}catch(e){return '';}};
-  var pz=function(s,t,x,v,cl){return '<button class="pz '+cl+'" onclick="muIr(\''+s+'\')"><span class="tx"><span>'+t+'</span><b>'+(x?x[4]==='—'?'Abrir':s==='fin'?muPlataTx(x[4]):x[4]:'Abrir')+'</b><small>'+(x?x[6]:'')+'</small></span>'+v+'</button>';};
-  mq('#pg').innerHTML=muTop()+'<div class="pt_">'+pz('fin','Finanzas',d.fin,barras(),'fi_n')+pz('casa','Gastos casa',d.casa,gastos(),'ca_s')+'</div>';};

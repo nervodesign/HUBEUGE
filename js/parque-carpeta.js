@@ -1,6 +1,6 @@
 // ═══ PARQUE FUTURA · dentro de la carpeta de cada depto: alquiler base y aumentos, garantes y documentos ═══
 // Los archivos van al espacio privado de la nube (casa-docs), nunca a uno público. En los datos queda solo el nombre y dónde está.
-var pqv={f:'',t:'mes',ed:-1,sube:''};
+var pqv={f:'',t:'mes',ed:-1,sube:'',i:'',ren:''};
 var PQ_ORD=['Primer','Segundo','Tercer','Cuarto','Quinto','Sexto','Séptimo','Octavo','Noveno','Décimo'];
 function pqAumN(j){return j?(PQ_ORD[j-1]?PQ_ORD[j-1]+' aumento':'Aumento '+j):'Alquiler base inicial';}
 function pqTab(t){pqv.t=t;pq.al=false;pqv.ed=-1;rParque();var f=document.querySelector('.pq-fi');if(f)f.scrollTop=0;}
@@ -69,11 +69,11 @@ function pqPers(x){return [['Domicilio',x.dom],['DNI',x.dni],['Teléfono',x.tel]
 function pqDatosFicha(d,i){
   var pa=pfProxAjuste(i),io=i.ingreso||{},ct=(i.docs||[]).some(function(x){return x.de==='contrato';}),ed=function(t,f){return '<button class="cj-l" onclick="pfInqAbrir(\''+i.id+'\',\''+f+'\')">'+t+'</button>';},falta=function(x){var f=pqPers(x).filter(function(q){return !q[1];}).map(function(q){return q[0]==='DNI'?q[0]:q[0].toLowerCase();});return f.length?'<p class="fal">Falta '+f.join(', ').replace(/, ([^,]*)$/,' y $1')+'</p>':'';};
   var g=(i.gar||[]).map(function(x,j){return '<div class="pqg"><strong>'+calEsc(x.n||'Garante sin nombre')+'</strong>'+pqDa(pqPers(x).concat([['Notas',x.obs]]))+falta(x)+(x.id?pqDocs(i,x.id):'')+pqSube(i,x.id||'g:'+j,'Sumar un documento suyo')+'</div>';}).join('');
-  return '<section><h3>Inquilino'+ed('Editar','')+'</h3>'+pqDa(pqPers(i))+falta(i)+pqDa([['Contrato',i.ini||i.fin?pfFecha(i.ini)+' al '+pfFecha(i.fin):''],['Aumento',i.frec?i.frec+(pa?', próximo '+pfFecha(pa):''):''],['Depósito',io.dep?$m(io.dep):''],['Llaves',io.llaves],['Notas',i.notas]])+
+  return '<section><h3>Inquilino'+ed('Editar','')+'</h3>'+pqDa(pqPers(i))+falta(i)+pqDa([['Contrato',i.ini||i.fin?pfFecha(i.ini)+' al '+pfFecha(pfVence(i)):''],['Aumento',i.frec?i.frec+(pa?', próximo '+pfFecha(pa):''):''],['Depósito',io.dep?$m(io.dep):''],['Llaves',io.llaves],['Notas',i.notas]])+
     '<h3 class="s">Otros documentos</h3>'+(pqDocs(i,'')+pqDocsCasa(d,i)||'<p class="fal">DNI, recibos, inventario, fotos: todo lo que tengas.</p>')+pqSube(i,'','Subir documentos')+
     '<div class="pq-en"><button onclick="pfFichaPDF(\''+i.id+'\')">Ficha en PDF</button>'+(i.activo?'<button onclick="pfInqAbrir(\''+i.id+'\',\'salida\')">Registrar salida</button>':'')+'</div></section>'+
-    '<section><h3>Contrato vigente</h3>'+(pqDocs(i,'contrato')||'<p class="fal">Subí el contrato en PDF y lo tenés siempre a mano.</p>')+pqSube(i,'contrato',ct?'Subir uno nuevo':'Subir contrato',!ct)+
-    '<h3 class="s">Garantes'+ed(g?'Editar':'Sumar garante','garantes')+'</h3>'+(g||'<p class="fal">Todavía no cargaste ninguno.</p>')+'</section>';}
+    '<section>'+pqContrato(d,i)+'<h3>'+(i.activo?'Contrato vigente':'Contrato')+'</h3>'+(pqDocs(i,'contrato')||'<p class="fal">Subí el contrato en PDF y lo tenés siempre a mano.</p>')+pqSube(i,'contrato',ct?'Subir uno nuevo':'Subir contrato',!ct)+
+    '<h3 class="s">Garantes'+ed(g?'Editar':'Sumar garante','garantes')+'</h3>'+(g||'<p class="fal">Todavía no cargaste ninguno.</p>')+pqAntes(d,i)+'</section>';}
 
 // ── documentos ──
 function pqTam(n){return !n?'':n>1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';}

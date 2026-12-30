@@ -28,3 +28,40 @@ html body #sidebar#sidebar .v7-ct{height:44px;background:var(--rosa);border:0;co
 html body #sidebar#sidebar .v4-me b{font-size:14px!important;font-weight:400!important}html body #sidebar#sidebar .v4-me small{font-size:12px!important}
 html body #mas-modal#mas-modal .mu-g .mas-item.v3 b{font-weight:400!important;font-size:16px!important}html body #mas-modal#mas-modal .mu-g .mas-item.v3 svg{width:19px;height:19px;stroke-width:1.4}html body #mas-modal#mas-modal .mu-g .mas-item.v3 em{font-size:12px!important}html body #mas-modal#mas-modal .mu-p button{background:none;border:1px solid #ffffff30;padding:0 14px}
 html body #mas-modal#mas-modal .v7-ch .mas-item.v3.ch{background:none!important;border:1px solid #ffffff30!important;font-size:14px!important;gap:10px!important;padding:0 12px!important;white-space:nowrap}
+
+/* ═══ Comidas: cada comida en su tarjeta, con márgenes parejos ═══ */
+html body.s-objetivo #content-area .sa-comer .sa-sc,html body.s-objetivo #content-area .sa-comer .sa-guias{max-width:none!important}
+html body.s-objetivo #content-area .sa-comer .sa-cs{gap:18px;align-items:stretch}
+html body.s-objetivo #content-area .sa-comer .sa-cm.sa-cm{background:var(--ca)!important;border:0!important;border-radius:22px!important;box-shadow:0 1px 2px rgba(58,13,42,.07),0 10px 28px rgba(58,13,42,.07);padding:20px 22px 10px!important;margin:0!important;display:flex;flex-direction:column;min-width:0}
+html body.s-objetivo #content-area .sa-comer .sa-ing{margin:10px 0 8px!important}html body.s-objetivo #content-area .sa-comer .sa-ing li{border-top:1px solid #F1E8ED}html body.s-objetivo #content-area .sa-comer .sa-ing li:first-child{border-top:0}
+html body.s-objetivo #content-area .sa-comer .sa-cm>.bo{margin:auto 0 0!important;padding-top:4px;border-top:1px solid #EFE6EB}
+html.osc body.s-objetivo #content-area .sa-comer .sa-cm.sa-cm{border:1px solid var(--li)!important;box-shadow:none}html.osc body.s-objetivo #content-area .sa-comer .sa-ing li,html.osc body.s-objetivo #content-area .sa-comer .sa-cm>.bo{border-color:#ffffff1f}
+@media(max-width:768px){html body.s-objetivo #content-area .sa-comer .sa-cs{gap:14px}html body.s-objetivo #content-area .sa-comer .sa-cm.sa-cm{padding:16px 16px 6px!important}}
+
+/* Finanzas y English Academy: el mismo fondo del resto, y cada tema en su tarjeta blanca */
+html body:is(.s-fin,.s-ingles):not(.s-casa) :is(#content-area,#sidebar,#nv-tabbar){--pap:#EFE7EC}
+html body:is(.s-fin,.s-ingles):not(.theme-dark):not(.s-casa) #content-area#content-area{background:#EFE7EC!important}
+html body:is(.s-fin,.s-ingles):not(.theme-dark):not(.s-casa) #content-area#content-area :is(.main,.view,#main,.section){background:none!important}
+@media(min-width:769px){html body.s-fin:not(.theme-dark) #content-area#content-area #fin-subnav#fin-subnav{background:none!important}html body.s-fin #content-area#content-area #fin-subnav#fin-subnav .stab.on{background:#fff!important;box-shadow:0 1px 4px #2a172214!important}}
+html body:is(.s-fin,.s-ingles) #mu-tira:not(.casa) .seg,html body.s-ingles #content-area#content-area .ep>.ep-cab .pl-seg.pl-seg{background:#ffffffb8!important}html body:is(.s-fin,.s-ingles) #content-area#content-area #mu-tira:not(.casa) button.on,html body.s-ingles #content-area#content-area .ep>.ep-cab .pl-seg.pl-seg button.on{background:#F8EAF3!important;box-shadow:none!important}
+html body.s-fin .fz .fija{background:none}html body.s-fin .fz{--tj:#fff;--so:0 1px 2px rgba(58,13,42,.07),0 10px 28px rgba(58,13,42,.07)}html.osc body.s-fin .fz{--tj:var(--ce);--so:none}
+html body.s-fin .fz :is(.bl,.car){background:var(--tj);border:0!important;border-radius:22px!important;box-shadow:var(--so);padding:18px 20px 14px!important}
+html body.s-fin .fz .dos{gap:16px;align-items:start;margin-bottom:16px}html body.s-fin .fz .dos>*{margin:0!important}html body.s-fin .fz .cue>.bl{margin-bottom:16px!important}html body.s-fin .fz .res{margin-bottom:16px}
+html body.s-fin .fz .fil1:last-of-type{border-bottom:0}html body.s-fin .fz .ten{background:var(--tj);box-shadow:var(--so);margin-bottom:16px}
+/* Lo que tengo: las dos columnas se llenan solas, sin huecos */
+html body.s-fin .fz .carg+.comp+.dos{display:block;columns:2;column-gap:16px}html body.s-fin .fz .comp+.dos>.bl{break-inside:avoid;margin-bottom:16px!important}
+html body .fz .nca{position:relative;margin-left:auto;margin-right:24%;height:44px;padding:0 20px;border-radius:22px;background:var(--rosa);color:#fff;font-weight:500;white-space:nowrap}
+.fz .mt{text-align:right;flex:none!important}.fz .mt .nu{display:block}.fz .dif{display:block;font:500 12px/1.4 Inter,sans-serif;color:var(--sua);white-space:nowrap}.fz .dif.su,.fnl-r .dif.su{color:#35703F}.fz .dif.ba,.fnl-r .dif.ba{color:#B3364A}
+html body .fz .fil1{padding:6px 0;min-height:54px}.fz .fil1 span small{display:block}.fz .fil1.ya{opacity:.75}html body .fz .cg1.on b{font-weight:500}html body .fz .cg1.on span:first-child b{color:var(--rs)}
+.fz .cps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:8px 0 10px}.fz .cp{background:var(--ro);border-radius:16px;padding:12px 16px}.fz .cp>span,.fz .cp small{display:block;font-size:12.5px;color:var(--sua)}html body #content-area .fz .cp .nu{display:block;font-size:19px;line-height:1.35}
+.fz .tcx{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin:0}.fz .viej{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;margin:0 4px 4px}
+.fnl2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fnl-r{display:flex;align-items:center;gap:8px;min-height:54px;border-bottom:1px solid var(--gr);font:14px/1.3 Inter,sans-serif;color:var(--tin)}.fnl-r>span{flex:1;min-width:0;overflow-wrap:anywhere}.fnl-r em{font-style:normal;font-size:12.5px;color:var(--sua)}.fnl-r .dif{display:block;font:500 12px/1.4 Inter,sans-serif;color:var(--sua)}#fnl .exp{font:13px/1.45 Inter,sans-serif;color:var(--sua);margin:0}
+html body:not(.s-casa) .ct.cg.cg .fnl-r input{width:130px;height:44px;border:1px solid var(--lt)!important;border-radius:12px!important;background:var(--ce)!important;color:var(--tin)!important;padding:0 12px;text-align:right;font:16px Inter,sans-serif!important;box-shadow:none!important}
+html.osc .fz .dif.su,html.osc .fnl-r .dif.su{color:#9CD3A6}html.osc .fz .dif.ba,html.osc .fnl-r .dif.ba{color:#FF9FB0}
+/* English Academy: semana, avance y refuerzo */
+html body.s-ingles #content-area .ep .ep-tres{gap:16px;align-items:stretch}
+html body.s-ingles:not(.theme-dark) #content-area#content-area .ep .ep-tres>div,html body.s-ingles:not(.theme-dark) #content-area#content-area .ep .en-atajos{background:#fff;border:0;border-radius:22px;box-shadow:0 1px 2px rgba(58,13,42,.07),0 10px 28px rgba(58,13,42,.07);padding:20px 22px}
+html body.s-ingles.theme-dark #content-area#content-area .ep .ep-tres>div,html body.s-ingles.theme-dark #content-area#content-area .ep .en-atajos{background:var(--ca);border:1px solid var(--li);border-radius:22px;padding:20px 22px}
+html body.s-ingles #content-area#content-area .ep .en-atajos{margin-top:16px;padding:6px 22px}html body.s-ingles #content-area .ep :is(.en-hoy,.pl-vacio){margin-bottom:16px}
+@media(max-width:768px){.fz .cp:last-child:nth-child(odd){grid-column:1/-1}html body.s-fin .fz .carg+.comp+.dos{columns:1}html body.s-fin .fz .carg.res{padding-bottom:18px}html body .fz .nca{display:block;width:100%;margin:14px 0 0;text-align:center}
+html body.s-fin .fz .dos{margin-bottom:0}html body.s-fin .fz .dos>.bl{margin-bottom:14px!important}html body.s-fin .fz :is(.bl,.car){padding:16px 16px 12px!important}html body.s-fin .fz .bl :is(.gr,.bis,.fis){margin-inline:-16px}html body.s-ingles #content-area#content-area .ep .ep-tres>div{padding:16px}html body.s-ingles #content-area#content-area .ep .en-atajos{padding:6px 16px}}

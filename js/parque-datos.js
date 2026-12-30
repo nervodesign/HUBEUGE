@@ -99,9 +99,9 @@ function pfEstTag(e){var c={'Abonado':'background:#E6F1E9;color:#3F7351','A favo
 function pfAlertas(d){
   var a=[];var hoyk=pfMesKey();
   d.inquilinos.filter(function(i){return i.activo;}).forEach(function(i){
-    var u=pfUni(d,i.u);var dv=pfDias(i.fin);
-    if(i.fin&&dv<0)a.push({c:'#B0675C',t:'Contrato vencido · '+u.n+' — '+i.n,s:'Venció el '+pfFecha(i.fin),f:calISO(new Date()),tar:'Renovar contrato '+u.n+' ('+i.n+')'});
-    else if(i.fin&&dv<=90)a.push({c:'#D4AE3E',t:'Vence contrato · '+u.n+' — '+i.n,s:'El '+pfFecha(i.fin)+' (en '+dv+' días)',f:i.fin,tar:'Vence contrato '+u.n+' ('+i.n+')'});
+    var u=pfUni(d,i.u);var fin=pfVence(i),dv=pfDias(fin);
+    if(fin&&dv<0)a.push({c:'#B0675C',t:'Contrato vencido · '+u.n+' — '+i.n,s:'Venció el '+pfFecha(fin),f:calISO(new Date()),tar:'Renovar contrato '+u.n+' ('+i.n+')'});
+    else if(fin&&dv<=90)a.push({c:'#D4AE3E',t:'Vence contrato · '+u.n+' — '+i.n,s:'El '+pfFecha(fin)+' (en '+dv+' días)',f:fin,tar:'Vence contrato '+u.n+' ('+i.n+')'});
     var pa=pfProxAjuste(i),dp=pfDias(pa);
     if(pa&&dp<=30)a.push({c:dp<0?'#B0675C':'#5B7FC0',t:'Actualizar alquiler · '+u.n+' — '+i.n,s:(dp<0?'Tocaba el ':'Toca el ')+pfFecha(pa)+' ('+i.frec.toLowerCase()+')',f:pa<calISO(new Date())?calISO(new Date()):pa,tar:'Actualizar alquiler '+u.n+' ('+i.n+')'});
   });
@@ -185,9 +185,9 @@ function pfFichaPDF(id){
   var d=pfLoad();var i=d.inquilinos.find(function(x){return x.id===id;});var u=pfUni(d,i.u);
   var kv=function(arr){return '<div class="kv">'+arr.filter(function(a){return a[1];}).map(function(a){return '<b>'+a[0]+'</b><span>'+calEsc(String(a[1]))+'</span>';}).join('')+'</div>';};
   var ing=i.ingreso||{},sal=i.salida||{};
-  var c='<div class="pg">'+pfMembrete('Ficha del locatario')+'<h1>'+calEsc(i.n)+'</h1><div class="per">Unidad '+u.n+' · '+(i.activo?'Contrato vigente':'Ex locatario/a')+' · Emitida el '+pfHoyTxt()+'</div>'+
+  var c='<div class="pg">'+pfMembrete('Ficha del locatario')+'<h1>'+calEsc(i.n)+'</h1><div class="per">Unidad '+u.n+' · '+(pfVencido(i)?'Contrato vencido':i.activo?'Contrato vigente':i.sig?'Contrato anterior, renovado':'Ex locatario/a')+' · Emitida el '+pfHoyTxt()+'</div>'+
     '<h2>Datos personales</h2>'+kv([['DNI',i.dni],['Domicilio',i.dom],['Teléfono',i.tel],['Correo electrónico',i.mail]])+
-    '<h2>Contrato de locación</h2>'+kv([['Canon mensual vigente',i.alq?$m(i.alq):''],['Inicio',pfFecha(i.ini)],['Vencimiento',pfFecha(i.fin)],['Actualización',i.frec],['Último ajuste',pfFecha(i.ultAj)],['Próximo ajuste',pfFecha(pfProxAjuste(i))],['Proporción energía eléctrica',u.pEpec+'%'],['Proporción agua',u.pAgua+'%'],['Proporción gas',u.gasMed?u.pGas+'%':'']])+
+    '<h2>Contrato de locación</h2>'+kv([['Canon mensual vigente',i.alq?$m(i.alq):''],['Inicio',pfFecha(i.ini)],['Vencimiento',pfFecha(pfVence(i))],['Actualización',i.frec],['Último ajuste',pfFecha(i.ultAj)],['Próximo ajuste',pfFecha(pfProxAjuste(i))],['Proporción energía eléctrica',u.pEpec+'%'],['Proporción agua',u.pAgua+'%'],['Proporción gas',u.gasMed?u.pGas+'%':'']])+
     '<h2>Garantes</h2>'+((i.gar||[]).length?'<table class="gar">'+i.gar.map(function(g){var co=[g.dom,g.tel,g.mail].filter(Boolean).map(calEsc).join(' · ');return '<tr><td><b>'+calEsc(g.n)+'</b>'+(co?'<br><span style="color:#6B7A90;font-size:12px">'+co+'</span>':'')+(g.obs?'<br><span style="color:#6B7A90;font-size:12px">'+calEsc(g.obs)+'</span>':'')+'</td><td class="r">DNI '+calEsc(g.dni||'')+'</td></tr>';}).join('')+'</table>':'<div class="kv"><span style="grid-column:1/-1">Sin garantes registrados</span></div>')+
     (Object.keys(ing).length?'<h2>Acta de ingreso</h2>'+kv([['Fecha',pfFecha(ing.f)],['Depósito en garantía',ing.dep?$m(ing.dep):''],['Medidor energía eléctrica',ing.luz],['Medidor gas',ing.gas],['Medidor agua',ing.agua],['Llaves entregadas',ing.llaves],['Estado / inventario',ing.estado]]):'')+
     (Object.keys(sal).length?'<h2>Acta de salida</h2>'+kv([['Fecha',pfFecha(sal.f)],['Medidor energía eléctrica',sal.luz],['Medidor gas',sal.gas],['Medidor agua',sal.agua],['Llaves devueltas',sal.llaves],['Estado del inmueble',sal.estado],['Depósito devuelto',sal.dep?$m(sal.dep):''],['Descuentos / deudas',sal.desc]]):'')+
@@ -243,7 +243,7 @@ function pfInqGuardar(){
   });
   document.getElementById('pf-imodal').classList.remove('on');showToast('Guardado ✓');
 }
-function pfInqBorrar(){var id=pf_edit,i0=pfLoad().inquilinos.find(function(x){return x.id===id;})||{},D=i0.docs||[];if(!confirm('¿Borrar este inquilino y toda su ficha'+(D.length?', con sus '+D.length+' documentos':'')+'? (los cobros de los meses quedan)'))return;D.forEach(function(f){pqDocSacar(f.p).catch(function(){});});pfMod(function(d){d.inquilinos=d.inquilinos.filter(function(x){return x.id!==id;});});document.getElementById('pf-imodal').classList.remove('on');}
+function pfInqBorrar(){var id=pf_edit,i0=pfLoad().inquilinos.find(function(x){return x.id===id;})||{},D=i0.docs||[];if(!confirm('¿Borrar este inquilino y toda su ficha'+(D.length?', con sus '+D.length+' documentos':'')+'? (los cobros de los meses quedan)'))return;D.forEach(function(f){pqDocSacar(f.p).catch(function(){});});pfMod(function(d){pqRenVolver(d,id);d.inquilinos=d.inquilinos.filter(function(x){return x.id!==id;});});document.getElementById('pf-imodal').classList.remove('on');}
 
 function pfImportar(f){
   if(!f)return;var r=new FileReader();
