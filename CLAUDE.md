@@ -39,6 +39,8 @@ Este repositorio es **público**, y este archivo también: no escribir acá dato
 | `js/plan.js` y `css/9-plan.css` | Sección Salud: plan, entrenamiento guiado, timer con sonido, comidas y controles |
 | `js/ciclo.js` | Mi ciclo, dentro de Salud |
 | `js/ingles-datos.js`, `js/ingles-vida.js`, `js/ingles-ejercicios.js`, `js/ingles-juegos.js`, `js/ingles-importar.js`, `js/ingles-guia.js`, `js/ingles.js`, `js/ingles-voz.js` (voz y paquetes de voces), `js/ingles-unidad.js` (unidades), `js/ingles-camino.js` (camino de clases y videos por tema) y `css/10-ingles.css`, `css/18-academia.css` | English Academy: datos y nube, sonidos y festejos, motor de ejercicios, juegos, importar/copias/impresión, portadas/introducción/cuadros/recordatorio, pantallas |
+| `libro.html`, `js/libro-abrir.js`, `js/libro.js`, `css/26-libro.css` | Libro interactivo de inglés: hojas, ejercicios, marcas, notas y buscador. Es solo el motor, **sin contenido**. Se abre en un marco adentro de la app y su CSP deja correr solo código de este sitio |
+| `js/ingles-libro.js` y `css/27-libro-app.css` | Cargar el archivo `.libro`, la tarjeta de Inicio, abrir y cerrar (`lbAbrir`, `lbCerrar`), respuestas y minutos de estudio |
 | `img/ingles/` | Portadas de las clases: fotos CC0, con su origen en `CREDITOS.md` |
 | `ingles/` y `ENGLISH_ACADEMY_IMPORT_SCHEMA.md` | Estructura del curso, esquema JSON, ejemplos mínimos y guía del formato |
 | `js/contame.js` y `css/11-contame.css` | Contame: chat para anotar gastos, ingresos, ahorros, tareas, listas y notas. Funciona en el dispositivo, sin servicios externos; la plata siempre se confirma antes de guardar |
@@ -117,6 +119,7 @@ Muchos botones llaman funciones por nombre desde texto (`onclick="..."`): buscar
 - **English Academy**: el contenido del curso lo arma ChatGPT, que es el profesor, y se importa desde la app. **No escribir contenido académico ni subirlo al repositorio**: acá solo va la muestra de `ingles/ejemplos/`.
   - `hub_en`: el avance (se sincroniza como el resto). `hub_en_abierta` y `hub_en_programa`: solo en el dispositivo.
   - El contenido va en IndexedDB (`english-academy`) y en una fila propia de `hub_data` (`euge_2026_ingles`), comprimida. Se baja solo si cambió. No sumarlo a `SB_SYNC_KEYS`: pesaría en cada sincronización.
+  - **Libro**: el contenido (textos, audios, fotos, PDF) llega en un archivo privado `.libro` y queda en IndexedDB (`english-libros`) de cada dispositivo. **Nunca en el repositorio ni en `SB_SYNC_KEYS`.** `hub_libro` guarda respuestas, marcas y notas (se sincroniza, de a tandas); `lbJunta` une lo de dos dispositivos respuesta por respuesta. Las claves de cada respuesta (`c2-e1-0`) no se renombran.
   - Grabaciones de voz: solo en el dispositivo, nunca se suben.
   - Los juegos son tandas del mismo motor (`EN_JUE`, `EN_T`, `enJuegoArmar`): van dentro de una clase o cierran una semana, no en una sección aparte. `hub_en.jue` guarda récords e historial, y `hub_en.xp` los puntos por día. Los puntos nunca deciden si un tema está dominado (`enDominio`).
   - Cada semana es una unidad. Sin `units` importadas, la unidad se arma sola con las clases de esa semana. Una unidad nunca se da por dominada solo por completar pantallas.

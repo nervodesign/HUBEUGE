@@ -1,0 +1,6 @@
+/* ═══ ENGLISH ACADEMY · el libro adentro de la app (el diseño de las hojas está en 26-libro.css) ═══ */
+html.lb-on,html.lb-on body{overflow:hidden!important}
+#lb-capa{background:#EFE7EC;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+#lb-capa iframe{display:block;width:100%;height:100%;border:0;opacity:0;transition:opacity .2s}#lb-capa iframe.ya{opacity:1}
+.lb-esp{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}.lb-esp p{margin:0;font-size:16px;color:#6E5864}.lb-esp .pl-link{min-height:44px;padding:0 16px}
+html body #content-area .ep .en-atajos .lb-car{position:relative;display:inline-flex;align-items:center;min-height:44px;color:var(--fa);cursor:pointer}.lb-car input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}.lb-car:focus-within{outline:2px solid var(--fa);outline-offset:2px}
