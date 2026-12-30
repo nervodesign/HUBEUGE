@@ -24,6 +24,8 @@ function markUpdated(key,auto){
 // Trae los datos de Supabase. Para cada área, si la nube tiene una versión más
 // nueva que la local (o el dispositivo no tiene esa área todavía), la trae.
 // Si lo local es igual o más nuevo, lo deja intacto (se subirá con el próximo push).
+// Parque Futura se comparte y se junta aparte (js/parque-juntar.js): con eso andando, la copia de esta fila no pisa.
+function sbPfAparte(){return !!localStorage.getItem('hub_pf_base')&&localStorage.getItem('hub_pf')!==null;}
 let sbPulledOnce=false;
 let lastSyncError='';
 // cancelarSi: función opcional; si da true cuando llega la respuesta, no se aplica nada.
@@ -40,12 +42,14 @@ async function sbPull(cancelarSi){
     let metaChanged=false;
     SB_SYNC_KEYS.forEach(k=>{
       if(!(k in cloud))return;
+      if(k==='hub_pf'&&sbPfAparte())return;
       const cloudTime=cloudMeta[k]||0;
       const localTime=localMeta[k]||0;
       const existsLocally=localStorage.getItem(k)!==null;
       if(!existsLocally||cloudTime>localTime){
         const v=cloud[k];
         localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));
+        if(k==='hub_pf')localStorage.removeItem('hub_pf_base');
         localMeta[k]=cloudTime;
         metaChanged=true;
       }
@@ -120,7 +124,7 @@ function sbCombinar(cloud,forzar){
     const v=localStorage.getItem(k);
     if(v===null)return;
     const tn=Number(nube[k])||0,tl=Number(local[k])||0;
-    if(!forzar&&k in cloud&&tn>tl){nubeNueva=true;return;}
+    if(!forzar&&k in cloud&&tn>tl){if(k!=='hub_pf'||!sbPfAparte())nubeNueva=true;return;}
     if(cloud[k]!==v){data[k]=v;cambio=true;}
     const t=forzar?Math.max(tl,tn+1):tl;
     if(t>tn){meta[k]=t;cambio=true;}

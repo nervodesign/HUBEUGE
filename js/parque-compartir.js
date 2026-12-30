@@ -1,20 +1,21 @@
-// ═══ PARQUE FUTURA · copia para la página que ve Gon (parque.html) ═══
-// La cuenta de Gon no puede leer la fila de Mi agenda. Por eso, cada vez que Parque Futura cambia, va una copia
-// solo de esos datos a una fila propia. Ahí él puede leer; escribir, solo Euge (lo decide el permiso de la nube).
-var PF_FILA='parque_futura',pfc={t:0,va:false};
-function pfcFecha(){try{return Number(JSON.parse(localStorage.getItem('hub_meta')||'{}').hub_pf)||0;}catch(e){return 0;}}
+// ═══ PARQUE FUTURA · la parte de Mi agenda ═══
+// La versión que vale es la compartida (fila `parque_futura`). La fila de Mi agenda conserva una copia de respaldo
+// que ya no pisa a la de acá (ver hub_pf_base en sincronizacion.js).
+var pfc={va:false,r:0};
+var pfcIO={nueva:true,
+  leer:function(){return localStorage.getItem('hub_pf');},
+  poner:function(x){localStorage.setItem('hub_pf',x);markUpdated('hub_pf');sbSchedulePush();if(aSection==='parque'&&!hubOcupado()){var m=document.querySelector('#content-area .main'),y=m?m.scrollTop:0;rParque();if(m)m.scrollTop=y;}},
+  base:function(){try{return JSON.parse(localStorage.getItem('hub_pf_base'));}catch(e){return null;}},
+  anotar:function(d,v){localStorage.setItem('hub_pf_base',JSON.stringify({d:d,v:v}));},
+  ocupado:function(){return aSection==='parque'&&(hubOcupado()||!!document.querySelector('.nv-modal.on'));},
+  t:function(){try{return Number(JSON.parse(localStorage.getItem('hub_meta')||'{}').hub_pf)||0;}catch(e){return 0;}}};
 async function pfCompartir(){
-  var v=localStorage.getItem('hub_pf'),t=pfcFecha(),k=t+'|'+(v||'').length;
-  if(pfc.va||!v||!sbPulledOnce||!(window.hubSesion&&hubSesion())||localStorage.getItem('hub_pf_copia')===k)return;pfc.va=true;
-  try{
-    var u=SB_URL+'/rest/v1/hub_data',c={data:{t:t,pf:JSON.parse(v)},updated_at:new Date().toISOString()},H=function(p){return Object.assign({},SB_H,{'Prefer':p});};
-    // Solo reemplaza una copia más vieja: un dispositivo atrasado nunca pisa lo nuevo.
-    var r=await fetch(u+'?id=eq.'+PF_FILA+'&data-%3E%3Et=lt.'+t+'&select=id',{method:'PATCH',headers:H('return=representation'),body:JSON.stringify(c)});if(!r.ok)throw new Error(r.status);
-    var f=await r.json();
-    if(!f.length){r=await fetch(u,{method:'POST',headers:H('resolution=ignore-duplicates,return=minimal'),body:JSON.stringify(Object.assign({id:PF_FILA},c))});if(!r.ok)throw new Error(r.status);}
-    localStorage.setItem('hub_pf_copia',k);
-  }catch(e){console.warn('copia de Parque Futura',e&&e.message);}
-  pfc.va=false;}
-function pfCompartirYa(){clearTimeout(pfc.r);pfc.r=setTimeout(pfCompartir,5000);}
+  if(pfc.va||!sbPulledOnce||!(window.hubSesion&&hubSesion()))return;pfc.va=true;var s='';
+  try{s=await pfSincro(pfcIO);}catch(e){console.warn('Parque Futura compartida',e&&e.message);s='falla';}
+  pfc.va=false;if(s==='espera')pfCompartirYa(5000);else if(s==='falla')pfCompartirYa(60000);return s;}
+function pfCompartirYa(ms){clearTimeout(pfc.r);pfc.r=setTimeout(pfCompartir,ms||1500);}
 var _pfStoreCOP=pfStore;pfStore=function(){var r=_pfStoreCOP.apply(this,arguments);pfCompartirYa();return r;};
-pfCompartirYa();document.addEventListener('visibilitychange',function(){if(!document.hidden)pfCompartirYa();});
+pfCompartirYa(4000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)pfCompartirYa();});
+setInterval(function(){if(!document.hidden&&aSection==='parque')pfCompartirYa();},30000);
+var _goPFC=goSection;goSection=function(s){var r=_goPFC.apply(this,arguments);if(s==='parque')pfCompartirYa(300);return r;};
