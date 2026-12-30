@@ -52,6 +52,12 @@ Este repositorio es **público**, y este archivo también: no escribir acá dato
 | `js/parque.js` y `css/23-parque.css` | Pantallas de Parque Futura: edificio, planilla, carpeta de cada depto (`pqFicha`), porcentajes, año y "Empezar año". Las cuentas y los PDF siguen en `js/app.js` (`pf…`). `pqMod` guarda con Deshacer; `l.pm` marca un porcentaje distinto solo ese mes; `pqAlqPoner` cambia el alquiler desde un mes sin tocar los anteriores ni los cerrados |
 | `js/parque-carpeta.js` | Dentro de la carpeta de cada depto: alquiler base y aumentos en orden (`i.aum=[{m,f,fr}]`, `pqAumGuardar` no toca meses cerrados), garantes con todos sus datos y documentos (`i.docs`, solo en `casa-docs`, que es privado; nunca en `hub-adjuntos`) |
 | `css/22-cuadros.css` | Fondo suave y cuadros blancos (`.cj`, `cjCab`) de Hoy, Salud y Parque Futura |
+| `js/parque-datos.js`, `js/parque-compartir.js`, `js/parque-invitado.js`, `parque.html` | Parque Futura para compartir: la otra persona entra solo a esa página y solo mira. Va en su propia fila de `hub_data` (`parque_futura`), con permiso de solo lectura |
+| `js/mundos.js`, `css/24-mundos.css`, `css/25-mundos-menu.css` | Menú por mundos (Hoy, Agenda, Bienestar, Objetivos, Aprender, Mi plata y, aparte, Parque Futura). Las pantallas nuevas viven en un Shadow DOM (`MU.a` pantallas, `MU.c` hojas y avisos): `24` es de adentro y `25` de afuera |
+| `js/rueda.js` | Rueda de la vida (`hub_rueda`, partes editables), objetivos con checklist (`hub_objetivos`: `parte`, `l`, `x`) y Tareas |
+| `js/notas-hoja.js` | Notas en papeles: texto, checklist, íconos, fotos (`hub_notas`: `b`, `bf`, `p`, `parte`; mantiene `texto`, `items` y `adj`) |
+| `js/habitos-vivos.js` | Hábitos con dibujos que se mueven, mes editable y Bienestar "Todo junto" |
+| `js/biblioteca.js` | Biblioteca (`hub_libros`). Resúmenes propios, sin imágenes de tapas |
 | `img/meses/`, `img/oso.png` | Foto de cada mes (origen en `CREDITOS.md`) y osito recortado |
 | `css/1-base.css` a `css/7-relieve.css` | Estilos originales y capas de tema |
 | `css/8-diseno-actual.css` | Diseño actual, `v2` a `v6` |
@@ -125,12 +131,12 @@ Usar datos inventados y bloquear o simular las llamadas a Supabase.
 
 ## Diseño
 
-- Nombre: "Mi agenda". Letras: **Outfit** (títulos y números grandes) e **Inter** (texto). Nada con serif.
+- Nombre: "Mi agenda". Letras: **Outfit** (títulos y números grandes) e **Inter** (texto). Nada con serif, salvo la Biblioteca (EB Garamond).
 - Tamaños: 32, 20, 16, 14 y 12. En celular, los campos de texto van a 16 px.
 - Colores: fondo muy blanco; Fandango `#B53389` (botones y activo); Puce `#CC8799` (detalles); Xanadu `#77957B` (verde y "guardado"); versiones claritas para fondos.
 - No usar: gris frío, naranja, salmón, amarillo, degradés ni emojis de colores.
 - Redondeo sutil, movimientos cortos y suaves que expliquen algo, nada fuera de los márgenes.
-- Las tareas hechas no se tachan: se resaltan suave.
+- En Objetivos, Tareas y Notas lo hecho se tacha, porque ella lo pidió. En el resto se resalta suave.
 - Cada pantalla: un objetivo claro y una sola acción principal (botón Fandango).
 - Grilla de 8 px: 8, 16, 24, 32 y 48.
 - Un mismo componente para lo que se repite.

@@ -58,13 +58,13 @@ function plSalud(){
   var p=plP(),l=plL(),c='';
   if(!pl_dia||(!el.querySelector('.sa-nav,.sa-sc')&&pl_dia<plHoy()))pl_dia=plHoy();
   if(pl_tab==='prog'){c='<div class="sa-prog"><div><div id="pl-ctrl">'+(p?plControles(p,l):'')+'</div>'+
-      '<div class="pl-lt">También en Salud</div><div class="pl-card">'+plFila('Mi ciclo','Menstruación, síntomas y próxima fecha','ciAbrir()','abajo')+plFila('Mis metas','Pasos, días de gym y comidas','objAjustes()','abajo')+plFila('Hábitos','Lo que querés sostener cada día',"goSection('habits')",'abajo')+plFila('Turnos y registro','Turnos médicos y comidas que anotaste',"goSection('nutricion')",'abajo')+'</div></div><div id="obj-prog"></div></div>';}
+      '<div class="pl-lt">También en Bienestar</div><div class="pl-card">'+plFila('Mi ciclo','Menstruación, síntomas y próxima fecha','ciAbrir()','abajo')+plFila('Mis metas','Pasos, días de gym y comidas','objAjustes()','abajo')+plFila('Hábitos','Lo que querés sostener cada día',"goSection('habits')",'abajo')+plFila('Turnos y registro','Turnos médicos y comidas que anotaste',"goSection('nutricion')",'abajo')+'</div></div><div id="obj-prog"></div></div>';}
   else if(!p)c='<div class="pl-vacio"><h2>Sumá tu plan</h2><p>Elegí el archivo de tu plan una sola vez. Queda guardado en tus datos privados y lo ves en todos tus dispositivos.</p><label class="pl-btn">Elegir archivo<input type="file" accept=".json,application/json" onchange="plCargar(this.files[0]);this.value=\'\'"></label></div>'+(pl_tab==='hoy'?ciFila():'')+(plLibros().length?plLibrosHTML():'');
   else if(pl_tab==='comer')c=plComer(p,l);
   else if(!l.ini)c=plInicio(p);
   else c=pl_tab==='entrenar'?plEntrenar(p,l):plHoyHTML(p,l);
   var cl=pl_tab+pl_dia,xs=[].map.call(el.querySelectorAll('.pl-car'),function(e){return e.scrollLeft;}),ig=cl===pl_vista;pl_vista=cl;
-  el.innerHTML='<div class="pl sa'+(pl_tab==='prog'?'':' ep')+'"><div class="ep-cab"><div class="pl-cab"><h1>Salud</h1></div>'+plSegm([['hoy','Hoy'],['entrenar','Entrenar'],['comer','Comer'],['prog','Progreso']],pl_tab,'plTab')+(p?'<span class="sa-nom">'+calEsc(p.nombre)+'</span>':'')+'</div>'+c+'</div>';
+  el.innerHTML='<div class="pl sa'+(pl_tab==='prog'?'':' ep')+'"><div class="ep-cab"><div class="pl-cab"><h1>Bienestar</h1></div>'+plSegm([['bien','Todo junto'],['gym','Gimnasio'],['comer','Comidas'],['habits','Hábitos']],pl_tab==='comer'?'comer':'gym','muIr')+(pl_tab==='comer'?'':'<div class="mu-su">'+[['hoy','Hoy'],['entrenar','Clases'],['prog','Progreso']].map(function(x){return '<button'+(x[0]===pl_tab?' class="on" aria-current="true"':'')+' onclick="plTab(\''+x[0]+'\')">'+x[1]+'</button>';}).join('')+'</div>')+'</div>'+c+'</div>';
   el.querySelectorAll('.pl-car').forEach(function(e,i){var s=e.querySelector('.on')||e.querySelector('em');e.scrollLeft=ig?xs[i]:s?s.closest('.pl-opc').offsetLeft-e.offsetLeft:0;});
   if(pl_tab==='prog')rObjProgreso();
 }
