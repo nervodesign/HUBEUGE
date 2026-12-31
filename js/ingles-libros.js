@@ -10,7 +10,7 @@ var LB_LIBROS=[
   ['See you tomorrow','Planes: going to y will. Can, could, should, have to','',5],
   ['Which one is better?','Comparativos y superlativos. Me, him, them. And, but, because','',5]]},
  {id:'b1',t:'The Road to B1',niv:'De A2 a B1 · Intensivo',d:'Todo lo que hace falta para llegar al B1.',img:'viaje',n:50,u:[
-  ['What happened?','Contar una anécdota: was -ing, when, while. Used to','',5],
+  ['What happened?','Contar una anécdota: was -ing, when, while. Used to','road-1',5,1],
   ['Have you ever...?','Experiencias: present perfect. Already, yet, for, since','',5],
   ['Good friends','Have been -ing. Myself, each other. So do I. Preguntas amables','',5],
   ['If it rains...','Futuro completo. Might, may. Condicionales 0 y 1','',5],
@@ -30,7 +30,7 @@ var LB_CON={g:['Gramática','Grammar'],v:['Vocabulario','Vocabulary'],f:['Frases
 function enViva(){return !!enCo&&Object.keys(EN_CONT).some(function(k){return enVivos(k).length>0;});}
 function lbTengo(id){return id&&(lbInfo||[]).find(function(x){return x.id===id;});}
 function lbUnidad(B){var a=B.u.filter(function(u){return lbTengo(u[2]);}),t=lbTodo();return a.filter(function(u){return (t[u[2]]||{}).p>1;}).pop()||a[0];}
-function lbArchivo(t,c){return '<label class="'+c+' lb-arc">'+t+'<input type="file" onchange="if(this.files[0])lbImportar(this.files[0]);this.value=\'\'"></label>';}
+function lbArchivo(t,c){return '<label class="'+c+' lb-arc">'+t+'<input type="file" multiple onchange="lbVarios(this.files);this.value=\'\'"></label>';}
 
 // ── portada ──
 function lbInicio(){
@@ -40,10 +40,10 @@ function lbInicio(){
   return '<div class="pl en ep lb-ini"><div class="ep-cab"><div class="pl-cab"><h1>English Academy</h1></div></div><div class="lb-tres">'+LB_LIBROS.map(function(B){
     var u=lbUnidad(B),pub=B.u.some(function(x){return x[2];}),e=u?lbTodo()[u[2]]||{}:{},v=e.v,emp=e.p>1&&v,lis=B.u.reduce(function(a,x){return a+(x[2]?x[4]||x[3]:0);},0);
     return '<section class="lb-li" aria-label="'+B.t+'"><img src="img/ingles/'+B.img+'.jpg" alt=""><div class="d"><small class="lb-niv">'+B.niv+'</small><h2 lang="en">'+B.t+'</h2><p>'+(emp?'Quedaste en <span lang="en">'+enE(u[0])+'</span>, '+(v.c?'clase '+(+v.c)+': ':'')+'<span lang="en">'+enE(v.c?v.s[0]:v.t[0])+'</span>':B.d)+'</p><small>'+(emp&&v.h?(+v.h)+' de '+(+v.n)+' actividades de la unidad':lis?lis+(lis===1?' clase lista, ':' clases listas, ')+B.n+' en total':B.n+' clases, en preparación')+'</small><span class="pl-barra"><i style="width:'+(emp&&v.n?Math.round(v.h/v.n*100):0)+'%"></i></span>'+
-      (u?enBtnA(emp?'Seguir donde quedaste':'Abrir el libro',"lbAbrir('"+enE(u[2])+"')"):pub&&lbInfo?lbArchivo('Cargar mi libro','pl-btn'):'')+'<button class="'+(pub?'pl-link':'pl-btn g')+'" onclick="lbIndice(\''+B.id+'\')">Ver el índice</button></div></section>';}).join('')+'</div>'+
+      (u?enBtnA(emp?'Seguir donde quedaste':'Abrir el libro',"lbAbrir('"+enE(u[2])+"')"):pub&&lbInfo?lbArchivo('Cargar mis libros','pl-btn'):'')+'<button class="'+(pub?'pl-link':'pl-btn g')+'" onclick="lbIndice(\''+B.id+'\')">Ver el índice</button></div></section>';}).join('')+'</div>'+
     '<div class="lb-aba"><section class="lb-car"><h3>Tu semana</h3><p>'+(s?s+(s===1?' minuto':' minutos')+' de inglés':'Un ratito alcanza para avanzar')+'</p><ol class="en-semana" aria-label="Tu semana">'+d+'</ol></section>'+
     '<section class="lb-car"><h3>Consultar algo rápido</h3><p>Busca en todos tus libros a la vez.</p><div class="lb-con">'+Object.keys(LB_CON).map(function(k){return '<button onclick="lbConsulta(\''+k+'\')">'+LB_CON[k][0]+'</button>';}).join('')+'</div></section></div>'+
-    ((lbInfo||[]).length?lbArchivo('Cargar un libro nuevo','pl-link'):'')+'</div>';}
+    ((lbInfo||[]).length?lbArchivo('Cargar libros','pl-link'):'')+'</div>';}
 
 // ── índice de un libro ──
 function lbVer(id,c,s,t){return 'lbVerEn(\''+enE(id)+'\','+(+c)+',\''+s+'\','+(t?'this.dataset.t':'\'\'')+')';}
@@ -51,7 +51,7 @@ function lbVerEn(id,c,s,t){plCerrar();lbAbrir(id,{c:c,s:s,t:t||''});}
 function lbRenglon(id,c,s,en,es,otro){return '<button class="lb-r" data-t="'+enE(en)+'" onclick="'+lbVer(id,c,s,1)+'"><b lang="en">'+enE(en)+'</b><small>'+enE(es)+'</small>'+(otro?'<em>'+otro+'</em>':'')+'</button>';}
 function lbIndice(b){var B=LB_LIBROS.find(function(x){return x.id===b;}),uno=lbUnidad(B);
   plAbrir('<h2 class="g" lang="en">'+B.t+'</h2><p class="pl-p">'+B.niv+'. '+B.u.length+' unidades, '+B.n+' clases.</p><div class="lb-ix">'+B.u.map(function(u,i){var x=lbTengo(u[2]),cab='<span class="n">'+(i+1)+'</span><span class="t"><b lang="en">'+u[0]+'</b><small>'+u[1]+'</small></span>';
-    if(!x)return '<div class="lb-un no">'+cab+'<em>'+(u[2]?'Falta cargarla':u[3]+' clases')+'</em></div>';
+    if(!x)return '<div class="lb-un no">'+cab+(u[2]?lbArchivo('Cargar','pl-link'):'<em>'+u[3]+' clases</em>')+'</div>';
     return '<details class="lb-un"'+(u===uno?' open':'')+'><summary>'+cab+'<em class="ya">'+(u[4]?u[4]+' de '+u[3]:'Lista')+'</em></summary>'+(x.ix||[]).map(function(c,n){return '<details class="lb-cl"><summary><span class="t"><b lang="en">Class '+(n+1)+'. '+enE(c.t[0])+'</b><small>'+enE(c.t[1])+'</small></span></summary><button class="pl-btn" onclick="'+lbVer(x.id,n+1,'')+'">Empezar la clase</button>'+
       [['Gramática','Grammar',c.g],['Vocabulario','Vocabulary',c.v],['Frases','',c.f]].map(function(p){return p[2].length?'<h3>'+p[0]+'</h3>'+p[2].map(function(r){return lbRenglon(x.id,n+1,p[1],r[0],r[1]);}).join(''):'';}).join('')+'</details>';}).join('')+(u[4]?'<p class="lb-pr">'+(u[3]-u[4]===1?'La otra clase está':'Las otras '+(u[3]-u[4])+' clases están')+' en preparación.</p>':'')+'</details>';}).join('')+'</div>');}
 

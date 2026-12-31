@@ -24,6 +24,9 @@ function lbImportar(f){var d=document.getElementById('ei-r');if(d)d.innerHTML='<
     return lbDBx(['l','i'],'readwrite',function(tr){tr.objectStore('l').put({j:j,b:b},j.lib.id);return tr.objectStore('i').put({id:j.lib.id,t:j.lib.titulo,n:j.lib.unidad,k:j.clases.length,ix:lbIx(j),tapa:t?b.slice(j.base+t[1],j.base+t[1]+t[2]):null,f:Date.now()},j.lib.id);});
   }).then(function(){try{navigator.storage.persist().catch(function(){});}catch(e){}return lbCargar();}).then(function(){plCerrar();showToast('Tu libro ya está listo');return true;}).catch(function(e){console.warn('Libro:',e&&e.message);
     var m=/formato|cortado/.test(e&&e.message)?'Ese archivo no es un libro, o está incompleto.':/version/.test(e&&e.message)?'Ese libro necesita una versión más nueva de la app. Actualizala y probá de nuevo.':'No hay lugar en este dispositivo para guardar el libro.';if(d&&d.isConnected)enImpMal([m]);else showToast(m);return false;});}
+// Varios libros elegidos juntos: se guardan de a uno y avisa al final.
+function lbVarios(l){var a=Array.prototype.slice.call(l||[]),ok=0,mal=[];if(a.length<2)return a[0]?lbImportar(a[0]):Promise.resolve(false);
+  return a.reduce(function(p,f){return p.then(function(){return lbImportar(f);}).then(function(si){if(si)ok++;else mal.push(f.name);});},Promise.resolve()).then(function(){showToast((ok===1?'1 libro listo':ok+' libros listos')+(mal.length?'. No se pudo cargar: '+mal.join(', '):''));return !mal.length;});}
 
 // ── respuestas ──
 function lbTodo(){try{return JSON.parse(localStorage.getItem('hub_libro')||'{}')||{};}catch(e){return {};}}
@@ -64,4 +67,4 @@ function lbDatos(){var yo=lb;if(!yo)return new Promise(function(){});
 function lbTarjeta(){if(!lbInfo||!lbInfo.length)return '';var t=lbTodo(),i=lbInfo.slice().sort(function(a,b){return b.f-a.f;})[0],s=t[i.id]||{},v=s.v,emp=s.p>1&&v,p=v&&v.n?Math.round(v.h/v.n*100):0;
   return '<div class="en-hoy lb-hoy">'+(i.u?'<img class="en-tapa" src="'+i.u+'" alt="">':'')+'<div class="d"><small>Tu libro · Unidad '+enE(i.n)+'</small><h2 lang="en">'+enE(i.t[0])+'</h2><p>'+(emp?'Quedaste en '+(v.c?'la clase '+(+v.c)+': ':'')+'<span lang="en">'+enE(v.c?v.s[0]:v.t[0])+'</span>':enE(i.t[1]))+'</p><div class="en-meta"><span>'+(emp?'Hoja '+(+v.i)+' de '+(+s.w):i.k+' clases')+'</span>'+(emp&&v.h?'<span>'+(+v.h)+' de '+(+v.n)+' actividades completas</span>':'')+'</div>'+(emp&&v.h?'<span class="pl-barra" role="img" aria-label="'+p+'% completo"><i style="width:'+p+'%"></i></span>':'')+
     enBtnA(emp?'Seguir donde quedaste':'Abrir el libro',"lbAbrir('"+enE(i.id)+"')")+'</div></div>';}
-function lbAtajo(){return lbInfo&&!lbInfo.length?'<label class="lb-car">'+(Object.keys(lbTodo()).length?'Cargar mi libro en este dispositivo':'Cargar mi libro')+'<input type="file" onchange="if(this.files[0])lbImportar(this.files[0]);this.value=\'\'"></label>':'';}
+function lbAtajo(){return lbInfo&&!lbInfo.length?'<label class="lb-car">'+(Object.keys(lbTodo()).length?'Cargar mi libro en este dispositivo':'Cargar mi libro')+'<input type="file" multiple onchange="lbVarios(this.files);this.value=\'\'"></label>':'';}
