@@ -10,6 +10,7 @@ function rIngles(){
   var el=enRaiz();if(!el)return;
   if(!enC){if(!el.querySelector('.en-tabs'))el.innerHTML='<div class="pl"><div class="pl-cab"><h1>English Academy</h1></div><p class="pl-p" role="status">Preparando tu curso…</p></div>';
     enCargar().then(function(){if(aSection==='ingles')rIngles();}).catch(function(){el.innerHTML='<div class="pl"><div class="pl-cab"><h1>English Academy</h1></div><div class="pl-vacio"><h2>No pude traer las clases</h2><p>Revisá la conexión y probá de nuevo. Tu avance está guardado.</p>'+enBtnA('Probar de nuevo','rIngles()')+'</div></div>';});return;}
+  if(!enViva()){el.innerHTML=lbInicio();return;}
   var c=({inicio:enInicio,curso:function(){return en_uni?enUniHTML():enCurso();},practicar:enPracticar,biblio:enBiblio,progreso:enProgreso})[en_tab]();
   el.innerHTML='<div class="pl en ep"><div class="ep-cab"><div class="pl-cab"><h1>'+(en_tab==='progreso'?'Mi progreso':'English Academy')+'</h1></div>'+(en_tab==='progreso'?'<button class="pl-link iz" onclick="enTab(\'inicio\')">Volver al inicio</button>':plSegm([['inicio','Inicio'],['curso','Curso'],['practicar','Practicar'],['biblio','Biblioteca']],en_tab,'enTab').replace('pl-seg','pl-seg en-tabs'))+enSonBtn()+'</div>'+c+'</div>';}
 function enTab(t){if(t!=='curso'||en_tab==='curso'&&aSection==='ingles'&&en_uni&&document.querySelector('.en-ucab'))en_uni=null;en_tab=t;rIngles();var m=document.querySelector('.main');if(m)m.scrollTop=0;window.scrollTo(0,0);}
@@ -279,6 +280,7 @@ function enJuegoHist(k){var x=enL().jue[k],g=enC.games[k];plAbrir('<h2 class="g"
 // ── tarjeta en la pantalla Hoy ──
 // Usa el índice liviano que viaja con el avance (enIndice): no baja el curso para dibujar Hoy.
 function enTarjetaHoy(){
+  if(!(enL().idx||[]).some(function(y){return y[2];}))return lbTarjetaHoy();
   var l=enL(),h=enHoy(),x=l.idx||[],ids=x.map(function(k){return k[0];}),plan=enPlan(ids),fin=function(k){return (l.cl[k[0]]||{}).fin;},k=x.find(function(y){return y[2]&&!fin(y);}),lista=x.find(function(y){return y[2]&&fin(y)===h;});
   var hay=x.some(function(y){return y[2];});if(hay&&!k&&!lista)return '';
   var c=k?l.cl[k[0]]||{}:{},f=k?plan[k[0]]:'',ya=!!(lista&&!c.paso),t=ya?lista:k;

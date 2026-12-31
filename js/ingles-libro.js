@@ -9,9 +9,11 @@ var lbInfo=null,lb=null;
 // ── guardado del contenido ──
 function lbDB(){return new Promise(function(ok,no){var r=indexedDB.open('english-libros',1);r.onupgradeneeded=function(){r.result.createObjectStore('l');r.result.createObjectStore('i');};r.onsuccess=function(){ok(r.result);};r.onerror=function(){no(r.error);};});}
 function lbDBx(st,modo,fn){return lbDB().then(function(db){return new Promise(function(ok,no){var t=db.transaction(st,modo),q=fn(t);t.oncomplete=function(){db.close();ok(q&&q.result);};t.onerror=t.onabort=function(){db.close();no(t.error);};});});}
-function lbPinta(){if(lb)return;if(aSection==='ingles'&&en_tab==='inicio'&&enC)rIngles();}
+function lbPinta(){if(lb)return;if(aSection==='ingles'&&(en_tab==='inicio'||!enViva())&&enC)rIngles();else if(aSection==='midia'&&!(enL().idx||[]).length)rMiDia();}
 function lbCargar(){return lbDBx('i','readonly',function(t){return t.objectStore('i').getAll();}).catch(function(){return [];}).then(function(a){(lbInfo||[]).forEach(function(x){if(x.u)URL.revokeObjectURL(x.u);});
-    lbInfo=(a||[]).map(function(x){if(x.tapa)x.u=URL.createObjectURL(new Blob([x.tapa],{type:'image/jpeg'}));return x;});lbPinta();});}
+    lbInfo=(a||[]).map(function(x){if(!x.ix)lbCompleta(x.id);if(x.tapa)x.u=URL.createObjectURL(new Blob([x.tapa],{type:'image/jpeg'}));return x;});lbPinta();});}
+// Un libro cargado antes de que existiera el índice: lo arma una vez.
+function lbCompleta(id){lbDBx('l','readonly',function(t){return t.objectStore('l').get(id);}).then(function(x){var ix=lbIx(x.j);return lbDBx('i','readwrite',function(t){var o=t.objectStore('i'),q=o.get(id);q.onsuccess=function(){if(q.result)o.put(Object.assign(q.result,{ix:ix}),id);};}).then(function(){var y=lbTengo(id);if(y)y.ix=ix;lbPinta();});}).catch(function(e){console.warn('Índice del libro:',e&&e.message);});}
 lbCargar();
 function lbEs(f){return /\.libro$/i.test(f.name);}
 function lbLeer(b){var n=b.byteLength>4?new DataView(b).getUint32(0,true):0,j=null,base=4+n;if(n&&base<b.byteLength)try{j=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));}catch(e){}
@@ -19,7 +21,7 @@ function lbLeer(b){var n=b.byteLength>4?new DataView(b).getUint32(0,true):0,j=nu
   if(j.partes.some(function(x){return !Array.isArray(x)||typeof x[0]!=='string'||!(x[1]>=0)||!(x[2]>0)||base+x[1]+x[2]>b.byteLength;}))throw new Error('cortado');j.base=base;return j;}
 function lbImportar(f){var d=document.getElementById('ei-r');if(d)d.innerHTML='<p class="en-pista">Guardando tu libro…</p>';else showToast('Guardando tu libro…');
   return f.arrayBuffer().then(function(b){var j=lbLeer(b),t=j.partes.find(function(x){return x[0]==='tapa';});
-    return lbDBx(['l','i'],'readwrite',function(tr){tr.objectStore('l').put({j:j,b:b},j.lib.id);return tr.objectStore('i').put({id:j.lib.id,t:j.lib.titulo,n:j.lib.unidad,k:j.clases.length,tapa:t?b.slice(j.base+t[1],j.base+t[1]+t[2]):null,f:Date.now()},j.lib.id);});
+    return lbDBx(['l','i'],'readwrite',function(tr){tr.objectStore('l').put({j:j,b:b},j.lib.id);return tr.objectStore('i').put({id:j.lib.id,t:j.lib.titulo,n:j.lib.unidad,k:j.clases.length,ix:lbIx(j),tapa:t?b.slice(j.base+t[1],j.base+t[1]+t[2]):null,f:Date.now()},j.lib.id);});
   }).then(function(){try{navigator.storage.persist().catch(function(){});}catch(e){}return lbCargar();}).then(function(){plCerrar();showToast('Tu libro ya está listo');return true;}).catch(function(e){console.warn('Libro:',e&&e.message);
     var m=/formato|cortado/.test(e&&e.message)?'Ese archivo no es un libro, o está incompleto.':/version/.test(e&&e.message)?'Ese libro necesita una versión más nueva de la app. Actualizala y probá de nuevo.':'No hay lugar en este dispositivo para guardar el libro.';if(d&&d.isConnected)enImpMal([m]);else showToast(m);return false;});}
 
@@ -42,7 +44,7 @@ function lbTiempo(){if(!lb||!lb.ult)return;var n=Date.now();if(document.visibili
 document.addEventListener('visibilitychange',function(){if(!lb)return;if(document.visibilityState==='hidden'){lb.seg+=lb.ult?Math.min(300,(Date.now()-lb.ult)/1000):0;lb.ult=0;lbSube();}else lb.ult=Date.now();});
 
 // ── abrir y cerrar ──
-function lbAbrir(id){if(lb)return;enCallar();lb={id:id,txt:JSON.stringify(lbTodo()[id]||{}),urls:[],seg:0,ult:0,foco:document.activeElement};
+function lbAbrir(id,ir){if(lb)return;enCallar();lb={id:id,ir:ir||null,txt:JSON.stringify(lbTodo()[id]||{}),urls:[],seg:0,ult:0,foco:document.activeElement};
   var o=plCapa('lb-capa');o.setAttribute('aria-label','Tu libro de inglés');o.innerHTML='<div class="lb-esp" role="status"><p>Abriendo tu libro…</p><button class="pl-link" onclick="lbCerrar()">Volver</button></div><iframe title="Tu libro de inglés" src="libro.html" allow="microphone; fullscreen; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
   o.classList.add('on');document.documentElement.classList.add('lb-on');lb.f=o.querySelector('iframe');}
 function lbFalla(){var o=document.getElementById('lb-capa');if(!lb||!o)return;var e=o.querySelector('.lb-esp');o.querySelector('iframe').remove();e.innerHTML='<h2>No pude abrir tu libro</h2><p>Tus respuestas están guardadas. Revisá la conexión y probá de nuevo.</p><button class="pl-btn" onclick="var i=lb.id;lbCerrar();lbAbrir(i)">Probar de nuevo</button><button class="pl-link" onclick="lbCerrar()">Volver</button>';}
@@ -53,7 +55,7 @@ function lbDatos(){var yo=lb;if(!yo)return new Promise(function(){});
   return lbDBx('l','readonly',function(t){return t.objectStore('l').get(yo.id);}).then(function(x){if(!x||!x.j)throw new Error('sin libro');var j=x.j,b=x.b,ix={},ya={};j.partes.forEach(function(p){ix[p[0]]=p;});
     var url=function(n){if(ya[n])return ya[n];var p=ix[n];if(!p||lb!==yo)return '';var u=URL.createObjectURL(new Blob([new Uint8Array(b,j.base+p[1],p[2])],{type:/^(audio\/mp4|image\/jpeg|application\/pdf)$/.test(p[3])?p[3]:'application/octet-stream'}));yo.urls.push(u);return ya[n]=u;};
     j.clases.forEach(function(c){Object.keys(c.foto||{}).forEach(function(k){c.foto[k]=url(c.foto[k]);});});
-    return {lib:j.lib,clases:j.clases,arma:j.arma,revisa:j.revisa,tapa:url('tapa'),audio:function(t){return url('a:'+t);},pdf:function(n){return url('pdf'+n);},lee:function(){return JSON.parse(yo.txt);},guarda:function(S){if(lb===yo)lbGuarda(S);},volver:lbCerrar,falla:lbFalla,
+    return {lib:j.lib,clases:j.clases,arma:j.arma,revisa:j.revisa,tapa:url('tapa'),audio:function(t){return url('a:'+t);},pdf:function(n){return url('pdf'+n);},lee:function(){return JSON.parse(yo.txt);},guarda:function(S){if(lb===yo)lbGuarda(S);},ir:yo.ir,volver:lbCerrar,falla:lbFalla,
       lista:function(){if(lb!==yo)return;var o=document.getElementById('lb-capa');o.querySelector('.lb-esp').remove();yo.f.classList.add('ya');yo.f.focus();yo.ult=Date.now();['pointerdown','keydown','wheel','touchmove'].forEach(function(e){yo.f.contentWindow.addEventListener(e,function(){if(lb===yo&&Date.now()-yo.ult>5000)lbTiempo();},{passive:true});});}};
   }).catch(function(e){console.warn('Libro:',e&&e.message);if(lb===yo)lbFalla();return new Promise(function(){});});}
 

@@ -98,7 +98,7 @@ function enArmar(p){
   return c;}
 function enNomClase(k){var L=enC.lesson[k.id];return L?L.title:k.t||'Clase '+(enC.orden.indexOf(k.id)+1);}
 // Índice liviano para la pantalla Hoy: [id, título, minutos (0 = todavía sin contenido)].
-function enIndice(){var l=enL(),x=[];enC.sem.forEach(function(s){s.clases.forEach(function(k){var L=enC.lesson[k.id];x.push([k.id,L?L.title:'',L?L.minutes:0]);});});if(JSON.stringify(l.idx||0)!==JSON.stringify(x)){l.idx=x;enGuardar(true);}}
+function enIndice(){var l=enL(),x=[];if(enViva())enC.sem.forEach(function(s){s.clases.forEach(function(k){var L=enC.lesson[k.id];x.push([k.id,L?L.title:'',L?L.minutes:0]);});});if(JSON.stringify(l.idx||0)!==JSON.stringify(x)){l.idx=x;enGuardar(true);}}
 
 // ── fechas ──
 function enHoy(){return calISO(new Date());}
