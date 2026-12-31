@@ -22,9 +22,9 @@ var LB_LIBROS=[
   ['The big trip','-ing o to. Condicional 3. Phrasal verbs. Cierre de todo','',5]]},
  {id:'trabajo',t:'English for Work',niv:'Solo trabajo',d:'Entrevistas, reuniones, mails y frases.',img:'equipo',n:18,u:[
   ['Introducing yourself','Presentarte, tu primer día y no quedarte callada','work-1',3],
-  ['Job interview','CV y LinkedIn, tu experiencia, fortalezas, sueldo y simulacro','',6],
-  ['Meetings','Abrir y dirigir una reunión, contar avances, opinar, resolver problemas y cerrar','',6],
-  ['Presentations, emails and calls','Presentar, contestar preguntas, mails y teléfono','',3]]}];
+  ['Job interview','CV y LinkedIn, tu experiencia, fortalezas, sueldo y simulacro','work-2',6],
+  ['Meetings','Abrir y dirigir una reunión, contar avances, opinar, resolver problemas y cerrar','work-3',6],
+  ['Presentations, emails and calls','Presentar, contestar preguntas, mails y teléfono','work-4',3]]}];
 var LB_CON={g:['Gramática','Grammar'],v:['Vocabulario','Vocabulary'],f:['Frases',''],m:['Lo que me costó','']},lb_con='g';
 // ¿Hay clases importadas del curso anterior? Si no hay, Inglés es la portada de los libros.
 function enViva(){return !!enCo&&Object.keys(EN_CONT).some(function(k){return enVivos(k).length>0;});}
