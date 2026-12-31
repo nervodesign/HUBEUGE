@@ -33,8 +33,11 @@ function lbTodo(){try{return JSON.parse(localStorage.getItem('hub_libro')||'{}')
 // Junta lo de acá con lo que llegó de otro dispositivo, a partir de lo último guardado: cada respuesta, marca y nota por separado.
 function lbJunta(base,mio,otro){var igual=function(a,b){return JSON.stringify(a)===JSON.stringify(b);},o={},ks={};[base,mio,otro].forEach(function(x){Object.keys(x||{}).forEach(function(k){ks[k]=1;});});
   var plano=function(b,m,t){var r={},q={};[t,m].forEach(function(x){Object.keys(x||{}).forEach(function(k){q[k]=1;});});Object.keys(q).forEach(function(k){var v=igual((b||{})[k],(m||{})[k])?(t||{})[k]:(m||{})[k];if(v!==undefined)r[k]=v;});return r;},porId=function(l){var r={};(l||[]).forEach(function(x){r[x.id]=x;});return r;};
-  Object.keys(ks).forEach(function(k){var b=base[k],m=mio[k],t=otro[k];if(k==='h'||k==='n')o[k]=Object.values(plano(porId(b),porId(m),porId(t)));else if(['r','q','t','g','mal'].indexOf(k)>=0)o[k]=plano(b,m,t);else{var v=igual(b,m)?t:m;if(v!==undefined)o[k]=v;}});return o;}
-function lbLugar(s){var c=Object.assign({},s);delete c.p;delete c.u;delete c.w;delete c.v;return JSON.stringify(c);}
+  var LU=['p','u','w','v','l'],movi=LU.some(function(k){return !igual(base[k],mio[k]);}),lu=movi?mio:otro; // el lugar va entero: nunca mitad de un aparato y mitad de otro
+  Object.keys(ks).forEach(function(k){if(LU.indexOf(k)>=0){if(lu[k]!==undefined)o[k]=lu[k];return;}var b=base[k],m=mio[k],t=otro[k];if(k==='h'||k==='n')o[k]=Object.values(plano(porId(b),porId(m),porId(t)));else if(['r','q','t','g','mal'].indexOf(k)>=0)o[k]=plano(b,m,t);else{var v=igual(b,m)?t:m;if(v!==undefined)o[k]=v;}});return o;}
+// ¿Ya se empezó? Hay un lugar leído, o algo hecho en el libro.
+function lbEmp(s){return !!(s&&s.p>1&&s.v&&(s.l||['r','q','t','g','mal','h','n'].some(function(k){return s[k]&&Object.keys(s[k]).length;})));}
+function lbLugar(s){var c=Object.assign({},s);delete c.p;delete c.u;delete c.w;delete c.v;delete c.l;return JSON.stringify(c);}
 function lbGuarda(S){var todo=lbTodo(),nube=JSON.stringify(todo[lb.id]||{});if(nube!==lb.txt)Object.assign(S,lbJunta(JSON.parse(lb.txt),JSON.parse(JSON.stringify(S)),JSON.parse(nube)));
   var antes=lbLugar(JSON.parse(lb.txt)),t=JSON.stringify(S);if(t===nube)return;todo[lb.id]=JSON.parse(t);localStorage.setItem('hub_libro',JSON.stringify(todo));lb.txt=t;
   if(lbLugar(todo[lb.id])!==antes)lbMarca();else lb.paso=1;}
@@ -64,7 +67,7 @@ function lbDatos(){var yo=lb;if(!yo)return new Promise(function(){});
 
 // ── en Inicio ──
 // Con un libro cargado, la tarjeta grande es el libro; las clases del curso siguen en la solapa Curso.
-function lbTarjeta(){if(!lbInfo||!lbInfo.length)return '';var t=lbTodo(),i=lbInfo.slice().sort(function(a,b){return b.f-a.f;})[0],s=t[i.id]||{},v=s.v,emp=s.p>1&&v,p=v&&v.n?Math.round(v.h/v.n*100):0;
+function lbTarjeta(){if(!lbInfo||!lbInfo.length)return '';var t=lbTodo(),i=lbInfo.slice().sort(function(a,b){return b.f-a.f;})[0],s=t[i.id]||{},v=s.v,emp=lbEmp(s),p=v&&v.n?Math.round(v.h/v.n*100):0;
   return '<div class="en-hoy lb-hoy">'+(i.u?'<img class="en-tapa" src="'+i.u+'" alt="">':'')+'<div class="d"><small>Tu libro · Unidad '+enE(i.n)+'</small><h2 lang="en">'+enE(i.t[0])+'</h2><p>'+(emp?'Quedaste en '+(v.c?'la clase '+(+v.c)+': ':'')+'<span lang="en">'+enE(v.c?v.s[0]:v.t[0])+'</span>':enE(i.t[1]))+'</p><div class="en-meta"><span>'+(emp?'Hoja '+(+v.i)+' de '+(+s.w):i.k+' clases')+'</span>'+(emp&&v.h?'<span>'+(+v.h)+' de '+(+v.n)+' actividades completas</span>':'')+'</div>'+(emp&&v.h?'<span class="pl-barra" role="img" aria-label="'+p+'% completo"><i style="width:'+p+'%"></i></span>':'')+
     enBtnA(emp?'Seguir donde quedaste':'Abrir el libro',"lbAbrir('"+enE(i.id)+"')")+'</div></div>';}
 function lbAtajo(){return lbInfo&&!lbInfo.length?'<label class="lb-car">'+(Object.keys(lbTodo()).length?'Cargar mi libro en este dispositivo':'Cargar mi libro')+'<input type="file" multiple onchange="lbVarios(this.files);this.value=\'\'"></label>':'';}
