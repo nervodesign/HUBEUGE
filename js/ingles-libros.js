@@ -21,7 +21,7 @@ var LB_LIBROS=[
   ['It can\'t be true!','Past perfect. Must, can\'t, might. Question tags. Although','',5],
   ['The big trip','-ing o to. Condicional 3. Phrasal verbs. Cierre de todo','',5]]},
  {id:'trabajo',t:'English for Work',niv:'Solo trabajo',d:'Entrevistas, reuniones, mails y frases.',img:'equipo',n:18,u:[
-  ['Introducing yourself','Presentarte, tu primer día y no quedarte callada','work-1',3,1],
+  ['Introducing yourself','Presentarte, tu primer día y no quedarte callada','work-1',3,2],
   ['Job interview','CV y LinkedIn, tu experiencia, fortalezas, sueldo y simulacro','',6],
   ['Meetings','Abrir y dirigir una reunión, contar avances, opinar, resolver problemas y cerrar','',6],
   ['Presentations, emails and calls','Presentar, contestar preguntas, mails y teléfono','',3]]}];
@@ -53,7 +53,7 @@ function lbIndice(b){var B=LB_LIBROS.find(function(x){return x.id===b;}),uno=lbU
   plAbrir('<h2 class="g" lang="en">'+B.t+'</h2><p class="pl-p">'+B.niv+'. '+B.u.length+' unidades, '+B.n+' clases.</p><div class="lb-ix">'+B.u.map(function(u,i){var x=lbTengo(u[2]),cab='<span class="n">'+(i+1)+'</span><span class="t"><b lang="en">'+u[0]+'</b><small>'+u[1]+'</small></span>';
     if(!x)return '<div class="lb-un no">'+cab+'<em>'+(u[2]?'Falta cargarla':u[3]+' clases')+'</em></div>';
     return '<details class="lb-un"'+(u===uno?' open':'')+'><summary>'+cab+'<em class="ya">'+(u[4]?u[4]+' de '+u[3]:'Lista')+'</em></summary>'+(x.ix||[]).map(function(c,n){return '<details class="lb-cl"><summary><span class="t"><b lang="en">Class '+(n+1)+'. '+enE(c.t[0])+'</b><small>'+enE(c.t[1])+'</small></span></summary><button class="pl-btn" onclick="'+lbVer(x.id,n+1,'')+'">Empezar la clase</button>'+
-      [['Gramática','Grammar',c.g],['Vocabulario','Vocabulary',c.v],['Frases','',c.f]].map(function(p){return p[2].length?'<h3>'+p[0]+'</h3>'+p[2].map(function(r){return lbRenglon(x.id,n+1,p[1],r[0],r[1]);}).join(''):'';}).join('')+'</details>';}).join('')+(u[4]?'<p class="lb-pr">Las otras '+(u[3]-u[4])+' clases están en preparación.</p>':'')+'</details>';}).join('')+'</div>');}
+      [['Gramática','Grammar',c.g],['Vocabulario','Vocabulary',c.v],['Frases','',c.f]].map(function(p){return p[2].length?'<h3>'+p[0]+'</h3>'+p[2].map(function(r){return lbRenglon(x.id,n+1,p[1],r[0],r[1]);}).join(''):'';}).join('')+'</details>';}).join('')+(u[4]?'<p class="lb-pr">'+(u[3]-u[4]===1?'La otra clase está':'Las otras '+(u[3]-u[4])+' clases están')+' en preparación.</p>':'')+'</details>';}).join('')+'</div>');}
 
 // ── consulta en todos los libros ──
 function lbConsulta(k){lb_con=k;plAbrir('<h2 class="g">Consultar</h2><div class="lb-bu"><input id="lb-q" type="search" autocomplete="off" placeholder="Buscá en inglés o en español" aria-label="Buscar en tus libros" oninput="lbHalla()"><div class="lb-con">'+Object.keys(LB_CON).map(function(x){return '<button data-k="'+x+'" onclick="lb_con=\''+x+'\';lbHalla()">'+LB_CON[x][0]+'</button>';}).join('')+'</div></div><div id="lb-res" class="lb-ix" aria-live="polite"></div>');lbHalla();}
