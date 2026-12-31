@@ -58,8 +58,8 @@ function lbDatos(){var yo=lb;if(!yo)return new Promise(function(){});
   }).catch(function(e){console.warn('Libro:',e&&e.message);if(lb===yo)lbFalla();return new Promise(function(){});});}
 
 // ── en Inicio ──
-// Con un libro cargado, la tarjeta grande es el libro y la clase del curso queda en un renglón.
-function lbTarjeta(L,sig){if(!lbInfo||!lbInfo.length)return '';var t=lbTodo(),i=lbInfo.slice().sort(function(a,b){return b.f-a.f;})[0],s=t[i.id]||{},v=s.v,emp=s.p>1&&v,p=v&&v.n?Math.round(v.h/v.n*100):0;
+// Con un libro cargado, la tarjeta grande es el libro; las clases del curso siguen en la solapa Curso.
+function lbTarjeta(){if(!lbInfo||!lbInfo.length)return '';var t=lbTodo(),i=lbInfo.slice().sort(function(a,b){return b.f-a.f;})[0],s=t[i.id]||{},v=s.v,emp=s.p>1&&v,p=v&&v.n?Math.round(v.h/v.n*100):0;
   return '<div class="en-hoy lb-hoy">'+(i.u?'<img class="en-tapa" src="'+i.u+'" alt="">':'')+'<div class="d"><small>Tu libro · Unidad '+enE(i.n)+'</small><h2 lang="en">'+enE(i.t[0])+'</h2><p>'+(emp?'Quedaste en '+(v.c?'la clase '+(+v.c)+': ':'')+'<span lang="en">'+enE(v.c?v.s[0]:v.t[0])+'</span>':enE(i.t[1]))+'</p><div class="en-meta"><span>'+(emp?'Hoja '+(+v.i)+' de '+(+s.w):i.k+' clases')+'</span>'+(emp&&v.h?'<span>'+(+v.h)+' de '+(+v.n)+' actividades completas</span>':'')+'</div>'+(emp&&v.h?'<span class="pl-barra" role="img" aria-label="'+p+'% completo"><i style="width:'+p+'%"></i></span>':'')+
-    enBtnA(emp?'Seguir donde quedaste':'Abrir el libro',"lbAbrir('"+enE(i.id)+"')")+(L?'<button class="pl-link" onclick="enAbrirClase(\''+enE(sig)+'\')">Tu clase del curso: '+enE(L.title)+'</button>':'')+'</div></div>';}
+    enBtnA(emp?'Seguir donde quedaste':'Abrir el libro',"lbAbrir('"+enE(i.id)+"')")+'</div></div>';}
 function lbAtajo(){return lbInfo&&!lbInfo.length?'<label class="lb-car">'+(Object.keys(lbTodo()).length?'Cargar mi libro en este dispositivo':'Cargar mi libro')+'<input type="file" onchange="if(this.files[0])lbImportar(this.files[0]);this.value=\'\'"></label>':'';}
